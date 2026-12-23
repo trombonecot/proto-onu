@@ -1,0 +1,197 @@
+# Where each file in assets/ and vendor/ came from, one entry per file. The field names are the
+# provenance record's, so the entries carry over when the game grows.
+# - path: assets/hit.wav      # relative to this game's folder
+#   origin: ai                # ai | bought | cc0 | you | outsourced | template | plugin | licensed | code | unknown
+#   tool: "what made or fetched it: the generator, or the script for code"
+#   model: "the model ID, when a model made it or an AI wrote its code"
+#   source: {vendor: "who made or sold it", product: "its name", url: "where from"}   # a download
+#   licence: {id: CC0-1.0}    # a download: the SPDX id where one exists
+#   date: 2026-01-31
+#   ships: true               # false for a file only the build uses
+#   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: vendor/three.js
+  origin: licensed
+  source: {product: three.js, version: "0.186.1", url: https://threejs.org}
+  licence: {id: MIT}
+  tool: "esbuild 0.28.2, one plain script for play from a file"
+  date: 2026-12-23
+  ships: true
+# The game's own files (assets/)
+- path: assets/mapa56.js
+  origin: cc0
+  tool: "mapshaper: today's borders merged to approximate those of 1956 (Europe and the Near East)"
+  source: {vendor: "Natural Earth", product: "50m countries, lakes, rivers, places; 10m admin 1", url: "https://www.naturalearthdata.com"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/mon56.js
+  origin: cc0
+  tool: "mapshaper: today's borders merged to approximate those of 1956 (whole world)"
+  source: {vendor: "Natural Earth", product: "50m countries, lakes, rivers, places; 10m admin 1", url: "https://www.naturalearthdata.com"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/relleu.js
+  origin: licensed
+  tool: "normal, height and depth maps derived from Terrain Tiles"
+  source: {vendor: "Mapzen / AWS Open Data", product: "Terrain Tiles (terrarium)", url: "https://registry.opendata.aws/terrain-tiles/"}
+  licence: {id: "attribution required, see the source"}
+  date: 2026-12-23
+  ships: true
+# cares.js: 25 invented people, nobody's real face. Bodies, skins, clothes and hairstyles are MakeHuman's (MPFB system assets, CC0);
+#   the bones of each one are in tools3d/ossos.py, the pictures are taken by tools3d/cares.py and tinted by tools3d/munta_cares.py.
+- path: assets/cares.js
+  origin: cc0
+  tool: "tools3d/ossos.py, cares.py, munta_cares.py (Blender 5.3.1, Pillow)"
+  source: {vendor: "MakeHuman Community", product: "bodies, skins, clothes, hairstyles", url: "https://static.makehumancommunity.org"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-23
+  ships: true
+- path: assets/fonts/*.ttf
+  origin: licensed
+  source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed", url: "https://github.com/google/fonts"}
+  licence: {id: OFL-1.1}
+  date: 2026-12-23
+  ships: true
+# fotos: ten press photographs in the manner of 1956 (five places, burning and at peace). Everything in them is modelled by
+#   tools3d/fotos.py; no real photograph and no real person. tools3d/munta_fotos.py develops them.
+- path: assets/fotos/suez.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/suez_ok.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/budapest.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/budapest_ok.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/algiers.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/algiers_ok.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/nicosia.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/nicosia_ok.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/damascus.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/damascus_ok.jpg
+  origin: original
+  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/assembly.jpg
+  origin: original
+  tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/council.jpg
+  origin: original
+  tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/olympics.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/photos.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/plane.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/staff.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/palace.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/tests.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/satellite.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/cartes/canal.jpg
+  origin: original
+  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_washington.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_london.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_paris.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_moscow.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_tropic.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_east.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/d_north.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/empty.jpg
+  origin: original
+  tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
