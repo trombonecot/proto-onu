@@ -60,16 +60,24 @@ function trips() { const s = state.sim; World.trips(Object.values(s.agents).filt
 function coach() { const s = state.sim, c = state; if (c.coach < 0 || s.turn > 1) return; const who = UI.guides(s)[0], sj = s.agents[who].job, bud = Object.values(s.agents).some(a => a.job && a.job.to === 'budapest'); const done = [!!sj || (c.sel === who && c.place), !!sj && !c.reply, s.drafts.suez && s.drafts.suez.troops !== 'now', bud || Object.values(s.agents).every(a => a.job), false]; while (c.coach < done.length - 1 && done[c.coach]) c.coach++; }
 // the order the Council speaks in: the sure ones first, the powers that say no at the very end
 const roll_ = s => ({ shown: 0, t: 0, told: false, asm: null, order: s.seats.slice().sort((x, y) => { const w = m => ({ y: 0, a: 2, n: 1, v: 3 })[s.vote.res ? s.vote.res[m] : 'y'] + (s.seats.indexOf(m) / 20); return w(x) - w(y); }) });
+// the opening: the camera cuts to a place, and then moves slowly over it
+function shoot(i) { const q = SHOTS[i]; state.shot = i; state.shotT = 0; World.fly(q.at[0], q.at[1], q.d[0]); const v = World.view; v.x = v.tx; v.z = v.tz; v.d = v.td; sfx(q.sound); dirty = true; }
+function rolling() { const q = SHOTS[state.shot], v = World.view, k = Math.min(1, state.shotT / q.secs); state.shotT += STEP; if (!calm()) { v.td = v.d = q.d[0] + (q.d[1] - q.d[0]) * (1 - (1 - k) * (1 - k)); v.tx = v.x += q.move[0] * STEP; v.tz = v.z += q.move[1] * STEP; } if (state.shotT > q.secs + 1) ACT.shot(); }
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function night() { scene = 'team'; state.look = null; state.fresh = true; World.fly(20, 18, 225); sfx('telex'); events.push(['team']); dirty = true; }
 const ACT = {
-  start() { reset(); scene = 'team'; World.fly(20, 18, 225); sfx('telex'); events.push(['team']); },
+  // a new game: the opening, and then the telephone
+  start() { reset(); scene = 'intro'; events.push(['intro']); shoot(0); },
+  shot() { if (scene === 'intro') state.shot + 1 < SHOTS.length ? shoot(state.shot + 1) : ACT.skipintro(); },
+  skipintro() { if (scene === 'intro') night(); },
   // choosing the five
-  pick(a) { if (scene !== 'team') return; const l = state.team; if (l.includes(a)) l.splice(l.indexOf(a), 1); else if (l.length < 5) l.push(a); else return sfx('no'); sfx('pick'); },
-  hard(v) { if (scene !== 'team') return; state.hard = +v; sfx('pick'); },
-  suggest() { if (scene !== 'team') return; for (const a of TEAM.concat(Object.keys(AGENTS))) if (state.team.length < 5 && !state.team.includes(a)) state.team.push(a); sfx('place'); },
+  pick(a) { if (scene !== 'team') return; const l = state.team; state.look = a; state.fresh = false; state.just = null; if (l.includes(a)) { l.splice(l.indexOf(a), 1); return sfx('place'); } if (l.length >= 5) return sfx('no'); l.push(a); state.just = a; sfx('call'); },
+  hard(v) { if (scene !== 'team') return; state.hard = +v; state.fresh = false; state.just = null; sfx('pick'); },
+  suggest() { if (scene !== 'team') return; state.fresh = false; state.just = null; state.look = null; for (const a of TEAM.concat(Object.keys(AGENTS))) if (state.team.length < 5 && !state.team.includes(a)) state.team.push(a); sfx('place'); },
   ready() { if (scene !== 'team' || state.team.length !== 5) return; reset(null, Object.keys(AGENTS).filter(a => state.team.includes(a)), state.hard); games(true); store.set(null); scene = 'play'; EU(); sfx('stamp'); events.push(['start']); },
   learn(k) { if (planning() && state.sel && Sim.learn(state.sim, state.sel, k)) { sfx('good'); save(); } },
   resume() { const s = store.get(); if (!s) return ACT.start(); reset(s); scene = 'play'; EU(); trips(); sfx('telex'); },
-  again() { ACT.start(); },
+  again() { reset(); night(); },
   view(k) { back = null;  if (k === 'europe') EU(); else if (k === 'hq') World.fly(-66, 36, 90); else World.fly(20, 18, 225); },
   mute() { setMuted(!muted); },
   opts() { state.powers = state.powers === 'opts' ? false : 'opts'; sfx('paper'); },
@@ -105,6 +113,9 @@ const ACT = {
   // the handbook opens in the place of the delegations; val is the page
   book(k) { if (scene === 'title') { state.powers = 'book:' + (k || 'month'); return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = 'book:' + (k || 'month'); sfx('paper'); },
   powers() { if (scene === 'title') { state.powers = false; return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); const on = !state.powers; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on; sfx('paper'); },
+  // the precedents: the page, and choosing one
+  prec() { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'prec'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'prec' : false; sfx('paper'); },
+  precedent(k) { if (Sim.precedent(state.sim, k)) { sfx('stamp'); sfx('good'); events.push(['precedent', k]); save(); } },
   close() { if (state.place) restore(); Object.assign(state, { place: null, sel: null, reply: null, arguing: false, tasking: false, matter: null, about: null }); },
   done() { ACT.close(); },
   agent(a) { if (!planning() || state.reply) return; state.about = null; state.nag = null; state.line = null; state.tasking = false; if (state.sel === a) { state.sel = null; } else { state.sel = a; if (state.place) restore(); state.place = null; sfx('pick'); seek(a); } },
@@ -127,6 +138,7 @@ const ACT = {
     const idle = Object.keys(s.agents).find(a => !s.agents[a].job); if (idle) { if (state.place) restore(); Object.assign(state, { place: null, line: null, res: false, sel: null, tasking: false }); ACT.agent(idle); state.nag = idle; return; }
     if (Sim.session(s) && s.draft && !s.tabled.length && !state.sure) { state.sure = true; state.res = true; return; }
     const show = JSON.parse(JSON.stringify(s.crises)), fly = Object.values(s.agents).filter(a => a.job && a.job.to !== a.at).map(a => [a.at, a.job.to]);
+    state.hud = { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, pillars: { ...s.pillars }, broke: s.broke };
     Object.assign(state, { sel: null, place: null, line: null, seat: null, sure: false, coach: -1, res: false, nag: null, about: null, ledger: false }); const items = Sim.endTurn(s); events.push(['endTurn', s.turn]);
     state.show = show; state.play = { i: -1, t: 0, items, wait: fly.length ? 2.4 : 0.6 }; World.trips([]); World.launch(fly, 2.2); if (fly.length) sfx('plane');
   },
@@ -148,19 +160,25 @@ const ACT = {
   after() { const s = state.sim; if (s.phase !== 'council' || !state.council.told || (state.council.asm && state.council.asm.step !== 'done')) return; if (TRIAL) return location.search = ''; if (Sim.lose(s) || !Sim.nextItem(s)) return month(); state.council = roll_(s); sfx('gavel'); },
 };
 const KEEP = ['opts', 'opt', 'full', 'cmd', 'order', 'reinforce', 'withdraw', 'mute', 'view', 'skip', 'inspect', 'visit', 'place']; // everything else closes the file of a crisis, and forgets the job picked in it
-function act(name, val) { if (ACT[name]) { if (state) { if (name === 'who') state.asked = state.dossier; if (!KEEP.includes(name)) state.dossier = null; if (!['send', 'mute', 'skip'].includes(name)) state.want = null; if (!['powers', 'book', 'mute', 'skip', 'opts', 'opt', 'full'].includes(name)) state.powers = false; } ACT[name](val); if (state && scene === 'play') coach(); dirty = true; } }
+function act(name, val) { if (ACT[name]) { if (state) { if (name === 'who') state.asked = state.dossier; if (!KEEP.includes(name)) state.dossier = null; if (!['send', 'mute', 'skip'].includes(name)) state.want = null; if (!['powers', 'book', 'prec', 'precedent', 'mute', 'skip', 'opts', 'opt', 'full'].includes(name)) state.powers = false; } ACT[name](val); if (state && scene === 'play') coach(); dirty = true; } }
 let back = null; // where the map was before a tree opened
 function restore() { if (back) { World.view.tx = back[0]; World.view.tz = back[1]; back = null; } }
 // the action tree needs room around the place it opens on
-function room(k) { if (!World.ready) return; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 420), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(nx < 480 ? 368 : 310, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } }
+function room(k) { if (!World.ready) return; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 370), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(414, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } }
 // bring an agent into view when they are off the screen
-function seek(a) { if (!World.ready) return; const k = state.sim.agents[a].at, p = World.project(PLACES[k][0], PLACES[k][1]); if (p[0] < 40 || p[0] > innerWidth - 60 || p[1] < 140 * UI.zoom || p[1] > innerHeight - 200 * UI.zoom || p[2] > 1) { back = null; World.fly(PLACES[k][0] + (PLACES[k][3] === 'am' || k === 'newyork' ? 14 : 0), PLACES[k][1] - 3, 105); } }
+function seek(a) { if (!World.ready) return; const k = state.sim.agents[a].at, p = World.project(PLACES[k][0], PLACES[k][1]); if (p[0] < 40 || p[0] > innerWidth - 60 || p[1] < 140 * UI.zoom || p[1] > innerHeight - 200 * UI.zoom || p[2] > 1) { back = null; World.fly(PLACES[k][0] + (PLACES[k][3] === 'am' || k === 'newyork' ? -8 : -6), PLACES[k][1] - 3, 105); }
+  else { const edge = (document.getElementById('left').offsetHeight ? 790 : 500) * UI.zoom; if (p[0] < edge && p[1] > 300 * UI.zoom) { back = null; World.nudge(p[0], p[1], edge + 90 * UI.zoom, p[1]); } } } // the file on the desk must not cover them
 function begin() { state.sim.phase = 'plan'; save(); sfx('paper'); }
 function advance() {
-  const p = state.play, x = p.items[++p.i]; p.t = 0; dirty = true; if (!x) { state.play = null; state.show = null; World.land(); return afterWorld(); }
-  p.wait = x.key === 'lost' || x.key === 'solved' ? 5.6 : x.good || x.bad ? 3.1 : 2.4; const k = x.crisis, at = k || x.place;
+  const p = state.play; if (p.draw && !p.shown) reveal(); const x = p.items[++p.i]; p.t = 0; p.draw = 0; p.shown = false; dirty = true; if (!x) { state.play = null; state.show = null; World.land(); return afterWorld(); }
+  p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (x.key === 'lost' || x.key === 'solved' ? 5.6 : x.good || x.bad ? 3.1 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
+  if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); if (p.draw) sfx('draw'); else reveal();
+}
+// what the news of the month does: on the map, and to the ear. After a draw it waits for the needle
+function reveal() {
+  const p = state.play, x = p.items[p.i], k = x && x.crisis; p.shown = true; if (!x) return; if (x.key === 'dues') state.hud = null; // the accounts: now the dials move
   if (k && state.show[k]) { const c = state.show[k]; if (x.level !== undefined) { c.level = x.level; c.sure = true; } if (x.key === 'solved' || x.key === 'lost') c.state = x.key; if (x.key === 'mission_leaves' || x.key === 'mission_unpaid') c.mission = null; }
-  if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); sfx(x.key === 'plot_done' || x.key === 'plot_stopped' ? 'door' : x.key === 'lost' ? 'disaster' : x.key === 'solved' ? 'solved' : x.good ? 'good' : x.bad ? 'bad' : 'telex');
+  dirty = true; sfx(x.key === 'plot_done' || x.key === 'plot_stopped' ? 'door' : x.key === 'lost' ? 'disaster' : x.key === 'solved' ? 'solved' : x.good ? 'good' : x.bad ? 'bad' : 'telex');
 }
 function afterWorld() { const s = state.sim; if (s.over) return finish(); if (s.vote) { s.phase = 'council'; state.council = roll_(s); sfx('gavel'); } else month(); }
 function month() { const s = state.sim; Sim.next(s); state.council = null; if (s.phase === 'done') return finish(); state.seat = null; EU(); save(); events.push(['turn', s.turn]); if (s.news.length || s.asks.length || s.dilemma || s.notes.length || s.swing) sfx('telex'); else begin(); }
@@ -168,7 +186,7 @@ function finish() { const s = state.sim; store.set(null); { const v = Sim.verdic
   scene = s.over ? 'over' : 'results'; events.push([scene, s.over || Sim.verdict(s).rank]); sfx(s.over ? 'disaster' : 'solved'); World.fly(20, 18, 225); dirty = true; }
 // The one thing Enter does in each phase
 function primary() {
-  if (state.powers === 'opts') return act('opts'); if (scene === 'title') return act(state.powers ? 'powers' : state.saved ? 'resume' : 'start'); if (scene === 'team') return act(state.team.length === 5 ? 'ready' : 'suggest'); if (scene === 'over' || scene === 'results') return act('again'); if (scene !== 'play') return; const s = state.sim; if (state.reply) return act('done'); if (state.powers) return act('powers'); if (state.dossier) return act('who'); if (planning() && state.place && !state.sel && s.crises[state.place]) return act('inspect', state.place);
+  if (state.powers === 'opts') return act('opts'); if (scene === 'title') return act(state.powers ? 'powers' : state.saved ? 'resume' : 'start'); if (scene === 'intro') return act('shot'); if (scene === 'team') return act(state.team.length === 5 ? 'ready' : 'suggest'); if (scene === 'over' || scene === 'results') return act('again'); if (scene !== 'play') return; const s = state.sim; if (state.reply) return act('done'); if (state.powers) return act('powers'); if (state.dossier) return act('who'); if (planning() && state.place && !state.sel && s.crises[state.place]) return act('inspect', state.place);
   if (s.phase === 'brief') return act('work'); if (s.phase === 'world') return act('next'); if (s.phase === 'council') { const c = state.council, q = c.asm; return act(q ? q.step === 'speech' ? 'callvote' : q.step === 'floor' ? '' : q.step === 'vote' ? 'hurry' : 'after' : !s.vote.done ? 'vote' : c.told ? 'after' : 'voice'); }
   if (state.sel && state.place) { if (!state.tasking) { state.tasking = true; dirty = true; } else act('task', UI.choices(state)[state.focus]); }
 }
@@ -181,11 +199,11 @@ function arrow(x, y) {
 }
 const LINEKEY = { KeyZ: 0, KeyX: 1, KeyC: 2, KeyV: 3 };
 function key(code) {
-  if (code === 'KeyM') return act('mute'); if (code === 'KeyO' || state.powers === 'opts' && (code === 'Escape' || code === 'Enter')) return act('opts'); if (state.powers === 'opts') return; if (code === 'Enter' || code === 'Space') return primary(); if (code === 'KeyR' && (scene === 'over' || scene === 'results')) return act('again'); if (scene === 'title') { if (code === 'KeyH' || code === 'Escape' && state.powers) act(state.powers ? 'powers' : 'book'); return; } if (scene === 'team') { const d = /^Digit(\d)$/.exec(code); if (d) act('pick', Object.keys(AGENTS)[(+d[1] + 9) % 10]); else if (code === 'Escape') { scene = 'title'; EU(); dirty = true; } return; } if (scene !== 'play') return; if (state.reply) { if (code === 'Escape') act('done'); return; } const s = state.sim, n = /^Digit([1-5])$/.exec(code);
+  if (code === 'KeyM') return act('mute'); if (code === 'KeyO' || state.powers === 'opts' && (code === 'Escape' || code === 'Enter')) return act('opts'); if (state.powers === 'opts') return; if (code === 'Enter' || code === 'Space') return primary(); if (code === 'KeyR' && (scene === 'over' || scene === 'results')) return act('again'); if (scene === 'title') { if (code === 'KeyH' || code === 'Escape' && state.powers) act(state.powers ? 'powers' : 'book'); return; } if (scene === 'intro') { if (code === 'Escape') act('skipintro'); return; } if (scene === 'team') { const d = /^Digit(\d)$/.exec(code); if (d) act('pick', Object.keys(AGENTS)[(+d[1] + 9) % 10]); else if (code === 'Escape') { scene = 'title'; EU(); dirty = true; } return; } if (scene !== 'play') return; if (state.reply) { if (code === 'Escape') act('done'); return; } const s = state.sim, n = /^Digit([1-5])$/.exec(code);
   if (s.phase === 'brief' && s.dilemma && n && n[1] < 3) return act('dilemma', n[1] - 1); const d9 = /^Digit([1-9])$/.exec(code); if (d9 && planning() && !state.reply && !state.dossier && !state.powers && UI.talking(state)) { const l = UI.choices(state).filter(q => q !== 'back' && q !== 'matter:'); if (l[d9[1] - 1]) UI.pickable(state, l[d9[1] - 1]) && act('task', l[d9[1] - 1]); return; }
   if (n && planning()) return act('agent', Object.keys(s.agents)[n[1] - 1]);
   if (code === 'ArrowLeft') arrow(-1, 0); else if (code === 'ArrowRight') arrow(1, 0); else if (code === 'ArrowUp') arrow(0, -1); else if (code === 'ArrowDown') arrow(0, 1);
-  else if (code === 'KeyF') act('map'); else if (code === 'KeyH') act(typeof state.powers === 'string' ? 'powers' : 'book');
+  else if (code === 'KeyG') act('prec'); else if (code === 'KeyF') act('map'); else if (code === 'KeyH') act(typeof state.powers === 'string' ? 'powers' : 'book');
   else if (code === 'KeyP' || code === 'Escape' && state.powers) act('powers'); else if (code === 'KeyR') act('open'); else if (code === 'KeyT') act('table'); else if (code === 'KeyE') act('end'); else if (code === 'KeyA' && s.phase === 'council') act('assembly'); else if (s.phase === 'council' && n && n[1] < 4 && state.council.asm && state.council.asm.step === 'floor') act('deal', ['words', 'money', 'none'][n[1] - 1]); else if (s.phase === 'council' && n && n[1] < 5) act('speech', APPEALS[n[1] - 1]); else if (code === 'Escape' && state.dossier) act('shut'); else if (code === 'Escape' && state.matter && !state.arguing && !state.reply && UI.talking(state)) act('matter', ''); else if (code === 'Escape') { state.want = null; if (state.place) restore(); if (state.arguing) { state.arguing = false; dirty = true; return; } Object.assign(state, { sel: null, place: null, reply: null, res: state.res && !!(state.sel || state.line), line: null, tasking: false, sure: false }); dirty = true; }
   else if (code in LINEKEY && planning() && s.draft) { const l = SLOTS[LINEKEY[code]], o = OPTIONS[l]; state.res = true; state.line = l; act('option', o[(o.indexOf(s.draft[l]) + 1) % o.length]); }
 }
@@ -213,7 +231,7 @@ function say(e) {
     box.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; box.style.top = y + 'px'; box.className = 'on';
   }, tune.tip_wait * 1000);
 }
-addEventListener('pointerover', say); addEventListener('pointerdown', () => { clearTimeout(hush); box.className = ''; });
+addEventListener('pointerover', say); addEventListener('pointerover', e => { const c = scene === 'team' && e.target.closest && e.target.closest('.tm-c'); if (c && state.look !== c.dataset.val) { state.look = c.dataset.val; document.getElementById('dial').innerHTML = UI.dial(state); document.querySelectorAll('.tm-c').forEach(x => x.classList.toggle('lk', x === c)); } }); addEventListener('pointerdown', () => { clearTimeout(hush); box.className = ''; });
 addEventListener('dragstart', e => e.preventDefault()); // the browser must not pick up the photograph instead of the person
 addEventListener('pointercancel', () => { if (carry) { ghost.style.display = 'none'; carry = null; } });
 canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
@@ -231,8 +249,9 @@ addEventListener('resize', () => { UI.size(); World.size(); dirty = true; });
 function step() {
   while (hit.length) key(hit.shift()); state.t += STEP; if (scene === 'title' && World.ready && !matchMedia('(prefers-reduced-motion:reduce)').matches) { World.view.tx += Math.cos(state.t * 0.07) * STEP * 0.5; World.view.tz += Math.sin(state.t * 0.05) * STEP * 0.18; } // the map drifts slowly behind the title
  
+  if (scene === 'intro' && World.ready) rolling();
   if (scene === 'play') {
-    const p = state.play, c = state.council; if (state.powers === 'opts') return; if (p) { p.t += STEP / PACE[opt.pace]; if (p.t > p.wait) advance(); }
+    const p = state.play, c = state.council; if (state.powers === 'opts') return; if (p) { p.t += STEP / PACE[opt.pace]; if (p.draw && !p.shown && p.t > p.draw) reveal(); if (p.t > p.wait) advance(); }
     if (c && state.sim.vote && state.sim.vote.done && !c.told) { // the roll: each one speaks, a veto takes longer
       const V = state.sim.vote, n = c.order.length, last = c.order[c.shown - 1], w = !c.shown ? 0.8 : (V.res[last] === 'v' ? 1.9 : 0.9) + UI.say(state.sim, last, V.res[last]).length * 0.032; // time enough to read what they say
       c.t += STEP / PACE[opt.pace];
@@ -244,7 +263,7 @@ function step() {
       if (q.t > w) { q.t = 0; if (!at) { q.step = 'done'; sfx(state.sim.vote.asm.pass ? 'solved' : 'bad'); if (state.sim.vote.asm.pass) sfx('applause'); } else { if (q.shown % 2 === 0 || at.v === 'n') sfx({ y: 'yes', n: 'no', a: 'abstain' }[at.v]); q.shown++; } dirty = true; }
     }
   }
-  walk(); World.update(STEP); if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? state.sim.tension / tune.tension_max : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
+  walk(); World.update(STEP); if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? state.sim.tension / tune.tension_max : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
 }
 let last, acc = 0, slow = 0, frames = 0;
 function tick() {
@@ -252,7 +271,7 @@ function tick() {
   while (acc >= STEP) { step(); acc -= STEP; } drawFrame();
   if (World.ready && !CHEAP && dt < 0.25 && ++frames > 60) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && frames % 60 === 0) World.lighter(); }
 }
-function drawFrame() { if (dirty) { dirty = false; if (scene === 'play') World.sync({ crises: state.show || state.sim.crises }); World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? 0.012 : 0, scene !== 'play'); UI.render(state, scene); } UI.follow(state, scene); World.draw(scene); }
+function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' || scene === 'intro') World.sync({ crises: state.show || state.sim.crises }); World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? 0.012 : 0, scene !== 'play'); UI.render(state, scene); } UI.follow(state, scene); World.draw(scene); }
 function frame() { tick(); requestAnimationFrame(frame); }
 // A headless browser on a time budget runs timers but almost no animation frames
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }

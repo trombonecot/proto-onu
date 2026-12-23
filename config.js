@@ -8,6 +8,7 @@ window.CONFIG = {
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
   ship_size: { value: 11, min: 0, max: 24, step: 0.5 },         // the lights of the merchant ships, in pixels
   ship_speed: { value: 0.55, min: 0, max: 4, step: 0.05 },      // degrees a second; ships are slow
+  draw: { value: 1.15, min: 0, max: 3, step: 0.05 },         // seconds the needle swings before you know if a job worked
   tip_wait: { value: 0.35, min: 0, max: 2, step: 0.05 },     // seconds before a number explains itself
   map_speed: { value: 0.5, min: 0.2, max: 2.5, step: 0.05 }, // W A S D: how much of the view the map crosses in a second
   // --- start of the game
@@ -126,8 +127,24 @@ window.CONFIG = {
   oath_favours: { value: 2, min: 0, max: 4, step: 1 },        // what each one gives you from the start
   oath_strength: { value: 1, min: 0, max: 3, step: 1 },
   oath_justice: { value: 1, min: 0, max: 3, step: 1 },
+  // --- precedents: how high each pillar must be for the first one and for the second, and what each one is worth
+  prec_peace_1: { value: 6, min: 1, max: 20, step: 1 }, prec_peace_2: { value: 14, min: 2, max: 30, step: 1 },
+  prec_rights_1: { value: 5, min: 1, max: 20, step: 1 }, prec_rights_2: { value: 11, min: 2, max: 30, step: 1 },
+  prec_justice_1: { value: 4, min: 1, max: 20, step: 1 }, prec_justice_2: { value: 8, min: 2, max: 30, step: 1 },
+  prec_common_1: { value: 9, min: 1, max: 20, step: 1 }, prec_common_2: { value: 18, min: 2, max: 30, step: 1 },
+  prec_ready: { value: 1, min: 0, max: 3, step: 1 },          // strength every new mission starts with
+  prec_look: { value: 0.08, min: 0, max: 0.3, step: 0.01 },   // more chance to mediate
+  prec_quiet: { value: 1, min: 0, max: 3, step: 1 },          // months more of truce after a resolution
+  prec_nerves: { value: 3, min: 2, max: 5, step: 1 },         // crises at level 3 it takes to raise world tension (2 without it)
+  prec_witness: { value: 1, min: 0, max: 3, step: 1 },        // human rights for every request for help answered
+  prec_cheap: { value: 5, min: 0, max: 20, step: 5 },         // $ million off relief and requests
+  prec_cameras: { value: 1, min: 0, max: 3, step: 1 },        // months more before a crisis left alone gets worse
+  prec_dues: { value: 3, min: 0, max: 10, step: 1 },          // $ million a month from the small countries
+  prec_school: { value: 1, min: 0, max: 4, step: 1 },         // experience from every job
+  prec_rest: { value: 4, min: 1, max: 12, step: 1 },          // months between two General Assemblies
+  prec_patient: { value: 1, min: 0, max: 3, step: 1 },        // steps more that talks can add before a vote
   // --- the verdict: the four pillars added up, plus twice the lowest one
   verdict_2: { value: 30, min: 5, max: 50, step: 1 },
-  verdict_3: { value: 56, min: 10, max: 76, step: 1 },
-  verdict_4: { value: 82, min: 15, max: 102, step: 1 },
+  verdict_3: { value: 58, min: 10, max: 76, step: 1 },
+  verdict_4: { value: 86, min: 15, max: 102, step: 1 },
 };

@@ -93,6 +93,14 @@ const AGENTS = {
   kowalska: { at: 'belgrade', sk: [3, 3, 2, 3, 1], good: ['moscow', 'budapest', 'belgrade'], bad: ['washington', 'taipei'], perk: 'coldblood' },
   hayes: { at: 'washington', sk: [2, 4, 1, 1, 3], good: ['washington', 'ottawa', 'london'], bad: ['me', 'af'], perk: 'banker' },
 };
+// the opening, shot by shot: where the camera looks, how high it starts and ends, how it drifts, for how long, and what lies on the screen
+const SHOTS = [
+  { at: [-73.9, 40.2], d: [92, 38], move: [0.5, -0.3], secs: 7.5, sound: 'ring' },
+  { at: [31, 31.6], d: [60, 38], move: [0.7, 0.2], secs: 7.5, pic: 'suez', sound: 'plane' },
+  { at: [18.4, 47.2], d: [54, 36], move: [0.5, 0.2], secs: 8, pic: 'budapest', sound: 'telex' },
+  { at: [-22, 26], d: [130, 190], move: [0, 0], secs: 7.5, five: true, sound: 'stamp' },
+  { at: [-73.9, 40.2], d: [62, 35], move: [0.3, 0.1], secs: 6.5, sound: 'ring' },
+];
 const TEAM = ['hammarskjold', 'sandvik', 'iriarte', 'lacasse', 'haddad']; // a balanced one, for a quick start
 // the skill each job asks for; answering a request goes by its kind
 const NEEDSKILL = { trade: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
@@ -108,6 +116,8 @@ const PLOTS = {
   us_help: ['US', 'help', { troops: 1 }], su_help: ['SU', 'help', { common: 2 }], uk_help: ['UK', 'help', { favours: 1 }], fr_help: ['FR', 'help', { rights: 2 }], cn_help: ['CN', 'help', { favours: 1 }],
 };
 const OATHS = ['peace', 'small', 'law'];
+// Precedents: when a pillar has grown enough you set one, and the UN keeps it for good. Two steps in each pillar, two to choose from in each
+const PRECEDENTS = { peace: [['ready', 'look'], ['quiet', 'nerves']], rights: [['witness', 'cheap'], ['cameras', 'armband']], justice: [['equal', 'voice'], ['reason', 'unite']], common: [['friends', 'dues'], ['school', 'patient']] };
 const ORDERS = ['hold', 'push', 'protect']; // what a mission is told to do
 // which of the offices of tools3d/despatxos.py each ambassador receives you in
 const OFFICE = { US: 'washington', UK: 'london', AU: 'london', FR: 'paris', BE: 'north', SE: 'north', SU: 'moscow', YU: 'moscow', CU: 'tropic', PE: 'tropic', CO: 'tropic', PH: 'tropic', CN: 'tropic', IR: 'east', IQ: 'east' };
@@ -135,4 +145,4 @@ const APPEALS = ['law', 'peace', 'people', 'interest'];
 const EARS = { US: ['peace', 'law'], SU: ['interest', 'people'], UK: ['interest', 'law'], FR: ['people', 'peace'], CN: ['law', 'interest'], CU: ['people', 'interest'], PE: ['law', 'interest'], BE: ['peace', 'interest'], YU: ['law', 'peace'], IR: ['interest', 'people'], AU: ['peace', 'law'], CO: ['law', 'interest'], SE: ['people', 'interest'], IQ: ['interest', 'peace'], PH: ['peace', 'interest'] };
 // What a power wants kept quiet when you owe it a promise
 const QUIET = { FR: 'algiers', UK: 'nicosia', SU: 'budapest', US: 'damascus' };
-if (typeof module !== 'undefined') module.exports = { PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, ORDERS, PLOTS, OATHS };
+if (typeof module !== 'undefined') module.exports = { PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, ORDERS, PLOTS, OATHS, PRECEDENTS };
