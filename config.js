@@ -103,6 +103,7 @@ window.CONFIG = {
   memory: { value: 3, min: 1, max: 5, step: 1 },              // months for each step of a grudge or a good memory
   favours_max: { value: 2, min: 1, max: 9, step: 1 },              // in each region
   // --- crises and missions (missions roll two dice, plus strength, minus the level)
+  hold_below: { value: 5, min: 1, max: 5, step: 1 },          // an envoy who fails still stops a crisis from getting worse below this level (5: always)
   wait_high: { value: 2, min: 1, max: 5, step: 1 },           // months alone before a crisis at level 3 or 4 gets worse
   wait_low: { value: 4, min: 1, max: 8, step: 1 },            // the same at level 1 or 2
   truce: { value: 2, min: 0, max: 4, step: 1 },               // months of quiet after a resolution passes
@@ -129,6 +130,9 @@ window.CONFIG = {
   chance_war: { value: 0.15, min: 0, max: 0.6, step: 0.05 },   // taken off when negotiating a truce: stopping a war is harder than preventing it
   chance_corridor: { value: 0.15, min: 0, max: 0.6, step: 0.05 },  // added to a truce once a safe corridor is open
   corridor_rights: { value: 1, min: 0, max: 5, step: 1 },    // human rights won with the corridor
+  map_idle: { value: 30, min: 10, max: 60, step: 5 },           // pictures of the map per second when nothing moves on it but ships and smoke
+  map_dim: { value: 12, min: 4, max: 60, step: 2 },             // the same, when a page lies over it
+  map_hidden: { value: 3, min: 1, max: 60, step: 1 },           // the same, when a room hides it
   lesson_wait: { value: 1.4, min: 0, max: 6, step: 0.1 },    // seconds of calm in the first month between one thing done and the next tip
   lesson_idle: { value: 14, min: 0, max: 60, step: 1 },      // seconds without an order before the lesson reminds the player of the envoys that are free
   lesson_rest: { value: 2.6, min: 0, max: 8, step: 0.1 },    // the same when a whole step of the lesson is done, and before the first tip of a month

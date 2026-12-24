@@ -7,17 +7,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secretary-General</title>
+<meta name="description" content="October 1956. Five envoys, a divided Security Council and fifteen months to keep the world out of war. A turn-based strategy prototype by Trombone Cot studios.">
+<meta property="og:title" content="Secretary-General"><meta property="og:type" content="website"><meta property="og:description" content="October 1956. Five envoys, a divided Security Council and fifteen months to keep the world out of war.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f78c8' d='M0 0h32v32H0z'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cellipse cx='16' cy='16' rx='4.4' ry='10'/%3E%3Cpath d='M6 16h20'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="estil.css">
 </head>
 <body>
 <canvas id="game"></canvas><div class="vel"></div>
-<div id="ui"><div id="lab"></div><div id="say" role="tooltip"></div><div id="top"></div><div id="left"></div><div id="alerts"></div><div id="card"></div><div id="tools"></div><div id="spot"></div><div id="coach"></div><div id="caption"></div><div id="mark"></div><div id="acts"></div><div id="file"></div><div id="agents"></div><div id="right"></div><div id="dock"></div><div id="modal"></div><div id="ghost"></div></div>
+<div id="ui"><div id="lab"></div><div id="say" role="tooltip"></div><div id="top"></div><div id="left"></div><div id="alerts"></div><div id="card"></div><div id="tools"></div><div id="cams"></div><div id="spot"></div><div id="coach"></div><div id="caption"></div><div id="mark"></div><div id="acts"></div><div id="file"></div><div id="agents"></div><div id="right"></div><div id="dock"></div><div id="modal"></div><div id="ghost"></div></div>
+<div id="ld9" role="progressbar" aria-label="Secretary-General"><i></i></div>
+<script>
+// a thin line while everything arrives: LOAD9(share done, share done when the next file is in), at the speed seen so far
+{ const box = document.getElementById('ld9'), bar = box.firstChild, born = performance.now();
+  window.LOAD9 = (share, next) => { const t = performance.now() - born, pace = share ? t / share : 4000; bar.style.transition = 'none'; bar.style.transform = `scaleX(${share})`; bar.getBoundingClientRect(); if (next) { bar.style.transition = `transform ${Math.round(.65 * pace * (next - share))}ms linear`; bar.style.transform = `scaleX(${next - .01})`; } if (share >= 1) box.remove(); };
+  LOAD9(0, .05); }
+</script>
 <script src="estudi.js"></script>
 <script src="config.js"></script>
 <script>const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.income is CONFIG.income.value</script>
 <script src="data.js"></script><script src="paisos.js"></script><script src="flags.js"></script><script src="assets/arxiu.js"></script><script src="text.js"></script>
 <script src="veus.js"></script><script src="text_ca.js"></script><script src="veus_ca.js"></script><script src="idioma.js"></script><script src="sim.js"></script>
-<script src="assets/mapa56.js"></script><script src="assets/mon56.js"></script><script src="assets/relleu.js"></script><script src="assets/cares.js"></script>
+<script>LOAD9(.05, .14)</script><script src="assets/mapa56.js"></script><script src="assets/mon56.js"></script><script>LOAD9(.14, .76)</script><script src="assets/relleu.js"></script><script>LOAD9(.76, .93)</script><script src="assets/cares.js"></script><script>LOAD9(.93, .99)</script>
 <script src="vendor/three.js"></script><script src="world.js"></script><script src="audio.js"></script><script src="ui.js"></script>
 <script>
 'use strict';
@@ -45,6 +55,8 @@ const sfx = k => { if (!muted) Sound.play(k); };
 
 // ---- Save: the start of the month you are in ------------------------------------------------
 const TRIAL = params.get('try');
+// ?set=name:value,name:value plays with other numbers from config.js, to compare rules; the summary at the end says so
+{ const on = []; for (const x of (params.get('set') || '').split(',')) { const [k, v] = x.split(':'), c = Object.hasOwn(CONFIG, k) && CONFIG[k]; if (!c || v === undefined || !Number.isFinite(+v)) continue; c.value = Math.max(c.min, Math.min(c.max, +v)); on.push(`${k} ${c.value}`); } window.RULES9 = on.join(', '); }
 const KNOWN = 'secretari-general-notes', known = add => { let l = []; try { l = JSON.parse(localStorage.getItem(KNOWN) || '[]'); if (add && !TRIAL) { l.push(add); localStorage.setItem(KNOWN, JSON.stringify(l)); } } catch (e) { /* private window */ } return l; };
 const store = { get() { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } }, set(v) { if (TRIAL) return; try { v ? localStorage.setItem(SAVE, JSON.stringify(v)) : localStorage.removeItem(SAVE); } catch (e) { /* private window: play on without a save */ } } };
 // the games the player keeps, the newest first. A term that is left for a new one is kept by itself
@@ -81,6 +93,7 @@ const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function night() { scene = 'team'; state.look = null; state.fresh = true; World.fly(20, 18, 225); sfx('telex'); events.push(['team']); dirty = true; }
 // what you came to talk about: the text of a crisis, or stopping a war, if this country has a say in it
 const aboutWhat = () => { const k = state.about, c = k && state.sim.crises[k], m = state.place && PLACES[state.place][2]; return !c ? null : c.war > 0 ? m && Sim.presses(state.sim, m).includes(k) ? 'stop' : null : c.state === 'open' ? 'text' : null; };
+let clock9 = Date.now(); // minutes really played, at most ten a month: for the summary at the end
 const ACT = {
   // a new game: the opening, and then the telephone
   start() { reset(); scene = 'intro'; events.push(['intro']); shoot(0); },
@@ -94,6 +107,10 @@ const ACT = {
   learn(k) { if (planning() && state.sel && Sim.learn(state.sim, state.sel, k)) { sfx('good'); save(); } },
   resume() { const s = store.get(); if (!s) return ACT.start(); reset(s); scene = 'play'; EU(); trips(); sfx('telex'); },
   again() { reset(); night(); },
+  copy() { // the summary of the game goes to the clipboard, and nowhere else
+    if (scene !== 'over' && scene !== 'results') return; const x = UI.summary(state.sim), old = () => { const a = document.createElement('textarea'); a.value = x; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; }, done = ok => { state.copied = !!ok; state.still = true; dirty = true; sfx(ok ? 'stamp' : 'no'); };
+    try { navigator.clipboard.writeText(x).then(() => done(true), () => done(old())); } catch (e) { done(old()); }
+  },
   agenda() { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'agenda'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'agenda' : false; sfx('paper'); },
   saves() { if (scene !== 'title' && scene !== 'play') return; state.powers = state.powers === 'saves' ? false : 'saves'; state.dropping = null; state.kept = false; sfx('paper'); },
   keep() { if (scene !== 'play') return; const own = ['brief', 'plan'].includes(state.sim.phase); state.kept = slots.put(own ? state.sim : store.get()); state.powers = 'saves'; sfx(state.kept ? 'stamp' : 'no'); },
@@ -104,7 +121,7 @@ const ACT = {
   opts() { state.powers = state.powers === 'opts' ? false : 'opts'; sfx('paper'); },
   creds() { if (state.powers === 'creds') state.powers = state.credFrom; else { state.credFrom = state.powers === 'opts' ? 'opts' : false; state.powers = 'creds'; } sfx('paper'); },
   opt(v) { const [k, x] = v.split(':'); if (k === 'lang') { if (x === LANG) return; setOpt(k, x); return relang(); } setOpt(k, k === 'music' || k === 'effects' ? +x : x); if (muted && +x) setMuted(false); if (k === 'tips') { state.coach = x === 'off' ? -1 : state.sim.turn === 1 ? 0 : 99; if (x === 'on') { try { localStorage.removeItem(KNOWN); } catch (e) { /* private window */ } state.known = []; } } sfx('good'); },
-  full() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => { /* the browser said no */ }); },
+  full() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().then(() => navigator.keyboard && navigator.keyboard.lock && navigator.keyboard.lock(['Escape'])).catch(() => { /* the browser said no, or Esc stays with it */ }); },
   // a trial vote, out of any term: it opens the page again with ?try=, so that nothing of it is saved
   leave() { if (TRIAL) return location.search = ''; reset(); state.saved = !!store.get(); scene = 'title'; World.trips([]); World.land(); EU(); sfx('paper'); },
   skip() { state.coach = -1; },
@@ -142,7 +159,7 @@ const ACT = {
   past(k) { state.still = true; state.past = k === 'story' ? false : k; sfx('paper'); },
   goals() { if (scene === 'title') { state.powers = 'goals'; sfx('paper'); } },
   record() { if (scene === 'over' || scene === 'results') { state.still = true; state.powers = state.powers === 'record' ? false : 'record'; return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'record'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'record' : false; sfx('paper'); },
-  agencies() { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'agencies'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false, look: null }); state.powers = on ? 'agencies' : false; sfx('paper'); },
+  agencies(p) { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'agencies'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false, look: p ? Object.keys(AGENCIES).filter(k => AGENCIES[k].p === p).sort((a, b) => (Sim.agState(state.sim, a) === 'done') - (Sim.agState(state.sim, b) === 'done'))[0] : null }); state.powers = on ? 'agencies' : false; sfx('paper'); },
   agency(k) { state.look = k; sfx('paper'); },
   fund(k) { if (Sim.fund(state.sim, k)) { sfx('stamp'); sfx('good'); events.push(['fund', k]); save(); } },
   close() { if (state.place) restore(); Object.assign(state, { place: null, sel: null, reply: null, arguing: false, tasking: false, matter: null, about: null }); },
@@ -170,8 +187,8 @@ const ACT = {
     // a crisis that may be lost tonight: its file first, and the second click ends the month
     { const k = Sim.brink(s)[0]; if (k && state.risk !== s.turn) { ACT.inspect(k); state.risk = s.turn; return; } }
     const show = JSON.parse(JSON.stringify(s.crises)), fly = Object.values(s.agents).filter(a => a.job && a.job.to !== a.at).map(a => [a.at, a.job.to]);
-    state.hud = { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, fav: { ...s.fav }, pillars: { ...s.pillars }, broke: s.broke };
-    Object.assign(state, { sel: null, place: null, line: null, seat: null, sure: false, coach: state.coach < 0 ? -1 : 99, res: false, nag: null, about: null, ledger: false }); const items = closing(Sim.endTurn(s)); events.push(['endTurn', s.turn]);
+    state.hud = { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, fav: { ...s.fav }, pillars: { ...s.pillars }, broke: s.broke, vow9: Sim.vow(s), ag: JSON.parse(JSON.stringify(s.ag)) };
+    Object.assign(state, { sel: null, place: null, line: null, seat: null, sure: false, coach: state.coach < 0 ? -1 : 99, res: false, nag: null, about: null, ledger: false }); s.mins += Math.min(10, (Date.now() - clock9) / 60000); clock9 = Date.now(); const items = closing(Sim.endTurn(s)); events.push(['endTurn', s.turn]);
     state.show = show; state.play = { i: -1, t: 0, items, wait: fly.length ? 2.4 : 0.6 }; World.trips([]); World.launch(fly, 2.2); if (fly.length) sfx('plane');
   },
   next() { if (state.play) advance(); },
@@ -231,7 +248,7 @@ function finish() { const s = state.sim; store.set(null); { const had = goals(),
   scene = s.over ? 'over' : 'results'; events.push([scene, s.over || Sim.verdict(s).rank]); sfx(s.over ? 'disaster' : 'solved'); World.fly(20, 18, 225); dirty = true; }
 // The one thing Enter does in each phase
 function primary() {
-  if (scene === 'play' && planning() && state.powers === 'agencies') { const e = document.querySelector('.agx [data-act=fund]:not([disabled])'); if (e) act('fund', e.dataset.val); return; }
+  if (scene === 'play' && planning() && state.powers === 'agencies') { const e = document.querySelector('.agx .sel [data-act=fund]:not([disabled])'); if (e) act('fund', e.dataset.val); return; }
   if ((scene === 'over' || scene === 'results') && state.powers) return act('powers');
   if (state.powers === 'opts') return act('opts'); if (scene === 'title') return act(state.powers ? 'powers' : state.saved ? 'resume' : 'start'); if (scene === 'intro') return act('shot'); if (scene === 'team') return act(state.team.length === 5 ? 'ready' : 'suggest'); if (scene === 'over' || scene === 'results') return act('again'); if (scene !== 'play') return; const s = state.sim; if (state.reply) return act('done'); if (state.powers) return act('powers'); if (state.dossier) return act('who'); if (planning() && state.place && !state.sel && s.crises[state.place]) return act('inspect', state.place);
   if (state.swearing) return act('oath', OATHS[state.focus] || OATHS[0]); if (planning() && state.coach >= 0 && state.coach < UI.SHOWN && !state.sel && !state.place) return state.calmTill ? undefined : act('teach'); if (s.phase === 'brief') return act('work'); if (s.phase === 'world') return act('next'); if (s.phase === 'council') { const c = state.council, q = c.asm; return act(q ? q.step === 'lobby' ? 'callvote' : q.step === 'floor' || q.step === 'speech' ? '' : q.step === 'vote' ? 'hurry' : 'after' : !s.vote.done ? 'vote' : c.told ? 'after' : 'voice'); }
@@ -258,6 +275,7 @@ function arrow(x, y) {
 const LINEKEY = { KeyZ: 0, KeyX: 1, KeyC: 2, KeyV: 3 };
 function key(code) {
   if (code === 'KeyM') return act('mute'); if (state.powers === 'creds' && (code === 'Escape' || code === 'Enter')) return act('creds'); if (code === 'KeyO' || state.powers === 'opts' && (code === 'Escape' || code === 'Enter')) return act('opts'); if (state.powers === 'opts') return; if (code === 'Enter' || code === 'Space') return primary(); if (scene === 'over' || scene === 'results') { if (code === 'KeyR') return act('again'); if (code === 'KeyL') return act('record'); if (code === 'Escape' && state.powers) return act('powers'); return; } if (scene === 'title') { if (code === 'KeyH' || code === 'Escape' && state.powers) act(state.powers ? 'powers' : 'book'); return; } if (scene === 'intro') { if (code === 'Escape') act('skipintro'); return; } if (scene === 'team') { const w = /^Arrow(Left|Right|Up|Down)$/.exec(code); if (w) return roam(w[1]); if (code === 'KeyC' && state.look) return act('pick', state.look); if (code === 'Escape') { scene = 'title'; EU(); dirty = true; } return; } if (scene !== 'play') return; if (state.reply) { if (code === 'Escape') act('done'); return; } const s = state.sim, n = /^Digit([1-5])$/.exec(code);
+  if (planning() && state.powers === 'agencies' && n && n[1] < 5) { const b = document.querySelectorAll('.tb9')[n[1] - 1]; if (b) act('agency', b.dataset.val); return; }
   if (planning() && s.cands) { if (n && s.cands[n[1] - 1]) act('hire', s.cands[n[1] - 1]); return; }
   if (s.phase === 'brief' && s.dilemma && n && n[1] < 3) return act('dilemma', n[1] - 1); const d9 = /^Digit([1-9])$/.exec(code); if (d9 && planning() && !state.reply && !state.dossier && !state.powers && UI.talking(state)) { const l = UI.choices(state).filter(q => q !== 'back' && q !== 'matter:'); if (l[d9[1] - 1]) UI.pickable(state, l[d9[1] - 1]) && act('task', l[d9[1] - 1]); return; }
   if (n && planning()) return act('agent', Object.keys(s.agents)[n[1] - 1]);
@@ -286,7 +304,7 @@ function say(e) {
  
   hush = setTimeout(() => {
     if (!el.isConnected) { over = null; return; } const h = el.dataset.say !== undefined ? (el.dataset.say ? `<p>${el.dataset.say}</p>` : '') : UI.explain(state, el.dataset.tip); if (!h) return; box.innerHTML = UI.article(h);
-    const z = UI.zoom, r = el.getBoundingClientRect(), W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight; let x = r.left / z, y = r.bottom / z + 10; if (y + t > H - 12) y = r.top / z - t - 10; if (y < 10) { y = Math.max(10, Math.min(H - t - 12, r.top / z)); x = r.right / z + 12; if (x + w > W - 12) x = r.left / z - w - 12; }
+    const z = UI.zoom, r = UI.rect(el), W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight; let x = r.left / z, y = r.bottom / z + 10; if (y + t > H - 12) y = r.top / z - t - 10; if (y < 10) { y = Math.max(10, Math.min(H - t - 12, r.top / z)); x = r.right / z + 12; if (x + w > W - 12) x = r.left / z - w - 12; }
     box.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; box.style.top = y + 'px'; box.className = 'on';
   }, tune.tip_wait * 1000);
 }
@@ -338,7 +356,15 @@ function tick() {
   while (acc >= STEP) { step(); acc -= STEP; } drawFrame();
   if (World.ready && !CHEAP && dt < 0.25 && ++frames > 60) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && frames % 60 === 0) World.lighter(); }
 }
-function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' || scene === 'intro') { World.sync({ crises: state.show || state.sim.crises }); World.season(state.sim.turn); } else if (scene === 'title') { World.sync({ crises: FRONT }); World.season(3); } World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? 0.012 : 0, scene !== 'play'); UI.render(state, scene); } UI.follow(state, scene); World.draw(scene); }
+function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' || scene === 'intro') { World.sync({ crises: state.show || state.sim.crises }); World.season(state.sim.turn); } else if (scene === 'title') { World.sync({ crises: FRONT }); World.season(3); } World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? 0.012 : 0, scene !== 'play'); UI.render(state, scene); } UI.follow(state, scene); if (due()) World.draw(scene); }
+// The map is drawn again only as often as it shows: always while the view moves, less when it rests, and hardly at all behind a page or a room. It keeps a laptop cool
+let drawnAt = 0, drawnVer = -1, freshTill = 0, hidAt = 0;
+function due() {
+  const now = clock.now(), moved = World.view.ver !== drawnVer, hidden = scene === 'over' || scene === 'results' || scene === 'play' && (state.sim.phase === 'council' || UI.talking(state)), dim = scene === 'team' || scene === 'play' && !!document.querySelector('#modal').firstElementChild;
+  if (moved) freshTill = now + 0.4; if (!hidden) hidAt = now; const gone = hidden && now - hidAt > 0.8; // the room has faded in
+  const rate = scene === 'figures' || scene === 'title' || scene === 'intro' ? 60 : gone ? tune.map_hidden : now < freshTill ? 240 : dim ? tune.map_dim : state.play ? 60 : tune.map_idle;
+  if (now - drawnAt < 1 / rate - 0.004) return false; drawnAt = now; drawnVer = World.view.ver; return true;
+}
 function frame() { tick(); requestAnimationFrame(frame); }
 // A headless browser on a time budget runs timers but almost no animation frames
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
@@ -349,11 +375,11 @@ window.game = {
 
 reset(); state.saved = !!store.get(); scene = params.get('scene') || 'title';
 for (const k of ['council.jpg', 'assembly.jpg', 'empty.jpg', ...new Set(Object.keys(OFFICE).flatMap(m => [`d_${OFFICE[m]}.webp`, `v_${VIEW[m] || OFFICE[m]}.jpg`]))]) new Image().src = `assets/sales/${k}`; // ready before the first vote
-setTimeout(() => { for (const k in ARCHIVE) new Image().src = `assets/arxiu/${k}.jpg`; }, 4000); // and the photos of the newspaper
+setTimeout(() => { for (const k in ARCHIVE) new Image().src = `assets/${k.replace('_ok', '') in CRISES ? 'fotos' : 'arxiu'}/${k}.jpg`; }, 4000); // and the photos of the newspaper
 UI.makeLabels(); UI.size(); last = clock.now();
 try { const w = JSON.parse(sessionStorage.getItem(TURN) || 'null'); sessionStorage.removeItem(TURN); if (w && w.play && store.get()) { ACT.resume(); state.coach = w.coach; } if (w) state.powers = 'opts'; } catch (e) { /* private window */ }
 if (scene === 'play' && params.get('scene') === 'play') begin();
-World.init(canvas, CHEAP, scene === 'figures').then(() => { dirty = true; trips(); window.LLEST = 1; }).catch(e => { console.error('map: ' + (e.stack || e)); });
+World.init(canvas, CHEAP, scene === 'figures').then(() => { dirty = true; trips(); }).catch(e => { console.error('map: ' + (e.stack || e)); window.NOMAP = dirty = true; }).then(() => { window.LLEST = 1; LOAD9(1); });
 document.fonts.ready.then(() => { dirty = true; });
 // ?try=assembly opens the General Assembly at once, to try it: December 1956, and Paris and London have just vetoed the text on Suez.
 // A trial game is never saved and never counts among the past ones

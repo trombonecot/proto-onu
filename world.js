@@ -86,7 +86,7 @@ const World = (() => {
    {float mild=exp(-pow((vP.x+1.)/15.,2.))*15.,ln=vP.z-sn.x+mild*step(vP.z,-30.)-hd.r*26.+(fb(vP.xz*.55)-.5)*13.+(fb(vP.xz*.16)-.5)*12.;float ne=smoothstep(4.,-7.,ln)*step(vP.z,-34.)*(1.-sec*.6);al=mix(al,al*vec3(.8,1.28,.86),sn.y*(1.-sec)*.55*step(vP.z,-34.));al=mix(al,vec3(.255,.28,.305)*(.7+.6*fb(vP.xz*2.1)),ne*.86);}
    float d=max(dot(n,L),0.);vec3 llum=vec3(.62,.78,1.05)*d*2.5+vec3(.10,.15,.24)*(.45+.55*n.y)+vec3(.5,.28,.12)*max(dot(n,normalize(vec3(.8,.25,.5))),0.)*.3;
    vec3 c=al*llum;vec3 pol=pc.a>0.?pc.rgb:vec3(0.);c=c*mix(vec3(1.),pol*2.4+.35,pc.a*.55)+pol*pc.a*.05;
-   if(vm>.004){vec4 v=texture2D(tV,wu);float g=dot(c,vec3(.3,.55,.15));vec3 w=mix(vec3(g*.62,g*.68,g*.8),v.rgb*(.13+g*2.6),v.a);c=mix(c,w,vm);}
+   if(vm>.004){vec4 v=texture2D(tV,wu);float g=dot(c,vec3(.3,.55,.15));vec3 w=mix(vec3(g*.62,g*.68,g*.8),v.rgb*(.13+g*2.6),v.a*.6);c=mix(c,w,vm);}
    c+=vec3(.95,.86,.66)*F.r*(.11+vm*.12);c=mix(c,vec3(.02,.06,.11),F.g*.7);
    float nit=.55+.45*fb(vP.xz*3.);c+=vec3(1.,.58,.22)*F.b*F.b*2.3*nit+vec3(1.,.9,.7)*pow(F.b,5.)*1.3;
    vec2 s1=mat2(.8,.6,-.6,.8)*vP.xz,s2=mat2(.47,-.88,.88,.47)*vP.xz; // the sea looks at the noise from two angles, so that no grid shows

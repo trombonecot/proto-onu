@@ -39,7 +39,7 @@
   const KINDS = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'keydown', 'wheel']; for (const k of KINDS) addEventListener(k, press, { capture: true, passive: false });
 
   function frame() {
-    const age = now() - born; if (state === 'wait' && (window.LLEST && (still || !loud || sound.readyState > 3) || age > 6000)) start();
+    const age = now() - born; if (state === 'wait' && (window.LLEST && (still || !loud || sound.readyState > 3 || age > 6000) || age > 60000)) start();
     if (state === 'play') { const t = time(); film.innerHTML = still ? mark() : at(t); film.style.opacity = still ? Math.min(1, t / .5) : 1; if (t > (still ? 2.4 : END)) { clean = true; quit(); } }
     if (state === 'gone') { // the mark goes out, a moment of black, and only then the game comes in
       const [off, black, open] = clean ? [.6, .4, .8] : [.25, .12, .45], s = (now() - gone) / 1000, v = 1 - (s - off - black) / open; film.style.opacity = Math.max(0, 1 - s / off); sound.volume = Math.max(0, loud * (1 - s / off));

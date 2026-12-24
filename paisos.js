@@ -25,7 +25,7 @@ MOZ|Mozambique|Moçambic|PRT
 SAH|Spanish Sahara|Sàhara Espanyol|ESP
 MUS|Mauritius|Maurici|GBR
 MLT|Malta|Malta|GBR
-MYS|Malaya and Borneo|Malàisia i Borneo|GBR
+MYS|Malaya and Borneo|Malaia i Borneo|GBR
 MDG|Madagascar|Madagascar|FRA
 LSO|Basutoland|Basutolàndia|GBR
 JAM|Jamaica|Jamaica|GBR
@@ -142,4 +142,4 @@ RFA|West Germany|Alemanya Occidental
 VNS|South Vietnam|Vietnam del Sud
 `.trim().split('\n').map(l => { const [id, en, ca, by] = l.split('|'); return [id, { en, ca, by }]; }));
 // two of them become independent during the term: the month, and the name they take
-const FREED = { GHA: [6, 'Ghana', 'Ghana'], MYS: [11, 'Malaya', 'Malàisia'] };
+const FREED = { GHA: [6, 'Ghana', 'Ghana'], MYS: [11, 'Malaya', 'Malaia'] };
