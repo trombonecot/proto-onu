@@ -92,18 +92,22 @@ window.CONFIG = {
   assembly_talks_max: { value: 4, min: 0, max: 10, step: 1 },
   assembly_talk: { value: 0.35, min: 0, max: 0.8, step: 0.05 }, // more chance of a yes from the country you speak to
   assembly_lead: { value: 0.08, min: 0, max: 0.3, step: 0.01 }, // and from its whole group, when it is the one the others follow
-  assembly_share: { value: 0.667, min: 0.5, max: 0.8, step: 0.01 }, // two thirds
+  assembly_share: { value: 2 / 3, min: 0.5, max: 0.8, step: 0.01 }, // two thirds
   negotiate: { value: 1, min: 1, max: 3, step: 1 },
   negotiate_best: { value: 2, min: 1, max: 4, step: 1 },      // the same with diplomacy 4 or 5
   promise: { value: 3, min: 1, max: 4, step: 1 },
   press: { value: 2, min: 1, max: 4, step: 1 },
   promise_turns: { value: 6, min: 1, max: 9, step: 1 },       // months to keep a promise
   trade: { value: 3, min: 1, max: 6, step: 1 },               // what a trade between two resolutions is worth on the one you want
+  ag_fork: { value: 0, min: 0, max: 1, step: 1 },             // a rule to try: 1, and in each branch the second step is a choice that closes the other
+  late_level: { value: 0, min: 0, max: 2, step: 1 },          // a rule to try: how many levels higher the crises of April 1957 and after begin
+  late_wait: { value: 0, min: 0, max: 1, step: 1 },           // and how much sooner a crisis left alone gets worse from then on
+  press_over: { value: 2, min: 0, max: 4, step: 1 },          // how far pressure can go past that limit
   lobby_cap: { value: 3, min: 1, max: 6, step: 1 },           // the most your agents can add to one member before a vote
   memory: { value: 3, min: 1, max: 5, step: 1 },              // months for each step of a grudge or a good memory
   favours_max: { value: 1, min: 1, max: 3, step: 1 },              // in each region
   favour_reach: { value: -2, min: -6, max: 0, step: 1 },           // how far from yes a country may be and still pay its favour: -2 is three steps
-  favour_bill: { value: 10, min: 0, max: 40, step: 5 },          // million dollars a great power asks for, the month after it dropped a veto for you
+  favour_bill: { value: 20, min: 0, max: 40, step: 5 },          // million dollars a great power asks for, the month after it dropped a veto for you
   favour_price: { value: 2, min: 0, max: 3, step: 1 },             // what a great power's relation loses when it drops a veto for you
   // --- crises and missions (missions roll two dice, plus strength, minus the level)
   hold_below: { value: 5, min: 1, max: 5, step: 1 },          // an envoy who fails still stops a crisis from getting worse below this level (5: always)

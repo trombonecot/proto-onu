@@ -80,9 +80,8 @@ function trips() { const s = state.sim; World.trips(Object.values(s.agents).filt
 // the first month moves along by itself as the player does what it asks for, in whatever way
 function coach() {
   const s = state.sim, c = state; if (c.coach < UI.SHOWN || c.coach >= UI.LESSON.length || s.turn > 1 || s.phase !== 'plan') return; const jobs = Object.values(s.agents).map(a => a.job), free = c.place || c.reply || c.dossier, all = jobs.every(Boolean);
-  const done = { talk: !c.reply && jobs.some(j => j && j.to === 'paris'), text: !s.drafts.suez || s.drafts.suez.troops !== 'now', verify: jobs.some(j => j && j.to === 'budapest'), rest: all && !free, oath: !!s.oath };
+  const done = { talk: !c.reply && jobs.some(j => j && j.to === 'paris'), text: !s.drafts.suez || s.drafts.suez.troops !== 'now', verify: jobs.some(j => j && j.to === 'budapest'), rest: all && !free };
   for (;;) { const k = UI.LESSON[c.coach]; if (!k || !(done[k] || all && ['talk', 'text', 'verify'].includes(k))) break; c.coach++; }
-  if (UI.LESSON[c.coach] === 'oath' && !free && !c.oathAt) c.oathAt = c.t + tune.lesson_rest; if (UI.LESSON[c.coach] === 'oath' && !free && c.t >= c.oathAt) Object.assign(c, { swearing: true, focus: 0, res: false, sel: null });
 }
 // the order the Council speaks in: the sure ones first, the powers that say no at the very end
 const roll_ = s => ({ shown: 0, t: 0, told: false, asm: null, order: s.seats.slice().sort((x, y) => { const w = m => ({ y: 0, a: 2, n: 1, v: 3 })[s.vote.res ? s.vote.res[m] : 'y'] + (s.seats.indexOf(m) / 20); return w(x) - w(y); }) });
@@ -196,7 +195,7 @@ const ACT = {
   dilemma(i) { const s = state.sim; if (s.phase !== 'brief' || !s.dilemma) return; if (!Sim.payable(s, +i)) return sfx('no'); Sim.choose(s, +i); sfx('stamp'); if (s.over) return finish(); begin(); },
   work() { const s = state.sim; if (s.phase !== 'brief' || s.dilemma) return; if (s.turn === 1 && !s.oath && state.coach < 0) { if (!state.swearing) { state.swearing = true; state.focus = 0; return sfx('paper'); } return ACT.oath(OATHS[state.focus] || OATHS[0]); } begin(); },
   hire(a) { const s = state.sim; if (!planning() || !Sim.hire(s, a)) return; state.sel = null; state.place = null; state.tasking = false; sfx('call'); save(); },
-  oath(k) { const s = state.sim; if (!['brief', 'plan'].includes(s.phase) || s.turn !== 1 || !Sim.swear(s, k)) return; state.swearing = false; state.focus = 0; sfx('stamp'); if (s.phase === 'brief') begin(); else save(); }, // the first time, once the player knows what it is about
+  oath(k) { const s = state.sim; if (!['brief', 'plan'].includes(s.phase) || s.turn !== 1 || !Sim.swear(s, k)) return; state.swearing = false; state.focus = 0; sfx('stamp'); if (s.phase === 'brief') begin(); else ACT.end(); }, // the first time, once the player knows what it is about
   vote() { const s = state.sim; if (s.phase !== 'council' || s.vote.done) return; Sim.openVote(s); state.council = roll_(s); sfx('gavel'); },
   // while they vote: hear the next one now, or go straight to the result
   voice() { const c = state.council; if (c && state.sim.vote.done) c.t = 99; },
@@ -334,7 +333,7 @@ addEventListener('resize', () => { UI.size(); World.size(); dirty = true; });
 
 // ---- Loop: fixed step, frame time clamped ----------------------------------------------------
 function step() {
-  while (hit.length) { key(hit.shift()); if (scene === 'play') coach(); } state.t += STEP; for (const k of ['calmTill', 'restAt']) if (state[k] && state.t >= state[k]) { state[k] = 0; dirty = true; } if (scene === 'play' && state.oathAt && !state.swearing && !state.sim.oath && state.t >= state.oathAt) { coach(); dirty = true; } if (scene === 'title' && World.ready && !matchMedia('(prefers-reduced-motion:reduce)').matches) { World.view.tx += Math.cos(state.t * 0.07) * STEP * 0.5; World.view.tz += Math.sin(state.t * 0.05) * STEP * 0.18; } // the map drifts slowly behind the title
+  while (hit.length) { key(hit.shift()); if (scene === 'play') coach(); } state.t += STEP; for (const k of ['calmTill', 'restAt']) if (state[k] && state.t >= state[k]) { state[k] = 0; dirty = true; } if (scene === 'title' && World.ready && !matchMedia('(prefers-reduced-motion:reduce)').matches) { World.view.tx += Math.cos(state.t * 0.07) * STEP * 0.5; World.view.tz += Math.sin(state.t * 0.05) * STEP * 0.18; } // the map drifts slowly behind the title
  
   if (scene === 'intro' && World.ready) rolling();
   if (scene === 'play') {
