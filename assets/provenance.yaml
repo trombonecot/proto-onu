@@ -37,48 +37,13 @@
   licence: {id: "attribution required, see the source"}
   date: 2026-12-23
   ships: true
-# cares.js: 25 invented people, nobody's real face. Bodies, skins, clothes and hairstyles are MakeHuman's (MPFB system assets, CC0);
+# cares.js: 35 invented people, nobody's real face. Bodies, skins, clothes and hairstyles are MakeHuman's (MPFB system assets, CC0);
 #   the bones of each one are in tools3d/ossos.py, the pictures are taken by tools3d/cares.py and tinted by tools3d/munta_cares.py.
 - path: assets/cares.js
   origin: cc0
   tool: "tools3d/ossos.py, cares.py, munta_cares.py (Blender 5.3.1, Pillow)"
   source: {vendor: "MakeHuman Community", product: "bodies, skins, clothes, hairstyles", url: "https://static.makehumancommunity.org"}
   licence: {id: CC0-1.0}
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/suez_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/budapest_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/algiers.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/algiers_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/nicosia_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/damascus.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/damascus_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
 - path: assets/sales/assembly.jpg
@@ -89,46 +54,6 @@
 - path: assets/sales/council.jpg
   origin: original
   tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/olympics.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/photos.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/plane.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/staff.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/palace.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/tests.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/satellite.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/cartes/canal.jpg
-  origin: original
-  tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
 - path: assets/sales/d_washington.webp
@@ -169,21 +94,6 @@
 - path: assets/sales/empty.jpg
   origin: original
   tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/sales/v_moscow.jpg
-  origin: original
-  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/sales/v_north.jpg
-  origin: original
-  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/sales/v_tropic.jpg
-  origin: original
-  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
 - path: assets/fotos/suez.jpg
@@ -252,4 +162,681 @@
   source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed", url: "https://github.com/google/fonts"}
   licence: {id: OFL-1.1}
   date: 2026-12-23
+  ships: true
+- path: assets/fotos/jakarta.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Joop van Bilsen, Nationaal Archief, Anefo", product: "Aankomst van repatrianten met de Johvan Oldenbarneveldt waaronder 70 verstekel, Bestanddeelnr 909-6279.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_van_repatrianten_met_de_Johvan_Oldenbarneveldt_waaronder_70_verstekel,_Bestanddeelnr_909-6279.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/jakarta_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Daan Noske, Nationaal Archief, Anefo", product: "Aankomst Indonesische delegatie voor conferentie, Bestanddeelnr 907-4952.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_Indonesische_delegatie_voor_conferentie,_Bestanddeelnr_907-4952.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/algiers.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-05-21_Armed_Forces_display_US_Might", url: "https://archive.org/details/1956-05-21_Armed_Forces_display_US_Might"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/algiers_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Navy", product: "Waterfont of Algiers, Algeria, in 1952.jpg", url: "https://commons.wikimedia.org/wiki/File:Waterfont_of_Algiers,_Algeria,_in_1952.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/damascus.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Egyptische soldaten in Syrie, Bestanddeelnr 909-0884.jpg", url: "https://commons.wikimedia.org/wiki/File:Egyptische_soldaten_in_Syrie,_Bestanddeelnr_909-0884.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/damascus_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Matson Collection, Library of Congress", product: "Damascus. Jamal Pasha Boulevard looking down from Bauk building roof LOC matpc.00595.jpg", url: "https://commons.wikimedia.org/wiki/File:Damascus._Jamal_Pasha_Boulevard_looking_down_from_Bauk_building_roof_LOC_matpc.00595.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/nicosia_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "John Lindros", product: "Street in Nicosia, Cyprus, JL355.tif", url: "https://commons.wikimedia.org/wiki/File:Street_in_Nicosia,_Cyprus,_JL355.tif"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/suez_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Suezkanaal geblokkeerd, Bestanddeelnr 923-7404.jpg", url: "https://commons.wikimedia.org/wiki/File:Suezkanaal_geblokkeerd,_Bestanddeelnr_923-7404.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/fotos/budapest_ok.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Spaarnestad Photo", product: "Hongarije, Boedapest, SFA022829502.jpg", url: "https://commons.wikimedia.org/wiki/File:Hongarije,_Boedapest,_SFA022829502.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/quiet.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "George Eisenman, Historic American Buildings Survey", product: "Habs un headquarters.jpg", url: "https://commons.wikimedia.org/wiki/File:Habs_un_headquarters.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-11-05_Eisenhower_Re-Elected", url: "https://archive.org/details/1956-11-05_Eisenhower_Re-Elected"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Royal Navy, Imperial War Museums", product: "HMS Theseus (R64) with helicopters during Suez Crisis 1956.jpg", url: "https://commons.wikimedia.org/wiki/File:HMS_Theseus_(R64)_with_helicopters_during_Suez_Crisis_1956.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w4.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-11-05_Eisenhower_Re-Elected", url: "https://archive.org/details/1956-11-05_Eisenhower_Re-Elected"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w5.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Louis Huch, Svensk Filmindustri", product: "Sjunde inseglet 1957.jpg", url: "https://commons.wikimedia.org/wiki/File:Sjunde_inseglet_1957.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w6.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "James Anderson", product: "Anderson - Roma - n. 0047 - Roma - Campidoglio.jpg", url: "https://commons.wikimedia.org/wiki/File:Anderson_-_Roma_-_n._0047_-_Roma_-_Campidoglio.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w7.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Marjory Collins, Library of Congress", product: "Atlantic Macaroni Company, makers of Caruso brand 8d12572v.jpg", url: "https://commons.wikimedia.org/wiki/File:Atlantic_Macaroni_Company,_makers_of_Caruso_brand_8d12572v.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w8.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Eerste H bom proef van Engeland, 15 5 57 (paddestoel), Bestanddeelnr 921-8049.jpg", url: "https://commons.wikimedia.org/wiki/File:Eerste_H_bom_proef_van_Engeland,_15_5_57_(paddestoel),_Bestanddeelnr_921-8049.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w9.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Cliff Dickey, U.S. Navy", product: "Tracked vehicle in Antarctica.JPG", url: "https://commons.wikimedia.org/wiki/File:Tracked_vehicle_in_Antarctica.JPG"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w10.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "National Nuclear Security Administration", product: "Operation Plumbbob - Hood.jpg", url: "https://commons.wikimedia.org/wiki/File:Operation_Plumbbob_-_Hood.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w11.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Air Force", product: "Atlas missile launch.jpg", url: "https://commons.wikimedia.org/wiki/File:Atlas_missile_launch.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w12.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Army", product: "Operation Arkansas, Little Rock Nine.jpg", url: "https://commons.wikimedia.org/wiki/File:Operation_Arkansas,_Little_Rock_Nine.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w13.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Daan Noske, Nationaal Archief, Anefo", product: "Kunstmaan cirkelt om de aarde (jongetje met verrekijker), Bestanddeelnr 909-0119.jpg", url: "https://commons.wikimedia.org/wiki/File:Kunstmaan_cirkelt_om_de_aarde_(jongetje_met_verrekijker),_Bestanddeelnr_909-0119.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w14.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Harry Pot, Nationaal Archief, Anefo", product: "Spoetnik II in Russisch paviljoen, Bestanddeelnr 909-4860.jpg", url: "https://commons.wikimedia.org/wiki/File:Spoetnik_II_in_Russisch_paviljoen,_Bestanddeelnr_909-4860.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/w15.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Navy", product: "Vanguard rocket explodes.jpg", url: "https://commons.wikimedia.org/wiki/File:Vanguard_rocket_explodes.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_refugees.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Hongaarse vluchtelingen passeren Oostenrijkse grens, Bestanddeelnr 909-0494.jpg", url: "https://commons.wikimedia.org/wiki/File:Hongaarse_vluchtelingen_passeren_Oostenrijkse_grens,_Bestanddeelnr_909-0494.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_japan.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Tanuma Takeyoshi", product: "Ferry terminal - Tsukudajima Tōkyō - 1956 - Tanuma Takeyoshi.png", url: "https://commons.wikimedia.org/wiki/File:Ferry_terminal_-_Tsukudajima_T%C5%8Dky%C5%8D_-_1956_-_Tanuma_Takeyoshi.png"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_pretoria.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Alan Yates, University of Pretoria", product: "Uniegebou in Pretoria, Suid Afrika c1925.tiff", url: "https://commons.wikimedia.org/wiki/File:Uniegebou_in_Pretoria,_Suid_Afrika_c1925.tiff"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_kashmir.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Photo Division, Government of India", product: "Nehru's cavalcade at Srinagar.jpg", url: "https://commons.wikimedia.org/wiki/File:Nehru%27s_cavalcade_at_Srinagar.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_ghana.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1957-03-07_A_New_Nation", url: "https://archive.org/details/1957-03-07_A_New_Nation"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_flu.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Daan Noske, Nationaal Archief, Anefo", product: "Voorzorgsmaatregelen tegen A-griep in Amsterdam, Bestanddeelnr 908-7486.jpg", url: "https://commons.wikimedia.org/wiki/File:Voorzorgsmaatregelen_tegen_A-griep_in_Amsterdam,_Bestanddeelnr_908-7486.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_tunis.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-05-21_Armed_Forces_display_US_Might", url: "https://archive.org/details/1956-05-21_Armed_Forces_display_US_Might"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_tehran.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Office of War Information, Library of Congress", product: "Teheran, Iran. Polish refugee colony operated by the Red Cross has a colorful setting in the outskirts of the city.jpeg", url: "https://commons.wikimedia.org/wiki/File:Teheran,_Iran._Polish_refugee_colony_operated_by_the_Red_Cross_has_a_colorful_setting_in_the_outskirts_of_the_city.jpeg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_mexico.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Government of Mexico City", product: "009520-004 DAÑOS DEL SISMO DEL DÍA 28 JULIO 29 1957 (31422312460).jpg", url: "https://commons.wikimedia.org/wiki/File:009520-004_DA%C3%91OS_DEL_SISMO_DEL_D%C3%8DA_28_JULIO_29_1957_(31422312460).jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_malaya.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Harry Pot, Nationaal Archief, Anefo", product: "Aankomst van premier van Malakka Abdul Rahman , premier De Quay was ter begroeti, Bestanddeelnr 911-2805.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_van_premier_van_Malakka_Abdul_Rahman_,_premier_De_Quay_was_ter_begroeti,_Bestanddeelnr_911-2805.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_ankara.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Directorate General of Press and Information, Turkey", product: "Atatürk Boulevard, Grand Movie Theater and the Office Block, 1950s (16666319379).jpg", url: "https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Boulevard,_Grand_Movie_Theater_and_the_Office_Block,_1950s_(16666319379).jpg"}
+  licence: {id: "No restrictions"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_olympics.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Tidningarnas Telegrambyrå", product: "Women 100m final 1956 Olympics.jpg", url: "https://commons.wikimedia.org/wiki/File:Women_100m_final_1956_Olympics.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_photos.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Wim van Rossem, Nationaal Archief, Anefo", product: "Aankomst derde groep Hongaarse vluchtelingen, Bestanddeelnr 908-1629.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_derde_groep_Hongaarse_vluchtelingen,_Bestanddeelnr_908-1629.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_plane.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "United Nations", product: "Colombian trops Sinaí 1957.jpg", url: "https://commons.wikimedia.org/wiki/File:Colombian_trops_Sina%C3%AD_1957.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_staff.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1958-08-14_Ike_Tells_UN", url: "https://archive.org/details/1958-08-14_Ike_Tells_UN"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_tests.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "National Nuclear Security Administration", product: "Plumbbob Smoky.jpg", url: "https://commons.wikimedia.org/wiki/File:Plumbbob_Smoky.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_satellite.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "NASA", product: "Sputnik asm.jpg", url: "https://commons.wikimedia.org/wiki/File:Sputnik_asm.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_canal.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Suezkanaal geblokkeerd, Bestanddeelnr 923-7404.jpg", url: "https://commons.wikimedia.org/wiki/File:Suezkanaal_geblokkeerd,_Bestanddeelnr_923-7404.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_canadians.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Navy", product: "HMCS Magnificent flight deck forward with Avengers.jpeg", url: "https://commons.wikimedia.org/wiki/File:HMCS_Magnificent_flight_deck_forward_with_Avengers.jpeg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_charter.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nicholas Morant, National Film Board of Canada", product: "Canadian Delegation at United Nations Conference on International Organization 1945.jpg", url: "https://commons.wikimedia.org/wiki/File:Canadian_Delegation_at_United_Nations_Conference_on_International_Organization_1945.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_children.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Daan Noske, Nationaal Archief, Anefo", product: "Hongaarse kinderen in jaarbeurshal, Bestanddeelnr 908-1440.jpg", url: "https://commons.wikimedia.org/wiki/File:Hongaarse_kinderen_in_jaarbeurshal,_Bestanddeelnr_908-1440.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_petition.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Deutsche Kolonialgesellschaft", product: "Kirche in Berseba.jpg", url: "https://commons.wikimedia.org/wiki/File:Kirche_in_Berseba.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_film.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Filmopnamen Ciske de Rat in Cinetone Studio's, Jan Teulings en regisseur Wolfg, Bestanddeelnr 907-1746.jpg", url: "https://commons.wikimedia.org/wiki/File:Filmopnamen_Ciske_de_Rat_in_Cinetone_Studio%27s,_Jan_Teulings_en_regisseur_Wolfg,_Bestanddeelnr_907-1746.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/l_helmets.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Government Press Office, Israel", product: "UNEF Yugoslav soldiers 15-01-1957.jpg", url: "https://commons.wikimedia.org/wiki/File:UNEF_Yugoslav_soldiers_15-01-1957.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_untso.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Willem van de Poll, Nationaal Archief", product: "Jeruzalem, Damascuspoort met winkels en publiek. Rechts een man met een waterpij, Bestanddeelnr 255-1639.jpg", url: "https://commons.wikimedia.org/wiki/File:Jeruzalem,_Damascuspoort_met_winkels_en_publiek._Rechts_een_man_met_een_waterpij,_Bestanddeelnr_255-1639.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_panel.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Ronde tafel conferentie, Bestanddeelnr 903-5635.jpg", url: "https://commons.wikimedia.org/wiki/File:Ronde_tafel_conferentie,_Bestanddeelnr_903-5635.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_field.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, DLC", product: "Radiostudio. Technicus draait aan knoppen zendapparatuur, Bestanddeelnr 7127.jpg", url: "https://commons.wikimedia.org/wiki/File:Radiostudio._Technicus_draait_aan_knoppen_zendapparatuur,_Bestanddeelnr_7127.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_radio.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, DLC", product: "Radiostudio. Nieuwslezer, Bestanddeelnr 7181.jpg", url: "https://commons.wikimedia.org/wiki/File:Radiostudio._Nieuwslezer,_Bestanddeelnr_7181.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_chr.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Franklin D. Roosevelt Library", product: "Eleanor Roosevelt, E. Gross and P.C. Jessup at United Nations in Paris - NARA - 195960.jpg", url: "https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt,_E._Gross_and_P.C._Jessup_at_United_Nations_in_Paris_-_NARA_-_195960.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_fao.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Wiel van der Randen, Spaarnestad Photo", product: "Graanoogst boerin bezig met het binden van de schoven, SFA001000839 01.jpg", url: "https://commons.wikimedia.org/wiki/File:Graanoogst_boerin_bezig_met_het_binden_van_de_schoven,_SFA001000839_01.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_trustee.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Matson Collection, Library of Congress", product: "Tanganyika. Dar-es-Salem. Air view. Closer view of sea front LOC matpc.17684.jpg", url: "https://commons.wikimedia.org/wiki/File:Tanganyika._Dar-es-Salem._Air_view._Closer_view_of_sea_front_LOC_matpc.17684.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_ilc.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Jules H. Wolf, Spaarnestad Photo", product: "Vredespaleis, SFA002026219.jpg", url: "https://commons.wikimedia.org/wiki/File:Vredespaleis,_SFA002026219.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_ecosoc.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Wiel van der Randen, Spaarnestad Photo", product: "Mijnbouw, mijnscholen Studenten aan de Ondergrondse Vakschool (OVS) bezig met het, SFA003007797.jpg", url: "https://commons.wikimedia.org/wiki/File:Mijnbouw,_mijnscholen_Studenten_aan_de_Ondergrondse_Vakschool_(OVS)_bezig_met_het,_SFA003007797.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_unta.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Oogsten in Noordoostpolder, Bestanddeelnr 903-5323.jpg", url: "https://commons.wikimedia.org/wiki/File:Oogsten_in_Noordoostpolder,_Bestanddeelnr_903-5323.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_ece.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Steenkolen uit Amerika worden gelost uit het schip Bienville in de Merwede have…, Bestanddeelnr 902-5512.jpg", url: "https://commons.wikimedia.org/wiki/File:Steenkolen_uit_Amerika_worden_gelost_uit_het_schip_Bienville_in_de_Merwede_have%E2%80%A6,_Bestanddeelnr_902-5512.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_unesco.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, DLC", product: "Schoolkinderen houden hun leitjes omhoog , Bestanddeelnr 440-6-4.jpg", url: "https://commons.wikimedia.org/wiki/File:Schoolkinderen_houden_hun_leitjes_omhoog_,_Bestanddeelnr_440-6-4.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_icao.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Israel Government Press Office", product: "Constellation at Lod 1950.jpg", url: "https://commons.wikimedia.org/wiki/File:Constellation_at_Lod_1950.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_bank.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Jack de Nijs, Nationaal Archief, Anefo", product: "Stuwdam van Verdie bij Eupen gereed, Bestanddeelnr 903-8135.jpg", url: "https://commons.wikimedia.org/wiki/File:Stuwdam_van_Verdie_bij_Eupen_gereed,_Bestanddeelnr_903-8135.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_unef.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Government Press Office, Israel", product: "UNEF Yugoslav soldiers 15-01-1957.jpg", url: "https://commons.wikimedia.org/wiki/File:UNEF_Yugoslav_soldiers_15-01-1957.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_unhcr.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Joop van Bilsen, Nationaal Archief, Anefo", product: "Ontvangst Hongaarse vluchtelingen Utrecht Gereedmaken jaarbeurshal, Bestanddeelnr 908-1394.jpg", url: "https://commons.wikimedia.org/wiki/File:Ontvangst_Hongaarse_vluchtelingen_Utrecht_Gereedmaken_jaarbeurshal,_Bestanddeelnr_908-1394.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_unicef.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Daan Noske, Nationaal Archief, Anefo", product: "Voorzorgsmaatregelen tegen A-griep in Amsterdam, Bestanddeelnr 908-7488.jpg", url: "https://commons.wikimedia.org/wiki/File:Voorzorgsmaatregelen_tegen_A-griep_in_Amsterdam,_Bestanddeelnr_908-7488.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_who.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Centers for Disease Control", product: "DDT spray 1958.jpg", url: "https://commons.wikimedia.org/wiki/File:DDT_spray_1958.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_disarm.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "National Nuclear Security Administration", product: "Plumbbob Smoky.jpg", url: "https://commons.wikimedia.org/wiki/File:Plumbbob_Smoky.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_iaea.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "National Nuclear Security Administration", product: "Nuclear spectators.jpg", url: "https://commons.wikimedia.org/wiki/File:Nuclear_spectators.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_icj.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Hoorzitting in Vredespaleis in Den Haag door Internatio Gerechtshof van de recht, Bestanddeelnr 930-7282.jpg", url: "https://commons.wikimedia.org/wiki/File:Hoorzitting_in_Vredespaleis_in_Den_Haag_door_Internatio_Gerechtshof_van_de_recht,_Bestanddeelnr_930-7282.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_contrib.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Vlaggen der Verenigde Naties rondom terrein UNO, Bestanddeelnr 903-0191.jpg", url: "https://commons.wikimedia.org/wiki/File:Vlaggen_der_Verenigde_Naties_rondom_terrein_UNO,_Bestanddeelnr_903-0191.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_fourth.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1958-08-14_Ike_Tells_UN", url: "https://archive.org/details/1958-08-14_Ike_Tells_UN"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/ag_uniting.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1958-08-14_Ike_Tells_UN", url: "https://archive.org/details/1958-08-14_Ike_Tells_UN"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/note_seats.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1958-08-14_Ike_Tells_UN", url: "https://archive.org/details/1958-08-14_Ike_Tells_UN"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/suez_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Wim van Rossem, Nationaal Archief, Anefo", product: "EngelsFrans bombardement op Port Said, Bestanddeelnr 908-1766.jpg", url: "https://commons.wikimedia.org/wiki/File:EngelsFrans_bombardement_op_Port_Said,_Bestanddeelnr_908-1766.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/suez_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Royal Navy, Imperial War Museums", product: "British carriers during Suez Crisis 1956.jpg", url: "https://commons.wikimedia.org/wiki/File:British_carriers_during_Suez_Crisis_1956.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/jakarta_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Van Oorschot, Nationaal Archief, Anefo", product: "Vertrek Karel Doorman te Hoek van Holland naar Manoeuvres, Bestanddeelnr 903-9731.jpg", url: "https://commons.wikimedia.org/wiki/File:Vertrek_Karel_Doorman_te_Hoek_van_Holland_naar_Manoeuvres,_Bestanddeelnr_903-9731.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/jakarta_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Joop van Bilsen, Nationaal Archief, Anefo", product: "Aankomst van repatrianten met de Johvan Oldenbarneveldt waaronder 70 verstekel, Bestanddeelnr 909-6276.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_van_repatrianten_met_de_Johvan_Oldenbarneveldt_waaronder_70_verstekel,_Bestanddeelnr_909-6276.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/jakarta_4.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, DLC", product: "Nieuw Guinea, Bestanddeelnr 1372.jpg", url: "https://commons.wikimedia.org/wiki/File:Nieuw_Guinea,_Bestanddeelnr_1372.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/budapest_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-11-05_Eisenhower_Re-Elected", url: "https://archive.org/details/1956-11-05_Eisenhower_Re-Elected"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/algiers_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1960-11-17_Algeria", url: "https://archive.org/details/1960-11-17_Algeria"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/algiers_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-05-21_Armed_Forces_display_US_Might", url: "https://archive.org/details/1956-05-21_Armed_Forces_display_US_Might"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/nicosia_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-05-31_Cyprus_Riots", url: "https://archive.org/details/1956-05-31_Cyprus_Riots"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/nicosia_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Universal Newsreel, Internet Archive", product: "a frame of the newsreel 1956-05-31_Cyprus_Riots", url: "https://archive.org/details/1956-05-31_Cyprus_Riots"}
+  licence: {id: "Public domain (Universal Newsreels, given to the public domain by Universal City Studios)"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/budapest_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Wim van Rossem, Nationaal Archief, Anefo", product: "Aankomst derde groep Hongaarse vluchtelingen, Bestanddeelnr 908-1627.jpg", url: "https://commons.wikimedia.org/wiki/File:Aankomst_derde_groep_Hongaarse_vluchtelingen,_Bestanddeelnr_908-1627.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/damascus_2.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Egyptische soldaten in Syrie, Bestanddeelnr 909-0882.jpg", url: "https://commons.wikimedia.org/wiki/File:Egyptische_soldaten_in_Syrie,_Bestanddeelnr_909-0882.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/damascus_3.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Egyptische soldaten in Syrie, Bestanddeelnr 909-0883.jpg", url: "https://commons.wikimedia.org/wiki/File:Egyptische_soldaten_in_Syrie,_Bestanddeelnr_909-0883.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/sales/v_moscow.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Nationaal Archief, Anefo", product: "Moskou, Rode Plein, nummer 30 links Basilius-Cathedraal, rechts Kremlin, nummer , Bestanddeelnr 920-1218.jpg", url: "https://commons.wikimedia.org/wiki/File:Moskou,_Rode_Plein,_nummer_30_links_Basilius-Cathedraal,_rechts_Kremlin,_nummer_,_Bestanddeelnr_920-1218.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/sales/v_tropic.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Frank and Frances Carpenter Collection, Library of Congress", product: "Havana, Cuba, from Cabana Fortress LCCN2001704579.jpg", url: "https://commons.wikimedia.org/wiki/File:Havana,_Cuba,_from_Cabana_Fortress_LCCN2001704579.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/sales/v_lima.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "National Photo Company, Library of Congress", product: "Lima, Peru LCCN2016821474.jpg", url: "https://commons.wikimedia.org/wiki/File:Lima,_Peru_LCCN2016821474.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/sales/v_syd.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Royal Australian Historical Society", product: "Sydney Harbour Bridge - 1938 (11976413496).jpg", url: "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_-_1938_(11976413496).jpg"}
+  licence: {id: "No restrictions"}
+  date: 2026-12-24
+  ships: true
+- path: assets/sales/v_danube.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Spaarnestad Photo", product: "Hongarije, Boedapest, SFA022829502.jpg", url: "https://commons.wikimedia.org/wiki/File:Hongarije,_Boedapest,_SFA022829502.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_expelled.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Willem van de Poll, Nationaal Archief", product: "Van boord halen van bagage in de haven van Alexandrië, Bestanddeelnr 255-6587.jpg", url: "https://commons.wikimedia.org/wiki/File:Van_boord_halen_van_bagage_in_de_haven_van_Alexandri%C3%AB,_Bestanddeelnr_255-6587.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_manila.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "U.S. Navy", product: "Philippine president Magsaysay boards USS Wasp (CVA-18) in 1954.jpg", url: "https://commons.wikimedia.org/wiki/File:Philippine_president_Magsaysay_boards_USS_Wasp_(CVA-18)_in_1954.jpg"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_honduras.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Henry Guilbert", product: "Honduran strike of 1954 in Tegucigalpa.jpg", url: "https://commons.wikimedia.org/wiki/File:Honduran_strike_of_1954_in_Tegucigalpa.jpg"}
+  licence: {id: "CC0"}
+  date: 2026-12-24
+  ships: true
+- path: assets/arxiu/n_africa.jpg
+  origin: cc0
+  tool: "cropped and printed in grey with tools/arxiu.py"
+  source: {vendor: "Walter Mittelholzer, ETH-Bibliothek", product: "ETH-BIB-Gebäude in Addis Abeba-Abessinienflug 1934-LBS MH02-22-0333.tif", url: "https://commons.wikimedia.org/wiki/File:ETH-BIB-Geb%C3%A4ude_in_Addis_Abeba-Abessinienflug_1934-LBS_MH02-22-0333.tif"}
+  licence: {id: "Public domain"}
+  date: 2026-12-24
+  ships: true
+- path: estudi.js
+  origin: ai
+  tool: "the studio mark and the opening, drawn in code; the name is outlines of Jost (OFL 1.1)"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/estudi.m4a
+  origin: ai
+  tool: "a trombone synthesised in numpy (tools3d/estudi/so.py); no recording used"
+  model: claude-opus-5-6
+  date: 2026-12-24
   ships: true

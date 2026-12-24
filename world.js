@@ -16,7 +16,7 @@ const World = (() => {
   let re, sc, cam, ec, bloom, cheap, U, light, ready = false, canvas, figScene, figCam, figures = [];
   const view = { x: 24, z: P(0, 39.3).z, d: 80, tx: 24, tz: P(0, 39.3).z, td: 80, ver: 0 };
   let time = 0, shift = 0, shiftTo = 0;
-  const crisis = Array.from({ length: 5 }, () => ({ value: 0, x: 0, z: 0, goal: 0 }));
+  const crisis = Array.from({ length: Object.keys(CRISES).length }, () => ({ value: 0, x: 0, z: 0, goal: 0 }));
 
   function path(g, geo, a) {
     const W = g.canvas.width, H = g.canvas.height, run = r => r.forEach((p, i) => { const seam = i === 0 ? (r.west = r.some(q => q[0] < -60)) : r.west, x = ((seam && p[0] > 180 ? p[0] - 360 : p[0]) - a.lo0) / a.w * W, y = (-my(Math.max(-85, Math.min(85, p[1]))) * D - a.z0) / a.h * H; i ? g.lineTo(x, y) : g.moveTo(x, y); });
@@ -70,9 +70,9 @@ const World = (() => {
 
   const VERT = `uniform sampler2D tA;uniform float fine;varying vec2 vU;varying vec3 vP;varying float vE;
   void main(){vU=uv;vec4 a=texture2D(tA,uv);float h=(a.r*65280.+a.g*255.)/65535.;vec3 p=position;p.y+=pow(h,.8)*3.6;
-   vec2 e=fine>.5?uv:vec2((p.x+16.)/80.,(p.z+101.778)/89.264);vec2 m=min(e,1.-e);vE=smoothstep(0.,.045,min(m.x,m.y));if(fine<.5)p.y-=vE*1.4;
+   vec2 e=fine>.5?uv:vec2((p.x+16.)/80.,(p.z+101.778)/89.264);vec2 m=min(e,1.-e);float q=min(m.x,m.y);vE=fine>.5?smoothstep(.014,.06,q):smoothstep(.07,.1,q);if(fine<.5)p.y-=smoothstep(0.,.014,q)*.45+smoothstep(.055,.08,q)*.95;
    vP=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
-  const FRAG = `uniform sampler2D tN,tH,tT,tP,tF,tC,tS,tV,tG;uniform float vm;uniform vec4 cr[5];uniform float t,dist,fine;uniform vec4 wb;varying vec2 vU;varying vec3 vP;varying float vE;
+  const FRAG = `uniform sampler2D tN,tH,tT,tP,tF,tC,tS,tV,tG;uniform float vm;uniform vec2 sn;uniform vec4 cr[${Object.keys(CRISES).length}];uniform float t,dist,fine;uniform vec4 wb;varying vec2 vU;varying vec3 vP;varying float vE;
   float fb(vec2 p){return texture2D(tG,p/64.).r;}
   void main(){if(fine<.5&&vE>.9999){gl_FragColor=vec4(0.,0.,0.,1.);return;} // Europe's own map covers this
    vec3 n=normalize(texture2D(tN,vU).rgb*2.-1.);n=vec3(n.x,n.z,-n.y);n=normalize(vec3(n.x*1.5,n.y,n.z*1.5));
@@ -81,19 +81,23 @@ const World = (() => {
    vec3 V=normalize(cameraPosition-vP);vec3 L=normalize(vec3(-.72,.42,-.5));
    float sec=smoothstep(.12,.62,S.r+(fb(vP.xz*.22)-.5)*.35);
    vec3 verd=mix(vec3(.055,.085,.088),vec3(.03,.10,.062),S.g),sorra=vec3(.20,.155,.115),roca=vec3(.15,.155,.17);
-   vec3 al=mix(verd*(.75+.7*fb(vP.xz*2.4)),sorra*(.75+.5*fb(vP.xz*1.3)),sec);al=mix(al,roca,smoothstep(.38,.62,hd.r));al=mix(al,vec3(.55,.6,.68),max(smoothstep(.62,.8,hd.r+fb(vP.xz*3.)*.12-.06)*(1.-sec*.75),S.b*.6));
+   vec3 al=mix(verd*(.75+.7*fb(vP.xz*2.4)),sorra*(.75+.5*fb(vP.xz*1.3)),sec);al=mix(al,roca,smoothstep(.38,.62,hd.r));al=mix(al,vec3(.36,.40,.45),max(smoothstep(.62,.8,hd.r+fb(vP.xz*3.)*.12-.06)*(1.-sec*.75),S.b*.6));
+   // winter: snow south of the line only on high ground, further north everywhere; the Atlantic keeps Western Europe milder. summer: the green comes up
+   {float mild=exp(-pow((vP.x+1.)/15.,2.))*15.,ln=vP.z-sn.x+mild*step(vP.z,-30.)-hd.r*26.+(fb(vP.xz*.55)-.5)*13.+(fb(vP.xz*.16)-.5)*12.;float ne=smoothstep(4.,-7.,ln)*step(vP.z,-34.)*(1.-sec*.6);al=mix(al,al*vec3(.8,1.28,.86),sn.y*(1.-sec)*.55*step(vP.z,-34.));al=mix(al,vec3(.255,.28,.305)*(.7+.6*fb(vP.xz*2.1)),ne*.86);}
    float d=max(dot(n,L),0.);vec3 llum=vec3(.62,.78,1.05)*d*2.5+vec3(.10,.15,.24)*(.45+.55*n.y)+vec3(.5,.28,.12)*max(dot(n,normalize(vec3(.8,.25,.5))),0.)*.3;
    vec3 c=al*llum;vec3 pol=pc.a>0.?pc.rgb:vec3(0.);c=c*mix(vec3(1.),pol*2.4+.35,pc.a*.55)+pol*pc.a*.05;
    if(vm>.004){vec4 v=texture2D(tV,wu);float g=dot(c,vec3(.3,.55,.15));vec3 w=mix(vec3(g*.62,g*.68,g*.8),v.rgb*(.13+g*2.6),v.a);c=mix(c,w,vm);}
    c+=vec3(.95,.86,.66)*F.r*(.11+vm*.12);c=mix(c,vec3(.02,.06,.11),F.g*.7);
-   float nit=.55+.45*fb(vP.xz*3.);c+=vec3(1.,.58,.22)*F.b*F.b*2.3*nit+vec3(1.,.9,.7)*pow(F.b,5.)*2.;
+   float nit=.55+.45*fb(vP.xz*3.);c+=vec3(1.,.58,.22)*F.b*F.b*2.3*nit+vec3(1.,.9,.7)*pow(F.b,5.)*1.3;
    vec2 s1=mat2(.8,.6,-.6,.8)*vP.xz,s2=mat2(.47,-.88,.88,.47)*vP.xz; // the sea looks at the noise from two angles, so that no grid shows
    float w1=.5+(fb(s1*5.+3.+t*.25)+fb(s2*3.1+7.-t*.13)-1.)*.72,w2=.5+(fb(s2*5.+19.-t*.2)+fb(s1*3.3+41.+t*.11)-1.)*.72;vec3 sn=normalize(vec3((w1-.5)*.16,1.,(w2-.5)*.16));float sp=pow(max(dot(reflect(-L,sn),V),0.),38.);
    vec3 mar=mix(vec3(.018,.062,.098),vec3(.004,.014,.03),smoothstep(.08,.75,hd.g));mar+=vec3(.05,.12,.16)*pow(clamp(co*1.9,0.,1.),2.2)*.55;mar+=vec3(.5,.65,.85)*sp*.5+vec3(.02,.035,.05)*(.5+(fb(s1*.83)+fb(s2*.37+9.)-1.)*.8);
    c=mix(mar,c,T);
-   for(int i=0;i<5;i++){float lv=cr[i].z;if(lv<.05)continue;float r=distance(vP.xz,cr[i].xy),k=1.1+lv*.42;if(r>k*2.2)continue;float f=fb(vP.xz*2.2+vec2(t,-t)*.4+float(i)*9.);float e=smoothstep(k,0.,r+(f-.5)*2.6);
-    float vn=smoothstep(.075,.0,abs(f-.5))*e,g=min(1.,lv*.3);c+=(vec3(1.,.16,.05)*(e*e*.55+vn*1.5)*(.35+.65*T)+vec3(1.,.5,.15)*pow(e,6.)*1.3)*g;
-    float q=k*(1.25+.12*cr[i].w*sin(t*2.6));c+=vec3(1.,.25,.12)*smoothstep(.05*max(1.,dist/80.),.0,abs(r-q))*(.5+.6*cr[i].w);}
+   for(int i=0;i<${Object.keys(CRISES).length};i++){float lv=cr[i].z;if(lv<.05)continue;float r=distance(vP.xz,cr[i].xy),k=1.1+lv*.42;if(r>k*2.2)continue;float f=fb(vP.xz*2.2+vec2(t,-t)*.4+float(i)*9.);float e=smoothstep(k,0.,r+(f-.5)*2.6);
+    float vn=smoothstep(.075,.0,abs(f-.5))*e,g=min(1.,lv*.3);c+=(cr[i].w>1.5?vec3(1.,.16,.05)*(e*e*.55+vn*1.5)*(.35+.65*T)+vec3(1.,.42,.1)*pow(e,6.)*.7:vec3(.9,.5,.14)*e*e*.34*(.45+.55*T))*g; // tension only warms the ground; war sets it on fire
+    float wr=step(1.5,cr[i].w),hw=.05*max(1.,dist/80.),q=k*(1.25+(1.-wr)*.1*cr[i].w*sin(t*2.6));vec3 rc=mix(vec3(1.,.56,.13),vec3(1.,.16,.1),wr);
+    float an=atan(vP.z-cr[i].y,vP.x-cr[i].x),ds=mix(step(.35,fract(an*6.366)),1.,wr);c+=rc*smoothstep(hw,.0,abs(r-q))*ds*(.75+.35*cr[i].w); // a broken line for tension, a closed one for war
+    if(wr>.5){float z=fract(t*.32);c+=rc*smoothstep(hw,.0,abs(r-q*(1.+z*.7)))*(1.-z)*.9;vec2 gd=floor(vP.xz*3.2),gf=fract(vP.xz*3.2)-.5;float hs=fract(sin(dot(gd,vec2(12.7,78.3)))*4375.5),fl=step(.985,fract(hs*7.+floor(t*7.+hs*9.)*.6180));c+=vec3(1.,.85,.55)*fl*smoothstep(.34,.0,length(gf))*step(r,q)*2.6;}}
    float bo=smoothstep(.74*dist,1.43*dist,distance(cameraPosition,vP));c=mix(c,vec3(.012,.022,.038),bo*.9);
    vec2 em=min(wu,1.-wu);c=mix(vec3(.0012,.002,.0035),c,smoothstep(0.,.05,min(em.x*1.4,em.y)));
    gl_FragColor=vec4(c,fine>.5?vE:1.);
@@ -118,6 +122,12 @@ const World = (() => {
   // steel and paint: dark enough to sit in the night, with small lamps that the bloom picks up
   const steel = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.25, flatShading: true, ...o });
   const lamp = (c, k = 2.2) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) });
+  // many small pieces of one figure become one mesh for each material, so that a camp costs a handful of draws
+  function fuse(root) {
+    const by = new Map(), out = new THREE.Group(); root.updateMatrixWorld(true);
+    root.traverse(o => { if (!o.isMesh) return; const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(q); });
+    by.forEach((l, m) => { const G = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) { const all = new Float32Array(l.reduce((s, q) => s + q.attributes.position.count * n, 0)); let at = 0; for (const q of l) { const a = q.attributes[k]; if (a) all.set(a.array, at); at += q.attributes.position.count * n; } G.setAttribute(k, new THREE.BufferAttribute(all, n)); } out.add(new THREE.Mesh(G, m)); }); return out;
+  }
   let blob = null; // the soft shadow each figure stands on
   const shade = (w, d) => { if (!blob) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(0.55, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); blob = new THREE.CanvasTexture(c); } const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.012; return m; };
   function build(kind) {
@@ -138,18 +148,45 @@ const World = (() => {
       const t = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), ol); t.scale.set(1, 0.72, 1.12); t.position.set(0, 0.29, -0.04); g.add(t);
       const c = cyl(0.026, 0.034, 0.78, 8, 0, 0.385, -0.66, od); c.rotation.x = Math.PI / 2 + 0.05; const b = cyl(0.042, 0.042, 0.09, 8, 0, 0.405, -1.04, od); b.rotation.x = Math.PI / 2 + 0.05; g.add(c, b, cyl(0.075, 0.08, 0.05, 8, 0.1, 0.47, 0.02, od), box(0.008, 0.36, 0.008, -0.14, 0.6, 0.14, od));
       for (const x of [-0.17, 0.17]) { const q = cyl(0.05, 0.05, 0.2, 8, x, 0.31, 0.44, od); q.rotation.z = Math.PI / 2; g.add(q); } g.add(box(0.05, 0.03, 0.02, -0.17, 0.26, -0.6, lamp('#ffe2b0', 2.6)), box(0.05, 0.03, 0.02, 0.17, 0.26, -0.6, lamp('#ffe2b0', 2.6)));
-    } else if (kind === 'barricade') { // beams, sandbags, a flag, and something still burning
-      const wood = steel('#6a4a30', { metalness: 0 }), iron = steel('#53585d'), bag = steel('#8f7f60', { metalness: 0, roughness: 1 }); g.add(shade(2.1, 1.5));
-      for (const x of [-0.46, 0.5]) { const h = new THREE.Group(); for (const [a, b] of [[0.7, 0.4], [-0.7, 0.4], [0.2, -0.9]]) { const k = box(0.065, 0.95, 0.065, 0, 0, 0, iron); k.rotation.set(b, 0, a); h.add(k); } h.position.set(x, 0.32, x * 0.2 - 0.06); g.add(h); }
-      for (const [x, a, l] of [[-0.12, 1.2, 1], [0.1, -1.05, 0.9], [0.02, 1.45, 1.1]]) { const k = box(0.07, l, 0.1, x, 0.24, -0.08 + x, wood); k.rotation.set(0.25, x * 3, a); g.add(k); }
-      const sack = new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.075, 0.12, 2, 7) : new THREE.BoxGeometry(0.15, 0.28, 0.15); for (let i = 0; i < 11; i++) { const r = i < 6 ? 0 : 1, k = new THREE.Mesh(sack, bag); k.position.set(-0.62 + (r ? (i - 6) * 0.25 + 0.12 : i * 0.25), 0.07 + r * 0.115, 0.34 + (i % 3) * 0.015); k.rotation.set(0, (i % 4) * 0.09 - 0.12, Math.PI / 2); k.scale.set(0.8, 1, 1.15); g.add(k); }
-      g.add(box(0.022, 0.95, 0.022, 0.24, 0.6, 0.08, wood)); const f = flat([0, 0, 0, 0.42, -0.03, 0.05, 0.42, 0.2, 0.05, 0, 0, 0, 0.42, 0.2, 0.05, 0, 0.23, 0], re_); f.position.set(0.25, 0.83, 0.08); g.add(f, box(0.1, 0.05, 0.1, -0.14, 0.06, 0.06, lamp('#ff7a30', 2.6)), box(0.05, 0.09, 0.05, -0.12, 0.1, 0.04, lamp('#ffc060', 2.4)));
-    } else if (kind === 'post') { // two tents, a white jeep and the flag
-      const cloth = steel('#a9a48f', { metalness: 0, side: 2 }), blue = steel('#3f86c8', { metalness: 0, side: 2 }), white = steel('#b9bcbc', { metalness: 0.05 }), tyre = steel('#26282a'), pole = steel('#a5a196');
-      const tent = (w, h, d, x, z, m) => { const t = new THREE.Group(), a = w / 2, b = d / 2, e = h * 0.42; t.add(flat([-a, e, -b, -a, e, b, 0, h, b, -a, e, -b, 0, h, b, 0, h, -b, a, e, b, a, e, -b, 0, h, -b, a, e, b, 0, h, -b, 0, h, b], m), flat([-a, 0, b, a, 0, b, a, e, b, -a, 0, b, a, e, b, -a, e, b, -a, e, b, a, e, b, 0, h, b, a, 0, -b, -a, 0, -b, -a, e, -b, a, 0, -b, -a, e, -b, a, e, -b, a, e, -b, -a, e, -b, 0, h, -b, -a, 0, -b, -a, 0, b, -a, e, b, -a, 0, -b, -a, e, b, -a, e, -b, a, 0, b, a, 0, -b, a, e, -b, a, 0, b, a, e, -b, a, e, b], cloth), box(w * 0.26, e * 0.95, 0.01, 0, e * 0.48, b + 0.006, lamp('#ffcf8a', 1.1))); t.position.set(x, 0, z); return t; };
-      g.add(shade(2.2, 1.9), tent(0.62, 0.5, 0.74, -0.32, -0.12, blue), tent(0.5, 0.42, 0.56, 0.36, -0.3, blue));
-      const J = new THREE.Group(); J.add(box(0.2, 0.09, 0.44, 0, 0.11, 0, white), box(0.18, 0.1, 0.2, 0, 0.2, 0.08, white), box(0.17, 0.07, 0.012, 0, 0.19, -0.03, steel('#33414d')), box(0.035, 0.025, 0.012, -0.065, 0.12, -0.226, lamp('#ffe2b0', 2.6)), box(0.035, 0.025, 0.012, 0.065, 0.12, -0.226, lamp('#ffe2b0', 2.6))); for (const x of [-0.1, 0.1]) for (const z of [-0.14, 0.14]) { const q = cyl(0.055, 0.055, 0.04, 10, x, 0.055, z, tyre); q.rotation.z = Math.PI / 2; J.add(q); } J.position.set(0.32, 0, 0.42); J.rotation.y = 0.7; g.add(J);
-      const f = flat([0, 0, 0, 0.28, -0.03, 0.05, 0.28, 0.32, 0.05, 0, 0, 0, 0.28, 0.32, 0.05, 0, 0.35, 0, 0.28, -0.03, 0.05, 0.56, 0, -0.02, 0.56, 0.35, -0.02, 0.28, -0.03, 0.05, 0.56, 0.35, -0.02, 0.28, 0.32, 0.05], bl); f.position.set(0.02, 0.98, 0.24); const e = cyl(0.075, 0.075, 0.012, 14, 0.3, 1.145, 0.3, iv); e.rotation.x = Math.PI / 2; const e2 = e.clone(); e2.position.z = 0.27; g.add(box(0.026, 1.35, 0.026, 0, 0.67, 0.24, pole), f, e, e2);
+    } else if (kind === 'barricade') { // an army roadblock: a lorry across the road, a sandbag post, a striped pole, oil drums and two soldiers
+      const olive = steel('#767b57', { metalness: 0.05 }), hood = steel('#8d8a66', { metalness: 0, roughness: 1 }), bag = steel('#b09c72', { metalness: 0, roughness: 1 }), dark = steel('#23272a'), white = steel('#dcdcd6', { metalness: 0 }), red9 = steel('#b32a22', { metalness: 0 }), drum = steel('#7d3a2a'), khaki = steel('#7a6d4c', { metalness: 0 }), skin = steel('#b98d6c', { metalness: 0 }), c = new THREE.Group();
+      const road = new THREE.Mesh(new THREE.CircleGeometry(0.98, 20), new THREE.MeshStandardMaterial({ color: '#6b5d47', roughness: 1 })); road.rotation.x = -Math.PI / 2; road.position.y = 0.012; road.scale.y = 0.8; c.add(road);
+      const v = new THREE.Group(), wheel = (x, z) => { const q = cyl(0.085, 0.085, 0.06, 14, x, 0.085, z, dark); q.rotation.z = Math.PI / 2; v.add(q); };
+      v.add(box(0.27, 0.06, 0.98, 0, 0.14, 0, dark), box(0.24, 0.15, 0.2, 0, 0.25, -0.39, olive), box(0.34, 0.03, 0.24, 0, 0.18, -0.38, olive), box(0.32, 0.2, 0.17, 0, 0.29, -0.21, olive), box(0.33, 0.05, 0.18, 0, 0.415, -0.21, hood), box(0.27, 0.08, 0.012, 0, 0.345, -0.302, steel('#2f3d49')), box(0.36, 0.1, 0.58, 0, 0.2, 0.2, olive));
+      const tilt = cyl(0.19, 0.19, 0.56, 14, 0, 0.36, 0.2, hood); tilt.rotation.x = Math.PI / 2; tilt.scale.set(1, 1, 0.9); v.add(tilt, box(0.375, 0.13, 0.555, 0, 0.31, 0.2, hood)); for (const q of [-1, 1]) { v.add(box(0.045, 0.045, 0.014, q * 0.12, 0.25, -0.495, lamp('#ffe2b0', 2.6))); for (const z of [-0.36, 0.12, 0.34]) wheel(q * 0.15, z); }
+      v.position.set(-0.16, 0.014, -0.28); v.rotation.y = 1.12; c.add(v);
+      const sack = new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.055, 0.1, 2, 7) : new THREE.BoxGeometry(0.11, 0.2, 0.11); for (const [n, y, o] of [[8, 0.055, 0], [7, 0.14, 0.5], [6, 0.225, 1]]) for (let i = 0; i < n; i++) { const w = 0.35 + (i + o) / 7 * 2.5, k = new THREE.Mesh(sack, bag); k.position.set(-0.42 + Math.cos(w) * 0.36, y, 0.32 + Math.sin(w) * 0.36); k.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(w), 0, Math.cos(w))); k.scale.set(1, 1, 0.85); c.add(k); }
+      c.add(box(0.05, 0.3, 0.05, 0.08, 0.16, 0.44, white), box(0.05, 0.22, 0.05, 0.86, 0.12, 0.3, white)); for (let i = 0; i < 6; i++) { const k = box(0.135, 0.045, 0.045, 0.145 + i * 0.133, 0.29 - i * 0.009, 0.43 - i * 0.0238, i % 2 ? white : red9); k.rotation.y = 0.178; c.add(k); }
+      for (const [x, z] of [[0.62, -0.22], [0.76, -0.1], [0.66, 0.02]]) c.add(cyl(0.07, 0.07, 0.18, 10, x, 0.105, z, drum), cyl(0.073, 0.073, 0.014, 10, x, 0.13, z, white));
+      for (const [x, z] of [[-0.42, 0.3], [0.34, 0.6]]) c.add(cyl(0.032, 0.04, 0.17, 7, x, 0.1, z, khaki), new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 6), skin).translateX(x).translateY(0.215).translateZ(z), new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), olive).translateX(x).translateY(0.222).translateZ(z), box(0.012, 0.012, 0.2, x + 0.04, 0.15, z - 0.05, dark));
+      g.add(shade(2.5, 2.1), fuse(c));
+    } else if (kind === 'post') { // a camp of the Emergency Force: a watchtower, bell tents behind sandbags, white vehicles and blue helmets
+      const canvas9 = steel('#c9c3ae', { metalness: 0, roughness: 1 }), hem = steel('#8d8873', { metalness: 0, roughness: 1 }), wood = steel('#8a7a60', { metalness: 0 }), white = steel('#dfe2e3', { metalness: 0.05 }), dark = steel('#23272a'), glass = steel('#2f3d49'), bag = steel('#a4946f', { metalness: 0, roughness: 1 }), olive = steel('#5b5f48', { metalness: 0 }), helmet = steel('#4b9be6', { metalness: 0, emissive: '#123a63' }), roof = steel('#4f97da', { metalness: 0 });
+      const c = new THREE.Group(), stick = (a, b, r, m) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), k = cyl(r, r, p.distanceTo(q), 5, 0, 0, 0, m); k.position.copy(p).add(q).multiplyScalar(0.5); k.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.sub(p).normalize()); return k; };
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(1.02, 22), new THREE.MeshStandardMaterial({ color: '#77694f', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.014; c.add(floor);
+      // the tower: four legs that open downwards, cross braces, a platform with a rail and a pitched roof
+      const T = [-0.42, -0.34], leg = (sx, sz, y) => { const w = 0.24 - 0.1 * y / 0.86; return [T[0] + sx * w, y, T[1] + sz * w]; }, S4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      S4.forEach((s, i) => { const n = S4[(i + 1) % 4]; c.add(stick(leg(...s, 0), leg(...s, 0.86), 0.021, wood), stick(leg(...s, 0.1), leg(...n, 0.44), 0.011, wood), stick(leg(...n, 0.1), leg(...s, 0.44), 0.011, wood), stick(leg(...s, 0.44), leg(...n, 0.44), 0.012, wood), stick(leg(...s, 0.44), leg(...n, 0.84), 0.011, wood), stick([T[0] + s[0] * 0.19, 0.86, T[1] + s[1] * 0.19], [T[0] + s[0] * 0.19, 1.2, T[1] + s[1] * 0.19], 0.014, wood)); });
+      c.add(box(0.46, 0.03, 0.46, T[0], 0.87, T[1], wood)); for (const [x, z, w, d] of [[0, 0.21, 0.44, 0.02], [0, -0.21, 0.44, 0.02], [0.21, 0, 0.02, 0.44], [-0.21, 0, 0.02, 0.44]]) c.add(box(w, 0.13, d, T[0] + x, 0.95, T[1] + z, white));
+      const top9 = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.17, 4), roof); top9.rotation.y = Math.PI / 4; top9.position.set(T[0], 1.285, T[1]); c.add(top9, box(0.05, 0.05, 0.05, T[0], 1.16, T[1], lamp('#ffd9a0', 2)));
+      // bell tents: a low wall, a tall cone and the door
+      for (const [x, z, k, r] of [[0.3, -0.5, 1, 0.5], [0.72, -0.12, 0.88, 1.1], [-0.02, -0.02, 0.8, 0.2]]) { const n = new THREE.Group(); n.add(cyl(0.255, 0.27, 0.1, 12, 0, 0.05, 0, hem), cyl(0.012, 0.275, 0.36, 12, 0, 0.28, 0, canvas9), cyl(0.02, 0.02, 0.05, 6, 0, 0.475, 0, wood)); const d = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 3), dark); d.position.set(0, 0.12, 0.235); d.scale.z = 0.35; d.rotation.x = -0.35; n.add(d); n.position.set(x, 0.01, z); n.rotation.y = r; n.scale.setScalar(k); c.add(n); }
+      // the sandbags, open at the gate
+      const sack = new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.05, 0.1, 2, 7) : new THREE.BoxGeometry(0.1, 0.2, 0.1); for (const [n, y, rr] of [[34, 0.05, 0.96], [33, 0.125, 0.965]]) for (let i = 0; i < n; i++) { const a = (i + (y > 0.1 ? 0.5 : 0)) / 34 * Math.PI * 2; if (a > 1.02 && a < 1.72) continue; const k = new THREE.Mesh(sack, bag); k.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); k.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(a), 0, Math.cos(a))); k.scale.set(0.95, 1, 0.8); c.add(k); }
+      // white vehicles, with the two letters on the roof to be read from the air
+      const un = (() => { const k = canvasOf(128, 96), x = k.getContext('2d'); x.fillStyle = '#dfe2e3'; x.fillRect(0, 0, 128, 96); x.fillStyle = '#14171a'; x.font = '700 74px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('UN', 64, 51); const q = new THREE.CanvasTexture(k); q.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: q, roughness: 0.8 }); })();
+      const car = (truck, x, z, r) => { const v = new THREE.Group(), L = truck ? 0.62 : 0.4, W = truck ? 0.24 : 0.2, wheel = (px, pz) => { const q = cyl(0.056, 0.056, 0.045, 12, px, 0.056, pz, dark); q.rotation.z = Math.PI / 2; v.add(q); };
+        v.add(box(W * 0.9, 0.05, L, 0, 0.095, 0, dark), box(W * 0.86, 0.1, truck ? 0.15 : 0.15, 0, 0.17, -L / 2 + 0.07, white), box(W, 0.02, 0.17, 0, 0.115, -L / 2 + 0.07, white)); for (const q of [-1, 1]) v.add(box(0.035, 0.035, 0.012, q * W * 0.33, 0.165, -L / 2 - 0.008, lamp('#ffe2b0', 2.4)));
+        if (truck) { v.add(box(W, 0.2, 0.14, 0, 0.22, -0.11, white), box(W * 0.86, 0.085, 0.012, 0, 0.27, -0.184, glass), box(W + 0.02, 0.26, 0.33, 0, 0.25, 0.14, canvas9)); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.33, W + 0.02), un); p.rotation.set(-Math.PI / 2, 0, Math.PI / 2); p.position.set(0, 0.382, 0.14); v.add(p); for (const w of [-0.2, 0.08, 0.21]) for (const q of [-1, 1]) wheel(q * W * 0.46, w); }
+        else { v.add(box(W, 0.08, 0.22, 0, 0.16, 0.07, white), box(W * 0.9, 0.1, 0.012, 0, 0.255, -0.035, glass)); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), un); p.rotation.set(-Math.PI / 2, 0, Math.PI / 2); p.position.set(0, 0.305, 0.09); v.add(p, box(0.2, 0.012, 0.2, 0, 0.297, 0.09, white)); for (const q of [-0.09, 0.09]) for (const w of [0, 0.18]) v.add(box(0.012, 0.1, 0.012, q, 0.25, w, dark)); for (const w of [-0.13, 0.13]) for (const q of [-1, 1]) wheel(q * W * 0.46, w); }
+        v.position.set(x, 0.012, z); v.rotation.y = r; c.add(v); };
+      car(1, 0.42, 0.4, 0.95); car(0, -0.36, 0.52, -0.5);
+      // four soldiers: one in the tower, two at the gate
+      for (const [x, y, z] of [[T[0] + 0.05, 0.885, T[1] + 0.08], [0.02, 0.014, 0.86], [0.34, 0.014, 0.82], [-0.1, 0.014, 0.3]]) c.add(cyl(0.03, 0.036, 0.13, 7, x, y + 0.065, z, olive), new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), steel('#b98d6c', { metalness: 0 })).translateX(x).translateY(y + 0.155).translateZ(z), new THREE.Mesh(new THREE.SphereGeometry(0.047, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), helmet).translateX(x).translateY(y + 0.165).translateZ(z));
+      g.add(shade(2.9, 2.9), fuse(c));
+      // the flag, with its emblem, in the wind
+      const k9 = canvasOf(192, 128), x9 = k9.getContext('2d'); x9.fillStyle = '#4b92db'; x9.fillRect(0, 0, 192, 128); x9.strokeStyle = x9.fillStyle = '#fff'; x9.lineWidth = 3.4; for (const r of [9, 18, 27]) { x9.beginPath(); x9.arc(96, 58, r, 0, 7); x9.stroke(); } for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; x9.beginPath(); x9.moveTo(96 - 27 * Math.cos(a), 58 - 27 * Math.sin(a)); x9.lineTo(96 + 27 * Math.cos(a), 58 + 27 * Math.sin(a)); x9.stroke(); } for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = Math.PI / 2 - s * (0.25 + i * 0.36), px = 96 + 41 * Math.cos(a), py = 58 + 41 * Math.sin(a); x9.beginPath(); x9.ellipse(px, py, 9, 3.8, a + Math.PI / 2 + s * 0.5, 0, 7); x9.fill(); }
+      const fg = new THREE.PlaneGeometry(0.72, 0.46, 14, 1), fp = fg.attributes.position; for (let i = 0; i < fp.count; i++) { const u = fp.getX(i) / 0.72 + 0.5; fp.setZ(i, Math.sin(u * 7) * 0.05 * u); fp.setY(i, fp.getY(i) - u * u * 0.05); } fg.computeVertexNormals(); const fx = new THREE.CanvasTexture(k9); fx.anisotropy = 4; const f = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: fx, side: 2, roughness: 0.9, emissive: '#ffffff', emissiveMap: fx, emissiveIntensity: 0.22 })); f.position.set(0.44, 1.5, 0.1); f.name = 'flag'; g.add(f, cyl(0.014, 0.02, 1.78, 8, 0.08, 0.89, 0.1, white), new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), white).translateX(0.08).translateY(1.79).translateZ(0.1));
     } else { // an airliner with four propellers, nose towards -z
       const uno = o => matOf('#e9ecee', { side: 2, emissive: '#3b4248', ...o }), m = uno(), dark = uno({ color: '#8d979f' }), nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m); nose.rotation.x = -Math.PI / 2; nose.scale.y = 1.7; nose.position.z = -0.5;
       const body = cyl(0.075, 0.075, 0.72, 10, 0, 0, -0.14, m); body.rotation.x = Math.PI / 2; const tail = cyl(0.075, 0.018, 0.42, 10, 0, 0.018, 0.42, m); tail.rotation.x = -Math.PI / 2 - 0.04; g.add(nose, body, tail);
@@ -160,14 +197,25 @@ const World = (() => {
     }
     return g;
   }
-  // where each crisis keeps its figures: [lon, lat, heading in radians], strongest last
+  // where each crisis keeps its figures: [lon, lat, heading in radians, and for some a kind and a size of their own], strongest last
   const SPOTS = {
     suez: [[31.2, 32.6, 2.75], [32.6, 32.9, 2.9], [29.7, 33.0, 2.6], [31.6, 34.1, 2.8], [28.6, 34.2, 2.6]], budapest: [[18.4, 49, -2.8], [21, 45.6, 0.5], [21.3, 49.3, 2.5], [17, 45.9, -0.9], [23.2, 45.9, 0.9]],
-    algiers: [[4.6, 35.9, 0.3], [2, 35.5, -0.4], [5.6, 34.9, 0.6], [0.6, 34.7, 0], [3.4, 34.4, 0.2]], nicosia: [[32.8, 34.5, 0.2], [34.5, 35.6, 0.5], [32.2, 35.3, -0.4], [33.9, 34.4, 0.1], [35.2, 34.9, 0]], damascus: [[37, 37.1, 3.1], [38.8, 37.2, 3.1], [35.6, 37.6, 3], [40.5, 37.4, 3.2], [37.9, 38.3, 3.1]],
+    algiers: [[4.6, 35.9, 0.3], [2, 35.5, -0.4], [5.6, 34.9, 0.6], [0.6, 34.7, 0], [3.4, 34.4, 0.2]], nicosia: [[32.75, 34.93, 0.2, 'barricade', 0.72], [35.2, 34.6, 2.7, 'fleet', 0.8], [31.5, 34.3, 2.5, 'fleet', 0.8], [31.3, 35.6, 2.2, 'fleet', 0.8], [35.5, 35.7, 2.9, 'fleet', 0.8]], damascus: [[37, 37.1, 3.1], [38.8, 37.2, 3.1], [42.2, 37.4, 3.2], [40.5, 37.4, 3.2], [37.9, 38.3, 3.1]],
+    jakarta: [[107.6, -4.9, 2.2], [109.4, -5.2, 2.5], [108.6, -3.8, 2.1], [111, -4.6, 2.6], [110.2, -3.2, 2.3]],
   };
-  const POSTS = { suez: [[33.7, 30.2], [33.4, 28.9]], budapest: [[19.1, 46.2], [17.8, 47.7]], algiers: [[3.2, 35.9], [1.4, 36]], nicosia: [[33.4, 35.9], [33, 34.8]], damascus: [[37.1, 35.7], [39, 35.6]] };
+  const POSTS = { suez: [[34.3, 30.7]], budapest: [[15.3, 45.5]], algiers: [[0.4, 33.2]], nicosia: [[33.5, 35.1, 0.78]], damascus: [[38.8, 34.9]], jakarta: [[109.2, -7.2, 0.78]] }; // one camp for each crisis, clear of the troops: [lon, lat, size]
   const troops = {}; // crisis id: {units: [{o, on}], posts}
   const ground = (lo, la) => { if (!relief) return 0; const v = P(lo, la), a = AREAS.europe, x = Math.floor((v.x - a.lo0) / a.w * relief.width), y = Math.floor((v.z - a.z0) / a.h * relief.height); if (x < 0 || y < 0 || x >= relief.width || y >= relief.height) return 0; const i = (y * relief.width + x) * 4; return Math.pow((relief.data[i] * 256 + relief.data[i + 1]) / 65535, 0.8) * 3.6; };
+  // level ground under every camp and roadblock, so that no hill comes up through the tents
+  function level() {
+    const a = AREAS.europe, D = relief.data, W = relief.width, H = relief.height, sx = W / a.w, sy = H / a.h, R = 1.15, E = 1.9;
+    for (const l of [SPOTS, POSTS]) for (const k in l) if (k !== 'nicosia') for (const q of l[k]) {
+      if (l === SPOTS && (q[3] || CRISES[k].unit) === 'fleet') continue; const v = P(q[0], q[1]), cx = (v.x - a.lo0) * sx, cy = (v.z - a.z0) * sy; if (cx < 0 || cy < 0 || cx >= W || cy >= H) continue;
+      const all = []; const each = f => { for (let y = Math.max(0, Math.floor(cy - E * sy)); y < Math.min(H, cy + E * sy); y++) for (let x = Math.max(0, Math.floor(cx - E * sx)); x < Math.min(W, cx + E * sx); x++) { const d = Math.hypot((x - cx) / sx, (y - cy) / sy); if (d < E) f((y * W + x) * 4, d); } };
+      each((i, d) => { if (d < R) all.push(D[i] * 256 + D[i + 1]); }); all.sort((x, y) => x - y); const top = all[Math.floor(all.length * 0.93)] || 0;
+      each((i, d) => { const h = D[i] * 256 + D[i + 1], m = Math.min(1, Math.max(0, (E - d) / (E - R))), n = Math.round(h + (top - h) * m * m * (3 - 2 * m) * Math.min(1, h / 2600)); if (h < 40) return; D[i] = n >> 8; D[i + 1] = n & 255; });
+    }
+  }
   let relief = null; const planes = [], arcs = [];
 
   async function init(c, isCheap, only) {
@@ -177,15 +225,15 @@ const World = (() => {
     light = new THREE.DirectionalLight('#cfe0ff', 4.4); light.position.set(-7, 6, -2); const warm = new THREE.DirectionalLight('#ffc98a', 0.9); warm.position.set(6, 5, 8); const sky = new THREE.HemisphereLight('#9fb6d8', '#2b2118', 1.9); sc.add(light, warm, sky);
     figScene = new THREE.Scene(); figScene.background = new THREE.Color('#0a1421'); { const a = light.clone(), b = warm.clone(), c = sky.clone(); a.intensity = 7; b.intensity = 5; c.intensity = 3.4; a.position.set(-5, 7, 5); figScene.add(a, b, c); } figCam = new THREE.PerspectiveCamera(24, 1, 0.1, 100); figCam.position.set(0, 5.4, 11.5); figCam.lookAt(0, 0.1, 0);
     ['fleet', 'tanks', 'barricade', 'post', 'plane'].forEach((k, i) => { const o = build(k); const w = o.getObjectByName('wake'); if (w) o.remove(w); o.position.set((i - 2) * 1.75, k === 'plane' ? 0.35 : 0, 0); o.rotation.y = 0.75; o.scale.setScalar(k === 'plane' ? 1 : 1.05); figScene.add(o); figures.push({ kind: k, o }); });
-    if (!cheap) { ec = new THREE.EffectComposer(re); ec.addPass(new THREE.RenderPass(sc, cam)); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(2, 2), 0.42, 0.6, 0.55); ec.addPass(bloom); }
+    if (!cheap) { ec = new THREE.EffectComposer(re, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 })); ec.addPass(new THREE.RenderPass(sc, cam)); bloom = new THREE.UnrealBloomPass(new THREE.Vector2(2, 2), 0.42, 0.6, 0.55); ec.addPass(bloom); }
     size(); if (only) { view.ver++; return; } await breathe();
     const [n, h, d, nw, hw, dw] = await Promise.all([IMG.normal, IMG.altura, IMG.hipso, IMG.normalw, IMG.alturaw, IMG.hipsow].map(load));
-    const rc = canvasOf(h.width, h.height), rg = rc.getContext('2d', { willReadFrequently: true }); rg.drawImage(h, 0, 0); relief = rg.getImageData(0, 0, h.width, h.height);
-    const a = AREAS.world; U = { t: { value: 0 }, dist: { value: 80 }, wb: { value: new THREE.Vector4(a.lo0, a.z0, a.w, a.h) }, tS: { value: texture(climate()) }, cr: { value: crisis.map(() => new THREE.Vector4()) }, vm: { value: 0 }, tV: { value: null }, tG: { value: grain() } };
+    const rc = canvasOf(h.width, h.height), rg = rc.getContext('2d', { willReadFrequently: true }); rg.drawImage(h, 0, 0); relief = rg.getImageData(0, 0, h.width, h.height); level(); rg.putImageData(relief, 0, 0);
+    const a = AREAS.world; U = { t: { value: 0 }, dist: { value: 80 }, wb: { value: new THREE.Vector4(a.lo0, a.z0, a.w, a.h) }, tS: { value: texture(climate()) }, cr: { value: crisis.map(() => new THREE.Vector4()) }, vm: { value: 0 }, sn: { value: new THREE.Vector2(...snow) }, tV: { value: null }, tG: { value: grain() } };
     ask = canvasOf(cheap ? 1536 : 4096, 0); ask.height = Math.round(ask.width * a.h / a.w); U.tV.value = texture(ask, true);
     const W1 = cheap ? 2048 : 4096, W2 = cheap ? 1200 : 3263, wt = await paint(MON, a, W1, W1 / 4096 * 0.5), et = await paint(MAPA, AREAS.europe, W2, W2 / 3263);
-    sc.add(mesh('world', wt, { n: nw, h: hw, d: dw }, cheap ? 300 : 1000, 0, U)); await breathe(); sc.add(mesh('europe', et, { n, h, d }, cheap ? 200 : 900, 1, U));
-    for (const k in SPOTS) { const u = SPOTS[k].map(([lo, la, r]) => { const o = build(CRISES[k].unit); o.position.copy(P(lo, la, CRISES[k].unit === 'fleet' ? 0.05 : ground(lo, la) + 0.03)); o.rotation.y = r; o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, base: o.position.clone(), seed: o.position.x * 3 }; }), p = POSTS[k].map(([lo, la]) => { const o = build('post'); o.position.copy(P(lo, la, ground(lo, la) + 0.03)); o.scale.setScalar(0.001); sc.add(o); return { o, on: 0 }; }); troops[k] = { units: u, posts: p }; }
+    sc.add(mesh('world', wt, { n: nw, h: hw, d: dw }, cheap ? 300 : 1000, 0, U)); await breathe(); sc.add(mesh('europe', et, { n, h: rc, d }, cheap ? 200 : 900, 1, U));
+    for (const k in SPOTS) { const u = SPOTS[k].map(([lo, la, r, kind = CRISES[k].unit, z9 = 1]) => { const o = build(kind); o.position.copy(P(lo, la, kind === 'fleet' ? 0.05 : ground(lo, la) + 0.03)); o.rotation.y = r; o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, base: o.position.clone(), seed: o.position.x * 3, sea: kind === 'fleet', near: k === 'suez', z9 }; }), p = POSTS[k].map(([lo, la, k9 = 1.08]) => { const o = build('post'); o.position.copy(P(lo, la, ground(lo, la) + 0.03)); o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, k: k9 }; }); troops[k] = { units: u, posts: p }; }
     sail(); ready = true; view.ver++;
   }
   // the map answers a question: each country that has something to say takes a colour, the rest goes grey. null: the land as it is
@@ -196,6 +244,28 @@ const World = (() => {
     for (const f of MON.paisos.features) { const c = by[f.properties.id]; if (!c) continue; path(g, f.geometry, AREAS.world); g.fillStyle = g.strokeStyle = c; g.lineWidth = ask.width / 2048; g.fill(); g.stroke(); }
     U.tV.value.needsUpdate = true;
   }
+  // the country at a point of the globe, or under the pointer; null at sea
+  let boxes = null;
+  const inside = (r, lo, la) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if (yi > la !== yj > la && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) c = !c; } return c; };
+  function landOf(lo, la) {
+    if (!boxes) boxes = MON.paisos.features.map(f => { const ps = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates; return { id: f.properties.id, ps: ps.map(p => { const x = p[0].map(q => q[0]), y = p[0].map(q => q[1]); return { p, b: [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)] }; }) }; });
+    for (const f of boxes) for (const { p, b } of f.ps) if (lo >= b[0] && lo <= b[1] && la >= b[2] && la <= b[3] && inside(p[0], lo, la) && !p.slice(1).some(r => inside(r, lo, la))) return f.id; return null;
+  }
+  // the border of the country under the pointer
+  let rim = null, rimOf = null;
+  function hover(id) {
+    if (!ready || id === rimOf) return; rimOf = id; if (rim) { sc.remove(rim); rim.traverse(o => o.geometry && o.geometry.dispose()); rim = null; } if (!id) return;
+    landOf(0, 0); const f = boxes.find(q => q.id === id), E = AREAS.europe, near = f && f.ps.every(({ b }) => b[0] > E.lo0 && b[1] < E.lo1 && b[2] > E.la1 && b[3] < E.la0), g = near && MAPA.paisos.features.find(q => q.properties.id === id), list = g ? g.geometry.type === 'Polygon' ? [g.geometry.coordinates] : g.geometry.coordinates : f ? f.ps.map(q => q.p) : [];
+    rim = new THREE.Group(); const m = new THREE.LineBasicMaterial({ color: '#bfe0ff', transparent: true, opacity: 0.9, depthTest: false });
+    for (const p of list) for (const r of p) { const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(r.map(q => P(q[0], q[1], ground(q[0], q[1]) + 0.05))), m); l.renderOrder = 5; rim.add(l); } sc.add(rim);
+  }
+  // where its name fits best: the point farthest from its borders, and the room there is around it
+  function centre(id) {
+    landOf(0, 0); const f = boxes.find(q => q.id === id); if (!f) return null; const area = q => (q.b[1] - q.b[0]) * (q.b[3] - q.b[2]), { p, b } = f.ps.reduce((x, y) => area(y) > area(x) ? y : x), r = p[0]; let best = null;
+    for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) { const lo = b[0] + (b[1] - b[0]) * i / 14, la = b[2] + (b[3] - b[2]) * j / 14; if (!inside(r, lo, la)) continue; let m = 1e9; for (const q of r) m = Math.min(m, ((q[0] - lo) * 0.6) ** 2 + (q[1] - la) ** 2); if (!best || m > best[2]) best = [lo, la, m]; }
+    return best && [best[0], best[1], Math.sqrt(best[2])];
+  }
+  function landAt(x, y) { const g = ready && ground0(x, y); if (!g) return null; const lo = g.x > 180 ? g.x - 360 : g.x, la = Math.atan(Math.sinh(-g.z / D / 1.245)) * D; return landOf(lo, la); }
   function size() { if (!re) return; const w = innerWidth, h = innerHeight; re.setSize(w, h, false); if (ec) { ec.setPixelRatio(re.getPixelRatio()); ec.setSize(w, h); } cam.aspect = figCam.aspect = w / h; figCam.updateProjectionMatrix(); place(); }
   const DIR = [-1 / 80.7, 55 / 80.7, 59 / 80.7];
   function place() { cam.position.set(view.x + DIR[0] * view.d, DIR[1] * view.d, view.z + DIR[2] * view.d); cam.lookAt(view.x, 0, view.z); cam.setViewOffset(innerWidth, innerHeight, innerWidth * shift, -innerHeight * 0.012, innerWidth, innerHeight); cam.updateMatrixWorld(); view.ver++; }
@@ -229,10 +299,28 @@ const World = (() => {
     fleet.g.attributes.position.needsUpdate = fleet.g.attributes.color.needsUpdate = true;
   }
 
+  // the season: where the snow line lies in the north, month by month from October 1956, and how green the summer is
+  const LINE = [64, 57, 50, 46, 47, 53, 60, 67, 74, 78, 77, 69, 63, 56, 49], GREEN = [0.15, 0, 0, 0, 0, 0.1, 0.4, 0.8, 1, 1, 0.9, 0.5, 0.15, 0, 0]; let snow = [-200, 0], snowTo = null;
+  function season(m, now) { const i = Math.max(0, Math.min(LINE.length - 1, m - 1)); snowTo = [P(0, LINE[i]).z, GREEN[i]]; if (now || snow[0] === -200) snow = snowTo.slice(); }
+  // a war burns: columns of smoke that rise from the city and lean with the wind, lit from below
+  const fires = {}; let puff = null;
+  const PLUMES = [[0, 0, 1], [0.85, 0.5, 0.72], [-0.8, 0.62, 0.62], [0.35, -0.85, 0.55]];
+  function burn(k, on) {
+    if (!sc) return; if (!fires[k] && on) {
+      if (!puff) { const c = canvasOf(128, 128), x = c.getContext('2d'), R = noise(77); for (let i = 0; i < 46; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * 34, r = 14 + R() * 20, px = 64 + Math.cos(a) * d, py = 64 + Math.sin(a) * d, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } puff = new THREE.CanvasTexture(c); }
+      const g = new THREE.Group(), p = P(PLACES[k][0], PLACES[k][1]); g.position.set(p.x, ground(PLACES[k][0], PLACES[k][1]), p.z);
+      for (const [x, z, size] of PLUMES) for (let i = 0; i < (cheap ? 6 : 11); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, depthTest: false, opacity: 0 })); s.renderOrder = 4; s.userData = { x, z, size, at: i / (cheap ? 6 : 11), turn: i * 2.4 }; g.add(s); }
+      sc.add(g); fires[k] = { g, on: 0, goal: 1 };
+    } else if (fires[k]) fires[k].goal = on ? 1 : 0;
+  }
+  function smoke(dt) {
+    for (const k in fires) { const f = fires[k]; f.on += (f.goal - f.on) * Math.min(1, dt * 1.4); f.g.visible = f.on > 0.01; if (!f.g.visible) continue; const big = 1.5 * lim(view.d / 80, 0.6, 2);
+      for (const s of f.g.children) { const u = s.userData, h = (time * 0.075 + u.at) % 1, r = (0.55 + h * 2.3) * u.size * big, hot = Math.max(0, 1 - h * 5); s.position.set((u.x + h * h * 2.6) * big, 0.15 + h * 5.2 * u.size * big, (u.z - h * 1.3) * big); s.scale.set(r, r, 1); s.material.rotation = u.turn + time * 0.05; s.material.opacity = f.on * Math.min(1, h * 9) * (1 - h) * 0.9; { const q = 0.045 + h * 0.13; s.material.color.setRGB(q * 1.08 + hot * 1.3, q + hot * 0.34, q * 0.97 + hot * 0.05); }; } }
+  }
   // what the rules say now: levels, pulses, missions
   function sync(s) {
-    { const c = s && s.crises.suez; openTo = !c || c.state === 'solved' || (c.state === 'open' && c.level < 3) ? 1 : 0; }
-    Object.keys(CRISES).forEach((k, i) => { const c = s && s.crises[k], live = c && c.state === 'open', l = !c ? 0 : c.state === 'lost' ? 5 : live ? (c.sure ? c.level : c.rep + 0.5) : 0, p = P(PLACES[k][0], PLACES[k][1]); Object.assign(crisis[i], { x: p.x, z: p.z, goal: l, w: live && l >= 3.5 ? 1 : 0 }); if (!troops[k]) return; troops[k].units.forEach((u, j) => u.goal = live && j < Math.max(1, Math.round(l)) ? 1 : 0); troops[k].posts.forEach(u => u.goal = live && c.mission ? 1 : 0); });
+    { const c = s && s.crises.suez; openTo = !c || c.state === 'solved' || (c.state === 'open' && c.level < 3) || c.over ? 1 : 0; }
+    Object.keys(CRISES).forEach((k, i) => { const c = s && s.crises[k], live = c && c.state === 'open', war = c && c.state === 'lost' && c.war > 0, l = !c ? 0 : c.state === 'lost' ? c.over ? 1 : 5 : live ? (c.sure ? c.level : c.rep + 0.5) : 0, p = P(PLACES[k][0], PLACES[k][1]); Object.assign(crisis[i], { x: p.x, z: p.z, goal: l, w: war ? 2 : live && l >= 3.5 ? 1 : 0 }); if (war) burn(k, 1); else if (fires[k]) burn(k, 0); if (!troops[k]) return; troops[k].units.forEach((u, j) => u.goal = (live || war) && j < Math.max(1, Math.round(l) - (c.mission ? 1 : 0)) ? 1 : 0); troops[k].posts.forEach(u => u.goal = live && c.mission ? 1 : 0); });
   }
   const curve = (a, b) => { const p = P(a[0], a[1], 0.25), q = P(b[0], b[1], 0.25), m = p.clone().lerp(q, 0.5); m.y += Math.min(26, 1.5 + p.distanceTo(q) * 0.22); return new THREE.QuadraticBezierCurve3(p, m, q); };
   // an arc per trip that is planned; the planes fly along them when the quarter ends
@@ -241,21 +329,22 @@ const World = (() => {
   function land() { for (const p of planes.splice(0)) sc.remove(p.o); }
 
   function update(dt) {
+    if (snowTo) snow = snow.map((v, i) => v + (snowTo[i] - v) * Math.min(1, dt * 0.9));
     time += dt; const k = 1 - Math.exp(-dt * 3.6), dx = view.tx - view.x, dz = view.tz - view.z, dd = view.td - view.d;
     const ds = shiftTo - shift; if (Math.abs(ds) > 0.0004) shift += ds * Math.min(1, dt * 7); else shift = shiftTo;
     if (cam && Math.abs(dx) + Math.abs(dz) + Math.abs(dd) + Math.abs(ds) > 0.002) { view.x += dx * k; view.z += dz * k; view.d += dd * k; place(); }
-    crisis.forEach(c => c.value += (c.goal - c.value) * Math.min(1, dt * 1.6)); if (!ready) return;
+    crisis.forEach(c => c.value += (c.goal - c.value) * Math.min(1, dt * 1.6)); if (!ready) return; smoke(dt);
     { const v = U.vm; v.value += (asking - v.value) * Math.min(1, dt * 7); if (Math.abs(asking - v.value) < 0.003) v.value = asking; }
-    for (const id in troops) { const T = troops[id], big = 1.6 * lim(view.d / 80, 0.62, 2); for (const u of T.units.concat(T.posts)) { u.on += ((u.goal || 0) - u.on) * Math.min(1, dt * 2.2); u.o.visible = u.on > 0.02; u.o.scale.setScalar(Math.max(0.001, u.on * big)); if (u.base && CRISES[id].unit === 'fleet') { const l = crisis[0].value, f = lim((l - 3) * 0.7, 0, 0.9); u.o.position.set(u.base.x + Math.sin(time * 0.35 + u.seed) * 0.12, 0.05 + Math.sin(time * 0.9 + u.seed) * 0.015, u.base.z + f); u.o.rotation.z = Math.sin(time * 0.8 + u.seed) * 0.04; } } }
+    for (const id in troops) { const T = troops[id], big = 1.6 * lim(view.d / 80, 0.62, 2); for (const u of T.units.concat(T.posts)) { u.on += ((u.goal || 0) - u.on) * Math.min(1, dt * 2.2); u.o.visible = u.on > 0.02; u.o.scale.setScalar(Math.max(0.001, u.on * big * (u.k || u.z9 || 1))); if (u.k && u.o.visible) u.o.getObjectByName('flag').rotation.y = Math.sin(time * 1.1 + u.k * 9) * 0.16; if (u.base && u.sea) { const l = crisis[0].value, f = u.near ? lim((l - 3) * 0.7, 0, 0.9) : 0; u.o.position.set(u.base.x + Math.sin(time * 0.35 + u.seed) * 0.12, 0.05 + Math.sin(time * 0.9 + u.seed) * 0.015, u.base.z + f); u.o.rotation.z = Math.sin(time * 0.8 + u.seed) * 0.04; } } }
     voyage(dt);
     for (const p of planes) { p.t = Math.min(1, p.t + dt / p.secs); const e = p.t * p.t * (3 - 2 * p.t), a = p.c.getPoint(e), b = p.c.getPoint(Math.min(1, e + 0.01)); p.o.position.copy(a); if (e < 0.985) p.o.lookAt(a.clone().multiplyScalar(2).sub(b)); }
   }
   function draw(scene) {
     if (!re) return; if (scene === 'figures') { figures.forEach(f => f.o.rotation.y = 0.75 + Math.sin(time * 0.5) * 0.25); re.render(figScene, figCam); return; }
-    if (!ready) return; U.t.value = time; U.dist.value = view.d; crisis.forEach((c, i) => U.cr.value[i].set(c.x, c.z, c.value, c.w || 0));
+    if (!ready) return; U.sn.value.set(snow[0], snow[1]); U.t.value = time; U.dist.value = view.d; crisis.forEach((c, i) => U.cr.value[i].set(c.x, c.z, c.value, c.w || 0));
     if (ec) ec.render(); else re.render(sc, cam);
   }
   function lighter() { const r = re && re.getPixelRatio(); if (!r || cheap || r <= 0.75) return false; re.setPixelRatio(Math.max(0.75, r - 0.25)); size(); return true; } // slow computer: fewer pixels
   const figureAt = i => { const v = figures[i].o.position.clone(); v.y = -0.75; v.project(figCam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
-  return { colour, init, size, update, draw, sync, trips, launch, land, fly, pan, move, nudge, zoom, project, lighter, figureAt, view, setShift(v, now) { shiftTo = v; if (now && cam) { shift = v; place(); } }, get ready() { return ready; }, get kinds() { return figures.map(f => f.kind); } };
+  return { hover, centre, landAt, landOf, colour, init, size, update, draw, sync, season, trips, launch, land, fly, pan, move, nudge, zoom, project, lighter, figureAt, view, setShift(v, now) { shiftTo = v; if (now && cam) { shift = v; place(); } }, get ready() { return ready; }, get kinds() { return figures.map(f => f.kind); } };
 })();

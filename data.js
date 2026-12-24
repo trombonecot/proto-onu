@@ -11,7 +11,7 @@ const PLACES = {
   baghdad: [44.4, 33.3, 'IQ', 'me'], tehran: [51.4, 35.7, 'IR', 'me'],
   accra: [-0.2, 5.6, '', 'af'], leopoldville: [15.3, -4.3, '', 'af'], addis: [38.7, 9, '', 'af'], pretoria: [28.2, -25.7, '', 'af'],
   delhi: [77.2, 28.6, '', 'as'], jakarta: [106.8, -6.2, '', 'as'], manila: [121, 14.6, 'PH', 'as'], taipei: [121.5, 25, 'CN', 'as'],
-  vienna: [16.4, 48.2, '', 'eu'], tunis: [10.2, 36.8, '', 'me'], hongkong: [114.2, 22.3, '', 'as'], kualalumpur: [101.7, 3.1, '', 'as'], mexico: [-99.1, 19.4, '', 'am'],
+  vienna: [16.4, 48.2, '', 'eu'], tunis: [10.2, 36.8, '', 'me'], hongkong: [114.2, 22.3, '', 'as'], kualalumpur: [101.7, 3.1, '', 'as'], mexico: [-99.1, 19.4, '', 'am'], tegucigalpa: [-87.2, 14.1, '', 'am'],
   peking: [116.4, 39.9, '', 'as'], tokyo: [139.7, 35.7, '', 'as'], canberra: [149.1, -35.3, 'AU', 'as'],
 };
 const P5 = ['US', 'SU', 'UK', 'FR', 'CN'];
@@ -33,6 +33,10 @@ const ROLES = {
   aloof:  { calm: 0, cease: 0, condemn: 0, t_none: 0, phased: 0, now: 0, f_none: 0, observers: 0, keepers: 0, takeover: 0 },
 };
 // role and starting mood of every member on each crisis; ab: how lines a and b of the last slot land
+// what goes on being lost where a crisis became a war
+const WARCOST = { suez: 'budget', budapest: 'rights', algiers: 'rights', nicosia: 'common', damascus: 'tension', jakarta: 'justice' };
+// the powers that can stop each war, if somebody convinces them in their capital
+const WARLORD = { suez: ['UK', 'FR'], budapest: ['SU'], algiers: ['FR'], nicosia: ['UK'], damascus: ['US', 'SU'], jakarta: ['US'] };
 const CRISES = {
   suez: { at: 1, level: 3, known: true, target: 'UK', unit: 'fleet', first: { fight: 'cease', troops: 'now', force: 'none', extra: 'none' },
     m: { US: ['fair', 1], SU: ['rival', 1], UK: ['target', 0], FR: ['target', -1], CN: ['aloof', 0], AU: ['patron', -1], BE: ['patron', -1], CU: ['fair', 0], PE: ['fair', 1], YU: ['south', 1], IR: ['south', 1], CO: ['fair', 1], SE: ['fair', 1], IQ: ['south', 1], PH: ['fair', 0] },
@@ -54,11 +58,18 @@ const CRISES = {
     m: { US: ['target', 0], SU: ['rival', 0], UK: ['patron', 0], FR: ['patron', 0], CN: ['aloof', 0], AU: ['patron', 0], CU: ['patron', 0], CO: ['fair', 0], SE: ['fair', 1], IQ: ['south', 0], PH: ['patron', 0] },
     a: { SE: 1, SU: 1, US: 1, IQ: 1 }, b: { US: 1, UK: 1, IQ: 1, SU: -2 },
     blocs: { west: ['patron', 0], east: ['rival', 1], latin: ['fair', 1], asia: ['south', 1], africa: ['south', 1] }, gain: { a: { common: 2 }, b: { justice: 1 } } },
+  jakarta: { at: 12, last: 13, level: 3, known: false, target: 'FR', unit: 'fleet', first: { fight: 'cease', troops: 'none', force: 'none', extra: 'none' },
+    m: { US: ['aloof', 0], SU: ['rival', 1], UK: ['patron', 0], FR: ['patron', -1], CN: ['aloof', 0], AU: ['patron', -1], CU: ['fair', 0], CO: ['fair', 0], SE: ['fair', 1], IQ: ['south', 1], PH: ['south', 0] },
+    a: { US: 1, SE: 1, CO: 1, PH: 1, FR: 1 }, b: { US: 1, SE: 1, AU: 1, UK: 1, SU: -2, IQ: -1 },
+    blocs: { west: ['patron', 0], east: ['rival', 1], latin: ['fair', 0], asia: ['south', 2], africa: ['south', 1] }, gain: { a: { common: 2 }, b: { justice: 2 } } },
 };
+const BLOC_AT = { washington: 'west', ottawa: 'west', canberra: 'west', pretoria: 'west', moscow: 'east', budapest: 'east', belgrade: 'east', ankara: 'asia', algiers: 'africa', tunis: 'africa' }, BLOC_FROM = { am: 'latin', eu: 'west', me: 'asia', af: 'africa', as: 'asia', hq: 'west' }; // the group of the Assembly that each city belongs to
+const AGENT_BLOC = { lacasse: 'west', hayes: 'west', kowalska: 'east' };
 const BLOCS = ['latin', 'west', 'asia', 'africa', 'east']; // the groups of the Assembly, from left to right in the hall
 // the groups each kind of speech moves
+const LEADS = { latin: 'Mexico', west: 'Canada', asia: 'India', africa: 'Ethiopia', east: 'Poland' }; // the country the rest of each group listens to
 const SPEECH = { law: ['latin', 'africa'], peace: ['west', 'latin'], people: ['west', 'asia'], interest: ['asia', 'africa'] };
-// Ten people to hire; five make a team. sk: talk, politics, mediate, field, aid, 1 to 5. good and bad: places or regions
+// Twenty people to hire, four from each part of the world (home); five make a team. sk: talk, politics, mediate, field, aid, 1 to 5. good and bad: places or regions
 // where they do better or worse. perk: the one thing only they can do (sim.js).
 const SKILLS = ['talk', 'politics', 'mediate', 'field', 'aid'];
 // the country each member holds on the map of 1956 (China's seat belongs to Taipei), and the colours of the map when it answers a question
@@ -82,16 +93,26 @@ const ROOMS = {
 };
 const PAINT = { votes: { y: '#4fae78', u: '#dfe5ea', a: '#87929d', n: '#d9858c', v: '#c0151f' }, friends: { 2: '#3aa468', 1: '#8cc7a3', 0: '#9aa3ad', '-1': '#d9858c', '-2': '#c0151f' } };
 const AGENTS = {
-  hammarskjold: { at: 'newyork', sk: [4, 3, 4, 1, 2], good: ['cairo', 'suez'], bad: ['moscow'], perk: 'authority' },
-  sandvik: { at: 'geneva', sk: [4, 2, 3, 2, 2], good: ['london', 'paris'], bad: ['washington'], perk: 'trust' },
-  iriarte: { at: 'newyork', sk: [3, 4, 2, 1, 2], good: ['havana', 'bogota', 'lima', 'rio', 'mexico', 'madrid'], bad: ['as'], perk: 'charm' },
-  lacasse: { at: 'rome', sk: [1, 2, 3, 4, 2], good: ['ottawa', 'brussels', 'budapest'], bad: ['algiers', 'tunis'], perk: 'soldier' },
-  haddad: { at: 'damascus', sk: [2, 1, 3, 2, 4], good: ['cairo', 'suez', 'damascus', 'baghdad', 'algiers', 'tunis'], bad: ['london', 'paris'], perk: 'lifeline' },
-  okoro: { at: 'accra', sk: [3, 3, 2, 3, 1], good: ['af'], bad: ['london'], perk: 'law' },
-  raman: { at: 'delhi', sk: [3, 2, 4, 1, 3], good: ['as'], bad: ['am'], perk: 'patience' },
-  byrne: { at: 'nicosia', sk: [2, 1, 2, 4, 3], good: ['nicosia', 'vienna'], bad: ['newyork', 'washington'], perk: 'tough' },
-  kowalska: { at: 'belgrade', sk: [3, 3, 2, 3, 1], good: ['moscow', 'budapest', 'belgrade'], bad: ['washington', 'taipei'], perk: 'coldblood' },
-  hayes: { at: 'washington', sk: [2, 4, 1, 1, 3], good: ['washington', 'ottawa', 'london'], bad: ['me', 'af'], perk: 'banker' },
+  hammarskjold: { home: 'eu', at: 'newyork', sk: [4, 3, 4, 1, 2], good: ['cairo', 'suez'], bad: ['moscow'], perk: 'authority' },
+  sandvik: { home: 'eu', at: 'geneva', sk: [4, 2, 3, 2, 2], good: ['london', 'paris'], bad: ['washington'], perk: 'trust' },
+  iriarte: { home: 'am', at: 'newyork', sk: [3, 4, 2, 1, 2], good: ['havana', 'bogota', 'lima', 'rio', 'mexico', 'madrid'], bad: ['as'], perk: 'charm' },
+  lacasse: { home: 'am', at: 'rome', sk: [1, 2, 3, 4, 2], good: ['ottawa', 'brussels', 'budapest'], bad: ['algiers', 'tunis'], perk: 'soldier' },
+  haddad: { home: 'me', at: 'damascus', sk: [2, 1, 3, 2, 4], good: ['cairo', 'suez', 'damascus', 'baghdad', 'algiers', 'tunis'], bad: ['london', 'paris'], perk: 'lifeline' },
+  okoro: { home: 'af', at: 'accra', sk: [3, 3, 2, 3, 1], good: ['af'], bad: ['london'], perk: 'law' },
+  raman: { home: 'as', at: 'delhi', sk: [3, 2, 4, 1, 3], good: ['as'], bad: ['am'], perk: 'patience' },
+  byrne: { home: 'eu', at: 'nicosia', sk: [2, 1, 2, 4, 3], good: ['nicosia', 'vienna'], bad: ['newyork', 'washington'], perk: 'tough' },
+  kowalska: { home: 'eu', at: 'belgrade', sk: [3, 3, 2, 3, 1], good: ['moscow', 'budapest', 'belgrade'], bad: ['washington', 'taipei'], perk: 'coldblood' },
+  hayes: { home: 'am', at: 'washington', sk: [2, 4, 1, 1, 3], good: ['washington', 'ottawa', 'london'], bad: ['me', 'af'], perk: 'banker' },
+  varela: { home: 'am', at: 'mexico', sk: [4, 3, 3, 1, 2], good: ['mexico', 'havana', 'madrid'], bad: ['moscow'], perk: 'host' },
+  fahmy: { home: 'me', at: 'cairo', sk: [2, 2, 2, 4, 2], good: ['cairo', 'suez', 'damascus'], bad: ['london'], perk: 'builder' },
+  azari: { home: 'me', at: 'tehran', sk: [3, 1, 4, 2, 2], good: ['tehran', 'baghdad', 'damascus'], bad: ['moscow'], perk: 'scholar' },
+  aydin: { home: 'me', at: 'ankara', sk: [2, 2, 1, 4, 3], good: ['ankara', 'damascus'], bad: ['nicosia'], perk: 'scout' },
+  tekle: { home: 'af', at: 'addis', sk: [2, 1, 2, 3, 4], good: ['af'], bad: ['rome'], perk: 'pilot' },
+  mensah: { home: 'af', at: 'accra', sk: [3, 2, 2, 1, 4], good: ['accra', 'london'], bad: ['pretoria'], perk: 'teacher' },
+  cooper: { home: 'af', at: 'newyork', sk: [2, 4, 2, 3, 2], good: ['washington', 'accra'], bad: ['moscow', 'budapest'], perk: 'voice' },
+  khin: { home: 'as', at: 'delhi', sk: [4, 2, 3, 1, 2], good: ['delhi', 'peking', 'hongkong', 'kualalumpur'], bad: ['taipei'], perk: 'listener' },
+  morita: { home: 'as', at: 'tokyo', sk: [2, 4, 2, 1, 2], good: ['tokyo', 'washington'], bad: ['manila', 'hongkong'], perk: 'thrift' },
+  rahayu: { home: 'as', at: 'jakarta', sk: [2, 2, 2, 2, 4], good: ['jakarta', 'kualalumpur', 'manila'], bad: ['london', 'brussels'], perk: 'nurse' },
 };
 // the opening, shot by shot: where the camera looks, how high it starts and ends, how it drifts, for how long, and what lies on the screen
 const SHOTS = [
@@ -101,32 +122,38 @@ const SHOTS = [
   { at: [-22, 26], d: [130, 190], move: [0, 0], secs: 7.5, five: true, sound: 'stamp' },
   { at: [-73.9, 40.2], d: [62, 35], move: [0.3, 0.1], secs: 6.5, sound: 'ring' },
 ];
+const HOMES = ['am', 'eu', 'me', 'af', 'as']; // the parts of the world, from left to right on the board
 const TEAM = ['hammarskjold', 'sandvik', 'iriarte', 'lacasse', 'haddad']; // a balanced one, for a quick start
 // the skill each job asks for; answering a request goes by its kind
-const NEEDSKILL = { trade: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
+const NEEDSKILL = { trade: 'talk', stop: 'talk', calm: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', truce: 'mediate', corridor: 'field', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
 const KINDSKILL = { aid: 'aid', talks: 'talk', rights: 'politics' };
 const PILLARS = ['peace', 'rights', 'justice', 'common'];
-// Standing programmes: paid every month, each one raises its own pillar
-const PROGRAMMES = ['justice', 'rights', 'common'];
 // The month each of these happens: 1 is October 1956
 // What the powers may be planning. kind: arm (a crisis rises a level), lean (a member of the Council turns away from you),
 // squeeze (money), smear (legitimacy), show (world tension), help (only from a friend)
 const PLOTS = {
-  su_suez: ['SU', 'arm', 'suez'], uk_suez: ['UK', 'arm', 'suez'], fr_algiers: ['FR', 'arm', 'algiers'], su_budapest: ['SU', 'arm', 'budapest'], uk_nicosia: ['UK', 'arm', 'nicosia'], us_damascus: ['US', 'arm', 'damascus'], su_damascus: ['SU', 'arm', 'damascus'],
+  su_suez: ['SU', 'arm', 'suez'], uk_suez: ['UK', 'arm', 'suez'], fr_algiers: ['FR', 'arm', 'algiers'], su_budapest: ['SU', 'arm', 'budapest'], uk_nicosia: ['UK', 'arm', 'nicosia'], us_damascus: ['US', 'arm', 'damascus'], su_damascus: ['SU', 'arm', 'damascus'], su_jakarta: ['SU', 'arm', 'jakarta'],
   us_lean: ['US', 'lean', ['CU', 'PE', 'PH', 'CO']], su_lean: ['SU', 'lean', ['YU', 'IQ']], uk_lean: ['UK', 'lean', ['AU', 'IQ', 'IR']], fr_lean: ['FR', 'lean', ['BE', 'CO', 'IR']], cn_lean: ['CN', 'lean', ['PE', 'PH', 'CU']],
   us_squeeze: ['US', 'squeeze'], fr_squeeze: ['FR', 'squeeze'], su_smear: ['SU', 'smear'], uk_smear: ['UK', 'smear'], cn_smear: ['CN', 'smear'], su_show: ['SU', 'show'], us_show: ['US', 'show'],
   us_help: ['US', 'help', { troops: 1 }], su_help: ['SU', 'help', { common: 2 }], uk_help: ['UK', 'help', { favours: 1 }], fr_help: ['FR', 'help', { rights: 2 }], cn_help: ['CN', 'help', { favours: 1 }],
 };
-const OATHS = ['peace', 'small', 'law'];
-// Precedents: when a pillar has grown enough you set one, and the UN keeps it for good. Two steps in each pillar, two to choose from in each
-const PRECEDENTS = { peace: [['ready', 'look'], ['quiet', 'nerves']], rights: [['witness', 'cheap'], ['cameras', 'armband']], justice: [['equal', 'voice'], ['reason', 'unite']], common: [['friends', 'dues'], ['school', 'patient']] };
+const OATHS = ['peace', 'small', 'law'], OATH_PILLAR = { peace: 'peace', small: 'common', law: 'justice' }; // the pillar each oath starts you on
+// The agencies: a tree with a branch for each pillar. also: the second pillar that has to be high enough; t: the column; r: the row; from: any one of these must be working first
+const AGENCIES = {
+  untso: { p: 'peace', t: 1, r: 0.5, from: [] }, panel: { p: 'peace', also: 'justice', t: 2, r: 0, from: ['untso'] }, field: { p: 'peace', also: 'common', t: 2, r: 1, from: ['untso'] }, unef: { p: 'peace', also: 'common', t: 3, r: 0, from: ['panel'] }, disarm: { p: 'peace', also: 'justice', t: 3, r: 1, from: ['field'] }, iaea: { p: 'peace', also: 'common', t: 4, r: 0.5, from: ['unef', 'disarm'] },
+  unhcr: { p: 'rights', t: 1, r: 0.5, from: [] }, unicef: { p: 'rights', also: 'common', t: 2, r: 0, from: ['unhcr'] }, who: { p: 'rights', also: 'common', t: 2, r: 1, from: ['unhcr'] }, fao: { p: 'rights', also: 'common', t: 3, r: 0, from: ['unicef'] }, radio: { p: 'rights', also: 'peace', t: 3, r: 1, from: ['who'] }, chr: { p: 'rights', also: 'justice', t: 4, r: 0.5, from: ['fao', 'radio'] },
+  trustee: { p: 'justice', t: 1, r: 0.5, from: [] }, ilc: { p: 'justice', also: 'common', t: 2, r: 0, from: ['trustee'] }, fourth: { p: 'justice', also: 'rights', t: 2, r: 1, from: ['trustee'] }, uniting: { p: 'justice', also: 'peace', t: 3, r: 0, from: ['ilc'] }, ecosoc: { p: 'justice', also: 'common', t: 3, r: 1, from: ['fourth'] }, icj: { p: 'justice', also: 'rights', t: 4, r: 0.5, from: ['uniting', 'ecosoc'] },
+  unta: { p: 'common', t: 1, r: 0.5, from: [] }, contrib: { p: 'common', also: 'justice', t: 2, r: 0, from: ['unta'] }, ece: { p: 'common', also: 'peace', t: 2, r: 1, from: ['unta'] }, unesco: { p: 'common', also: 'rights', t: 3, r: 0, from: ['contrib'] }, icao: { p: 'common', also: 'peace', t: 3, r: 1, from: ['ece'] }, bank: { p: 'common', also: 'peace', t: 4, r: 0.5, from: ['unesco', 'icao'] },
+};
+// the cities where some agencies have their house: a mark on the map once they work for you
+const HOUSES = { geneva: ['unhcr', 'who', 'ece', 'ilc'], rome: ['fao'], paris: ['unesco'], vienna: ['iaea'], washington: ['bank'], newyork: ['trustee', 'unicef', 'ecosoc', 'fourth', 'unta', 'radio'] };
 const ORDERS = ['hold', 'push', 'protect']; // what a mission is told to do
 // which of the offices of tools3d/despatxos.py each ambassador receives you in
 // What each ambassador sees from the window (assets/sales/v_*.jpg); without a view of their own, that of the room
-const VIEW = { US: 'us', AU: 'north', UK: 'uk', FR: 'fr', SE: 'se', IR: 'cairo', IQ: 'cairo' };
+const VIEW = { US: 'us', AU: 'syd', UK: 'uk', FR: 'fr', SE: 'se', BE: 'se', YU: 'danube', PE: 'lima', CO: 'lima', IR: 'cairo', IQ: 'cairo' };
 const OFFICE = { US: 'washington', UK: 'london', AU: 'london', FR: 'paris', BE: 'north', SE: 'north', SU: 'moscow', YU: 'moscow', CU: 'tropic', PE: 'tropic', CO: 'tropic', PH: 'tropic', CN: 'tropic', IR: 'east', IQ: 'east' };
 // who writes the letter of the month, or what is in the photograph clipped to it
-const LETTER_FROM = { money: 'US', algiers: 'FR', hungary: 'SU', leak: 'UK', loyalty: 'US' }, LETTER_PIC = ['olympics', 'photos', 'plane', 'staff', 'palace', 'tests', 'satellite', 'canal'];
+const LETTER_FROM = { money: 'US', algiers: 'FR', hungary: 'SU', leak: 'UK', loyalty: 'US', togo: 'FR', radio: 'US', defector: 'SU', oman: 'UK', peking: 'CN' };
 const WHEN = { seats: 4, dilemmas: { 5: 'money', 8: 'algiers', 10: 'hungary', 13: 'canal' } };
 // What the rest of the world asks of you. from: the month it arrives; months: how long it waits; give and miss: what
 // answering or ignoring it does; thanks: Council members who will remember it when they vote.
@@ -141,12 +168,22 @@ const NEEDS = {
   tehran: { at: 'tehran', from: 10, months: 2, kind: 'aid', cost: 10, give: { rights: 2 }, miss: { rights: -1, legit: -1 }, thanks: ['IQ', 'PH'] },
   mexico: { at: 'mexico', from: 11, months: 2, kind: 'aid', cost: 10, give: { rights: 1, common: 1 }, miss: { common: -1 }, thanks: ['CO', 'CU'] },
   malaya: { at: 'kualalumpur', from: 11, months: 2, kind: 'talks', cost: 0, give: { common: 2 }, miss: { common: -1 }, thanks: ['UK', 'AU', 'PH'] },
+  // these never come in the first game, which follows the calendar of history
+  expelled: { at: 'cairo', from: 4, months: 2, kind: 'aid', cost: 10, give: { rights: 2 }, miss: { rights: -1 }, thanks: ['FR', 'BE'], later: 1 },
+  manila: { at: 'manila', from: 6, months: 2, kind: 'talks', cost: 0, give: { common: 2 }, miss: { common: -1 }, thanks: ['PH', 'US'], later: 1 },
+  honduras: { at: 'tegucigalpa', from: 8, months: 2, kind: 'talks', cost: 0, give: { peace: 1, common: 1 }, miss: { peace: -1 }, thanks: ['CO', 'CU', 'PE'], later: 1 },
+  africa: { at: 'addis', from: 10, months: 3, kind: 'talks', cost: 0, give: { common: 2 }, miss: { common: -1 }, thanks: ['IQ', 'YU'], later: 1 },
+  congo: { at: 'leopoldville', from: 12, months: 3, kind: 'rights', cost: 5, give: { justice: 1, rights: 1 }, miss: { justice: -1 }, thanks: ['IQ', 'YU'], later: 1 },
+  valencia: { at: 'madrid', from: 13, months: 2, kind: 'aid', cost: 10, give: { rights: 1, common: 1 }, miss: { rights: -1 }, thanks: ['CO', 'CU'], later: 1 },
+  colombia: { at: 'bogota', from: 13, months: 2, kind: 'rights', cost: 5, give: { justice: 1, common: 1 }, miss: { justice: -1 }, thanks: ['CO', 'PE'], later: 1 },
   ankara: { at: 'ankara', from: 12, months: 2, kind: 'aid', cost: 10, give: { rights: 1, peace: 1 }, miss: { rights: -1 }, thanks: ['US', 'IQ'] },
-  guinea: { at: 'jakarta', from: 13, months: 2, kind: 'talks', cost: 0, give: { justice: 2 }, miss: { tension: 1 }, thanks: ['IQ', 'PH'] },
 };
 // The argument each member wants to hear about a text, and the one that spoils the meeting (veus.js has the words)
 const APPEALS = ['law', 'peace', 'people', 'interest'];
 const EARS = { US: ['peace', 'law'], SU: ['interest', 'people'], UK: ['interest', 'law'], FR: ['people', 'peace'], CN: ['law', 'interest'], CU: ['people', 'interest'], PE: ['law', 'interest'], BE: ['peace', 'interest'], YU: ['law', 'peace'], IR: ['interest', 'people'], AU: ['peace', 'law'], CO: ['law', 'interest'], SE: ['people', 'interest'], IQ: ['interest', 'peace'], PH: ['peace', 'interest'] };
 // What a power wants kept quiet when you owe it a promise
 const QUIET = { FR: 'algiers', UK: 'nicosia', SU: 'budapest', US: 'damascus' };
-if (typeof module !== 'undefined') module.exports = { PROGRAMMES, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, ORDERS, PLOTS, OATHS, PRECEDENTS };
+// the goals that stay from one game to the next, from the easiest to the hardest. sim.js says when each one is reached
+const GOALS = ['oath', 'clean', 'calm', 'again', 'word', 'whole', 'hall', 'agencies', 'all', 'poles', 'even', 'harsh'];
+
+if (typeof module !== 'undefined') module.exports = { GOALS, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, HOMES, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, LEADS, ORDERS, PLOTS, OATHS, OATH_PILLAR, AGENCIES };
