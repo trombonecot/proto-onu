@@ -62,6 +62,12 @@ window.CONFIG = {
   // --- votes
   votes_needed: { value: 7, min: 5, max: 9, step: 1 },        // of 11, the Charter rule until 1965
   office_cost: { value: 25, min: 0, max: 80, step: 5 },      // million dollars to open a UN office in a region
+  // --- the arms race: from this month, every time the Council meets there are new nuclear tests
+  arms_from: { value: 9, min: 1, max: 15, step: 1 },
+  arms_calm: { value: 1, min: -3, max: 3, step: 1 },          // both Washington and Moscow must be at least this friendly to hold them back
+  prog_cost: { value: 5, min: 0, max: 20, step: 1 },          // million dollars a month for each standing programme
+  prog_months: { value: 3, min: 1, max: 6, step: 1 },         // months of it paid that raise its pillar
+  prog_gain: { value: 1, min: 0, max: 4, step: 1 },           // by how much
   office_keep: { value: 2, min: 0, max: 10, step: 1 },       // million dollars a month to keep it open
   office_chance: { value: 0.1, min: 0, max: 0.3, step: 0.01 }, // how much better everybody works in that region
   assembly_rest: { value: 8, min: 1, max: 15, step: 1 },      // months before the General Assembly can be called again
@@ -146,5 +152,5 @@ window.CONFIG = {
   // --- the verdict: the four pillars added up, plus twice the lowest one
   verdict_2: { value: 30, min: 5, max: 50, step: 1 },
   verdict_3: { value: 58, min: 10, max: 76, step: 1 },
-  verdict_4: { value: 86, min: 15, max: 102, step: 1 },
+  verdict_4: { value: 90, min: 15, max: 102, step: 1 },
 };

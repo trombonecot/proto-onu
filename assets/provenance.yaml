@@ -16,7 +16,6 @@
   tool: "esbuild 0.28.2, one plain script for play from a file"
   date: 2026-12-23
   ships: true
-# The game's own files (assets/)
 - path: assets/mapa56.js
   origin: cc0
   tool: "mapshaper: today's borders merged to approximate those of 1956 (Europe and the Near East)"
@@ -47,25 +46,7 @@
   licence: {id: CC0-1.0}
   date: 2026-12-23
   ships: true
-- path: assets/fonts/*.ttf
-  origin: licensed
-  source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed", url: "https://github.com/google/fonts"}
-  licence: {id: OFL-1.1}
-  date: 2026-12-23
-  ships: true
-# fotos: ten press photographs in the manner of 1956 (five places, burning and at peace). Everything in them is modelled by
-#   tools3d/fotos.py; no real photograph and no real person. tools3d/munta_fotos.py develops them.
-- path: assets/fotos/suez.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
 - path: assets/fotos/suez_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/budapest.jpg
   origin: original
   tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
@@ -81,11 +62,6 @@
   date: 2026-12-23
   ships: true
 - path: assets/fotos/algiers_ok.jpg
-  origin: original
-  tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
-  date: 2026-12-23
-  ships: true
-- path: assets/fotos/nicosia.jpg
   origin: original
   tool: "tools3d/fotos.py, munta_fotos.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
@@ -155,37 +131,37 @@
   tool: "tools3d/cartes.py, munta_fotos.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_washington.jpg
+- path: assets/sales/d_washington.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_london.jpg
+- path: assets/sales/d_london.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_paris.jpg
+- path: assets/sales/d_paris.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_moscow.jpg
+- path: assets/sales/d_moscow.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_tropic.jpg
+- path: assets/sales/d_tropic.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_east.jpg
+- path: assets/sales/d_east.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
   ships: true
-- path: assets/sales/d_north.jpg
+- path: assets/sales/d_north.webp
   origin: original
   tool: "tools3d/despatxos.py, munta_sales.py (Blender 5.3.1, Pillow)"
   date: 2026-12-23
@@ -193,5 +169,87 @@
 - path: assets/sales/empty.jpg
   origin: original
   tool: "tools3d/sales.py, munta_sales.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_moscow.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_north.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_tropic.jpg
+  origin: original
+  tool: "tools3d/despatxos.py, vistes.py (Blender 5.3.1, Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/suez.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Fleet Air Arm official photographer, Imperial War Museums MH 23509", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Port_Said_from_air.jpg"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/budapest.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "CIA", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Soviet_tank_in_Budapest_1956.jpg"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/fotos/nicosia.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "British Colonial Government, copy of the National Army Museum", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Street_riot_in_Nicosia_1956.jpg"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_us.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Carol M. Highsmith, Library of Congress (1980-2006)", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Dusk_view_of_Washington,_D.C_LCCN2011632045.tif"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_uk.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Stereoscopic Gems, The Metropolitan Museum of Art DP73319", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:-Group_of_5_Stereograph_Views_of_the_Houses_of_Parliament,_London,_England-_MET_DP73319_(cropped)_(cropped).jpg"}
+  licence: {id: "CC0-1.0"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_fr.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Wim Zevenhek or Johanna Deus, 1959 (the archive is not certain which)", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Notre_Dame,_Parijs_1959.jpg"}
+  licence: {id: "CC0-1.0"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_se.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Inez Bergman, 1956", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Slussen_panorama_1956b.jpg"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/v_cairo.jpg
+  origin: cc0
+  tool: "cropped and toned with Pillow"
+  source: {vendor: "Matson Collection, Library of Congress, c. 1900", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Egyptian_views;_Cairo_(Masr)._Cairo_from_the_Citadel_LOC_matpc.01460.jpg"}
+  licence: {id: "public domain"}
+  date: 2026-12-23
+  ships: true
+- path: assets/sales/b_studio.jpg
+  origin: original
+  tool: "tools3d/munta_cares.py (Pillow)"
+  date: 2026-12-23
+  ships: true
+- path: assets/fonts/*.ttf
+  origin: licensed
+  source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed", url: "https://github.com/google/fonts"}
+  licence: {id: OFL-1.1}
   date: 2026-12-23
   ships: true

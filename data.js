@@ -80,7 +80,7 @@ const ROOMS = {
   assembly: { eye: [0, -11, 8.6], to: [0, 14, 2.4], lens: 22.5, shift: 0.125, fan: 42, rows: [[10, 0], [12.7, 0.55], [15.4, 1.2], [18.1, 1.95], [20.8, 2.8]] },
   council: { eye: [0, -9.2, 13.1], to: [0, 0.35, 0], lens: 27, shift: 0, fan: 130, seat: 4.62 },
 };
-const PAINT = { votes: { y: '#5fb57c', u: '#e3b04b', a: '#9aa3ad', n: '#e8784e', v: '#c4281c' }, friends: { 2: '#46b06c', 1: '#8fc49a', 0: '#9aa3ad', '-1': '#e0885e', '-2': '#c4281c' } };
+const PAINT = { votes: { y: '#4fae78', u: '#dfe5ea', a: '#87929d', n: '#d9858c', v: '#c0151f' }, friends: { 2: '#3aa468', 1: '#8cc7a3', 0: '#9aa3ad', '-1': '#d9858c', '-2': '#c0151f' } };
 const AGENTS = {
   hammarskjold: { at: 'newyork', sk: [4, 3, 4, 1, 2], good: ['cairo', 'suez'], bad: ['moscow'], perk: 'authority' },
   sandvik: { at: 'geneva', sk: [4, 2, 3, 2, 2], good: ['london', 'paris'], bad: ['washington'], perk: 'trust' },
@@ -106,6 +106,8 @@ const TEAM = ['hammarskjold', 'sandvik', 'iriarte', 'lacasse', 'haddad']; // a b
 const NEEDSKILL = { trade: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
 const KINDSKILL = { aid: 'aid', talks: 'talk', rights: 'politics' };
 const PILLARS = ['peace', 'rights', 'justice', 'common'];
+// Standing programmes: paid every month, each one raises its own pillar
+const PROGRAMMES = ['justice', 'rights', 'common'];
 // The month each of these happens: 1 is October 1956
 // What the powers may be planning. kind: arm (a crisis rises a level), lean (a member of the Council turns away from you),
 // squeeze (money), smear (legitimacy), show (world tension), help (only from a friend)
@@ -120,6 +122,8 @@ const OATHS = ['peace', 'small', 'law'];
 const PRECEDENTS = { peace: [['ready', 'look'], ['quiet', 'nerves']], rights: [['witness', 'cheap'], ['cameras', 'armband']], justice: [['equal', 'voice'], ['reason', 'unite']], common: [['friends', 'dues'], ['school', 'patient']] };
 const ORDERS = ['hold', 'push', 'protect']; // what a mission is told to do
 // which of the offices of tools3d/despatxos.py each ambassador receives you in
+// What each ambassador sees from the window (assets/sales/v_*.jpg); without a view of their own, that of the room
+const VIEW = { US: 'us', AU: 'north', UK: 'uk', FR: 'fr', SE: 'se', IR: 'cairo', IQ: 'cairo' };
 const OFFICE = { US: 'washington', UK: 'london', AU: 'london', FR: 'paris', BE: 'north', SE: 'north', SU: 'moscow', YU: 'moscow', CU: 'tropic', PE: 'tropic', CO: 'tropic', PH: 'tropic', CN: 'tropic', IR: 'east', IQ: 'east' };
 // who writes the letter of the month, or what is in the photograph clipped to it
 const LETTER_FROM = { money: 'US', algiers: 'FR', hungary: 'SU', leak: 'UK', loyalty: 'US' }, LETTER_PIC = ['olympics', 'photos', 'plane', 'staff', 'palace', 'tests', 'satellite', 'canal'];
@@ -145,4 +149,4 @@ const APPEALS = ['law', 'peace', 'people', 'interest'];
 const EARS = { US: ['peace', 'law'], SU: ['interest', 'people'], UK: ['interest', 'law'], FR: ['people', 'peace'], CN: ['law', 'interest'], CU: ['people', 'interest'], PE: ['law', 'interest'], BE: ['peace', 'interest'], YU: ['law', 'peace'], IR: ['interest', 'people'], AU: ['peace', 'law'], CO: ['law', 'interest'], SE: ['people', 'interest'], IQ: ['interest', 'peace'], PH: ['peace', 'interest'] };
 // What a power wants kept quiet when you owe it a promise
 const QUIET = { FR: 'algiers', UK: 'nicosia', SU: 'budapest', US: 'damascus' };
-if (typeof module !== 'undefined') module.exports = { PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, ORDERS, PLOTS, OATHS, PRECEDENTS };
+if (typeof module !== 'undefined') module.exports = { PROGRAMMES, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, ORDERS, PLOTS, OATHS, PRECEDENTS };

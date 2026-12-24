@@ -2,9 +2,11 @@
 // PROTOTYPE - NOT FOR PRODUCTION. Sound made in the browser: a slow night score and the noises of an office.
 const Sound = (() => {
   let ac, out, music, next = 0, bar = 0, buf; const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  function start(a, o) { if (ac) return; ac = a; out = ac.createGain(); out.connect(o); music = ac.createGain(); music.gain.value = 0.75; music.connect(o); levels(lv[0], lv[1]); buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = buf.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823 - 1; } next = ac.currentTime + 0.2; }
+  function start(a, o) { if (ac) return; ac = a; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.003; lim.release.value = 0.18; lim.connect(o); out = ac.createGain(); out.connect(lim); music = ac.createGain(); music.connect(lim); levels(lv[0], lv[1]); buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = buf.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823 - 1; } next = ac.currentTime + 0.2; }
+  // the level of each part of the mix, and the small noises that need to be brought up to be heard over the score
+  const MUSIC = 1.6, EFFECTS = 1.7, BOOST = { draw: 3.4, applause: 3, paper: 2.4, telex: 2.6, pick: 1.8, abstain: 2, call: 1.8, ring: 1.6, place: 1.4, yes: 1.4, no: 1.3, door: 0.8, disaster: 0.8 };
   // how loud the music and the effects are, each from 0 to 1
-  let lv = [1, 1]; function levels(m, f) { lv = [m, f]; if (ac) { music.gain.value = 0.75 * m; out.gain.value = f; } }
+  let lv = [1, 1]; function levels(m, f) { lv = [m, f]; if (ac) { music.gain.value = MUSIC * m; out.gain.value = EFFECTS * f; } }
   function note(f, t, dur, vol, type = 'sine', to = out, att = 0.01) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(to); o.start(t); o.stop(t + dur + 0.05); }
   function hiss(t, dur, vol, freq, q = 1, type = 'bandpass') { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02); }
   // --- the score: D minor, slow, for a small room. Strings (three saws a little out of tune, behind a filter), a felt piano, a low bass; all of it in a long echo
@@ -42,6 +44,6 @@ const Sound = (() => {
     good: t => { note(hz(62), t, 0.9, 0.1); note(hz(69), t + 0.12, 1.1, 0.1); }, bad: t => { note(hz(45), t, 1.1, 0.2, 'triangle'); note(hz(46), t, 1.1, 0.14, 'triangle'); }, yes: t => note(hz(69), t, 0.4, 0.11, 'triangle'), no: t => note(hz(50), t, 0.4, 0.14, 'triangle'), abstain: t => note(hz(57), t, 0.25, 0.05, 'triangle'), veto: t => { note(hz(38), t, 1.4, 0.35, 'triangle'); note(hz(39), t, 1.4, 0.22, 'sawtooth'); hiss(t, 0.2, 0.3, 300, 0.6); },
     gavel: t => { for (const d of [0, 0.22]) { note(210, t + d, 0.09, 0.4, 'triangle'); hiss(t + d, 0.05, 0.4, 900, 1.5); } }, disaster: t => { note(41, t, 2.6, 0.55); hiss(t, 1.8, 0.4, 120, 0.5, 'lowpass'); }, solved: t => [62, 66, 69, 74].forEach((n, i) => note(hz(n), t + i * 0.14, 1.8, 0.1)),
   };
-  function play(k) { if (ac && FX[k]) FX[k](ac.currentTime + 0.01); }
+  function play(k) { if (!ac || !FX[k]) return; const all = out; if (BOOST[k]) { out = ac.createGain(); out.gain.value = BOOST[k]; out.connect(all); } try { FX[k](ac.currentTime + 0.01); } finally { out = all; } }
   return { start, update, play, scene, levels };
 })();

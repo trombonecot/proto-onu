@@ -78,7 +78,7 @@ const ACT = {
   learn(k) { if (planning() && state.sel && Sim.learn(state.sim, state.sel, k)) { sfx('good'); save(); } },
   resume() { const s = store.get(); if (!s) return ACT.start(); reset(s); scene = 'play'; EU(); trips(); sfx('telex'); },
   again() { reset(); night(); },
-  view(k) { back = null;  if (k === 'europe') EU(); else if (k === 'hq') World.fly(-66, 36, 90); else World.fly(20, 18, 225); },
+  view(k) { if (state.place && !UI.talking(state)) ACT.close(); back = null; if (k === 'europe') EU(); else if (k === 'hq') World.fly(-66, 36, 90); else World.fly(20, 18, 225); },
   mute() { setMuted(!muted); },
   opts() { state.powers = state.powers === 'opts' ? false : 'opts'; sfx('paper'); },
   opt(v) { const [k, x] = v.split(':'); setOpt(k, k === 'music' || k === 'effects' ? +x : x); if (muted && +x) setMuted(false); if (k === 'tips') state.coach = x === 'on' && state.sim.turn === 1 ? 0 : -1; sfx('good'); },
@@ -94,6 +94,7 @@ const ACT = {
   matter(v) { if (!planning() || state.reply) return; const [t, k] = v.split(':'); state.matter = t || null; if (k) state.about = k; state.arguing = false; state.focus = 0; sfx(t ? 'pick' : 'paper'); },
   about(k) { if (planning() && !state.reply) { state.about = k; state.arguing = false; state.focus = 0; sfx('pick'); } },
   ledger() { state.ledger = !state.ledger; sfx('paper'); },
+  programme(k) { if (Sim.programme(state.sim, k)) sfx('paper'); },
   // a click on the map: a crisis opens its file, unless you have somebody ready to send
   visit(p) { if (planning() && state.sel && Sim.resting(state.sim, state.sel)) state.sel = null; const c = planning() && !state.sel && state.sim.crises[p]; if (c && c.state === 'open') ACT.inspect(p); else ACT.place(p); },
   inspect(k) { const c = state.sim.crises[k]; if (!planning() || state.reply || !c || c.state !== 'open') return; if (state.place) restore(); Object.assign(state, { dossier: k, cmd: false, leaving: false, place: null, sel: null, line: null, res: false, ledger: false, tasking: false, about: k }); sfx('paper'); },
@@ -112,8 +113,9 @@ const ACT = {
   mapon(k) { state.mapOn = k; },
   // the handbook opens in the place of the delegations; val is the page
   book(k) { if (scene === 'title') { state.powers = 'book:' + (k || 'month'); return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = 'book:' + (k || 'month'); sfx('paper'); },
-  powers() { if (scene === 'title') { state.powers = false; return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); const on = !state.powers; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on; sfx('paper'); },
+  powers(all) { if (scene === 'title') { state.powers = false; return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); const on = !state.powers || all === 'all'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on; sfx('paper'); },
   // the precedents: the page, and choosing one
+  stand() { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'stand'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'stand' : false; sfx('paper'); },
   prec() { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'prec'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'prec' : false; sfx('paper'); },
   precedent(k) { if (Sim.precedent(state.sim, k)) { sfx('stamp'); sfx('good'); events.push(['precedent', k]); save(); } },
   close() { if (state.place) restore(); Object.assign(state, { place: null, sel: null, reply: null, arguing: false, tasking: false, matter: null, about: null }); },
@@ -160,7 +162,7 @@ const ACT = {
   after() { const s = state.sim; if (s.phase !== 'council' || !state.council.told || (state.council.asm && state.council.asm.step !== 'done')) return; if (TRIAL) return location.search = ''; if (Sim.lose(s) || !Sim.nextItem(s)) return month(); state.council = roll_(s); sfx('gavel'); },
 };
 const KEEP = ['opts', 'opt', 'full', 'cmd', 'order', 'reinforce', 'withdraw', 'mute', 'view', 'skip', 'inspect', 'visit', 'place']; // everything else closes the file of a crisis, and forgets the job picked in it
-function act(name, val) { if (ACT[name]) { if (state) { if (name === 'who') state.asked = state.dossier; if (!KEEP.includes(name)) state.dossier = null; if (!['send', 'mute', 'skip'].includes(name)) state.want = null; if (!['powers', 'book', 'prec', 'precedent', 'mute', 'skip', 'opts', 'opt', 'full'].includes(name)) state.powers = false; } ACT[name](val); if (state && scene === 'play') coach(); dirty = true; } }
+function act(name, val) { if (ACT[name]) { if (state) { if (name === 'who') state.asked = state.dossier; if (!KEEP.includes(name)) state.dossier = null; if (!['send', 'mute', 'skip'].includes(name)) state.want = null; if (!['powers', 'stand', 'book', 'prec', 'precedent', 'mute', 'skip', 'opts', 'opt', 'full'].includes(name)) state.powers = false; } ACT[name](val); if (state && scene === 'play') coach(); dirty = true; } }
 let back = null; // where the map was before a tree opened
 function restore() { if (back) { World.view.tx = back[0]; World.view.tz = back[1]; back = null; } }
 // the action tree needs room around the place it opens on
@@ -237,6 +239,7 @@ addEventListener('pointercancel', () => { if (carry) { ghost.style.display = 'no
 canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!grab || !World.ready || scene !== 'play') return; grab.moved += Math.abs(e.clientX - grab.x) + Math.abs(e.clientY - grab.y); if (grab.moved > 4) { back = null; canvas.classList.add('drag'); World.pan(grab.x, grab.y, e.clientX, e.clientY); } grab.x = e.clientX; grab.y = e.clientY; });
 canvas.addEventListener('pointerup', () => { if (grab && grab.moved <= 4 && planning()) { if (state.place) restore(); Object.assign(state, { place: null, line: null, tasking: false }); dirty = true; } grab = null; canvas.classList.remove('drag'); });
+addEventListener('pointermove', e => { if (state && UI.talking(state) && !calm()) document.body.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); }); // the city moves a little behind the glass
 addEventListener('pointermove', e => { if (!carry) return; if (!carry.on && Math.hypot(e.clientX - carry.x, e.clientY - carry.y) > 7) { carry.on = true; state.sel = null; act('agent', carry.a); ghost.innerHTML = CARES[carry.a] ? `<img class="face" src="${CARES[carry.a + '_os']}" alt="">` : ''; ghost.style.display = 'block'; } if (carry.on) { ghost.style.left = e.clientX / UI.zoom + 'px'; ghost.style.top = e.clientY / UI.zoom + 'px'; } });
 let dropped = false;
 addEventListener('pointerup', e => { if (carry && carry.on) { ghost.style.display = 'none'; dropped = true; setTimeout(() => dropped = false, 0); let best = null, bd = 60 * UI.zoom; for (const k in PLACES) { const p = World.ready && World.project(PLACES[k][0], PLACES[k][1]); if (p) { const d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (d < bd) { bd = d; best = k; } } } if (best) act('place', best); } carry = null; });
@@ -281,7 +284,7 @@ window.game = {
 };
 
 reset(); state.saved = !!store.get(); scene = params.get('scene') || 'title';
-for (const k of ['council', 'assembly', 'empty', ...new Set(Object.values(OFFICE).map(k => 'd_' + k))]) new Image().src = `assets/sales/${k}.jpg`; // ready before the first vote
+for (const k of ['council.jpg', 'assembly.jpg', 'empty.jpg', ...new Set(Object.keys(OFFICE).flatMap(m => [`d_${OFFICE[m]}.webp`, `v_${VIEW[m] || OFFICE[m]}.jpg`]))]) new Image().src = `assets/sales/${k}`; // ready before the first vote
 UI.makeLabels(); UI.size(); last = clock.now();
 if (scene === 'play') begin();
 World.init(canvas, CHEAP, scene === 'figures').then(() => { dirty = true; trips(); window.LLEST = 1; }).catch(e => { console.error('map: ' + (e.stack || e)); });

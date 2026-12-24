@@ -12,6 +12,15 @@ Per provar només una votació: «Try the General Assembly» o «Try a Council v
 
 - **Mapes:** [Natural Earth](https://www.naturalearthdata.com) (domini públic), adaptat a 1956.
 - **Persones (CC0):** MakeHuman i MPFB.
+- **Fotografies de Wikimedia Commons, retallades i virades a blanc i negre:**
+  - [Suez](https://commons.wikimedia.org/wiki/File:Port_Said_from_air.jpg): Fleet Air Arm, Imperial War Museums MH 23509 (domini públic)
+  - [Budapest](https://commons.wikimedia.org/wiki/File:Soviet_tank_in_Budapest_1956.jpg): CIA (domini públic)
+  - [Nicòsia](https://commons.wikimedia.org/wiki/File:Street_riot_in_Nicosia_1956.jpg): British Colonial Government, còpia del National Army Museum (domini públic)
+  - [Washington](https://commons.wikimedia.org/wiki/File:Dusk_view_of_Washington,_D.C_LCCN2011632045.tif): Carol M. Highsmith, Library of Congress, 1980-2006 (domini públic)
+  - [Londres](https://commons.wikimedia.org/wiki/File:-Group_of_5_Stereograph_Views_of_the_Houses_of_Parliament,_London,_England-_MET_DP73319_(cropped)_(cropped).jpg): The Metropolitan Museum of Art DP73319 (CC0)
+  - [París](https://commons.wikimedia.org/wiki/File:Notre_Dame,_Parijs_1959.jpg): Wim Zevenhek o Johanna Deus, 1959 (CC0)
+  - [Estocolm](https://commons.wikimedia.org/wiki/File:Slussen_panorama_1956b.jpg): Inez Bergman, 1956 (domini públic)
+  - [El Caire](https://commons.wikimedia.org/wiki/File:Egyptian_views;_Cairo_(Masr)._Cairo_from_the_Citadel_LOC_matpc.01460.jpg): Matson Collection, Library of Congress, c. 1900 (domini públic)
 - **Tipografies (OFL 1.1):** [Newsreader](https://github.com/productiontype/Newsreader) i [Barlow Condensed](https://github.com/jpt/barlow).
 - **Motor gràfic (MIT):** [three.js](https://threejs.org).
 - **Relleu (modificat):** [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), de Mapzen. Atribució de les dades:
