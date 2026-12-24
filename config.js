@@ -18,7 +18,7 @@ window.CONFIG = {
   start_legitimacy: { value: 6, min: 1, max: 10, step: 1 },   // 0 to 10; at 0 the game is lost
   start_tension: { value: 4, min: 1, max: 9, step: 1 },       // at tension_max the game is lost
   tension_max: { value: 10, min: 6, max: 12, step: 1 },
-  start_favours: { value: 1, min: 0, max: 2, step: 1 },       // in Latin America. A favour belongs to a region and is spent there
+  start_favours: { value: 0, min: 0, max: 2, step: 1 },       // in Latin America. A favour belongs to a region and is spent there
   // --- money, in $ million, every month. Each payer sends its dues times its relation with you (sim.js, due)
   due_us: { value: 4, min: 0, max: 12, step: 1 },             // monthly dues at a neutral relation
   due_su: { value: 2, min: 0, max: 8, step: 1 },
@@ -95,13 +95,16 @@ window.CONFIG = {
   assembly_share: { value: 0.667, min: 0.5, max: 0.8, step: 0.01 }, // two thirds
   negotiate: { value: 1, min: 1, max: 3, step: 1 },
   negotiate_best: { value: 2, min: 1, max: 4, step: 1 },      // the same with diplomacy 4 or 5
-  promise: { value: 2, min: 1, max: 4, step: 1 },
+  promise: { value: 3, min: 1, max: 4, step: 1 },
   press: { value: 2, min: 1, max: 4, step: 1 },
   promise_turns: { value: 6, min: 1, max: 9, step: 1 },       // months to keep a promise
   trade: { value: 3, min: 1, max: 6, step: 1 },               // what a trade between two resolutions is worth on the one you want
   lobby_cap: { value: 3, min: 1, max: 6, step: 1 },           // the most your agents can add to one member before a vote
   memory: { value: 3, min: 1, max: 5, step: 1 },              // months for each step of a grudge or a good memory
-  favours_max: { value: 2, min: 1, max: 9, step: 1 },              // in each region
+  favours_max: { value: 1, min: 1, max: 3, step: 1 },              // in each region
+  favour_reach: { value: -2, min: -6, max: 0, step: 1 },           // how far from yes a country may be and still pay its favour: -2 is three steps
+  favour_bill: { value: 10, min: 0, max: 40, step: 5 },          // million dollars a great power asks for, the month after it dropped a veto for you
+  favour_price: { value: 2, min: 0, max: 3, step: 1 },             // what a great power's relation loses when it drops a veto for you
   // --- crises and missions (missions roll two dice, plus strength, minus the level)
   hold_below: { value: 5, min: 1, max: 5, step: 1 },          // an envoy who fails still stops a crisis from getting worse below this level (5: always)
   wait_high: { value: 2, min: 1, max: 5, step: 1 },           // months alone before a crisis at level 3 or 4 gets worse
@@ -126,6 +129,8 @@ window.CONFIG = {
   dilemma_chance: { value: 0.6, min: 0, max: 1, step: 0.05 }, // chance of a hard letter in a month that has none
   disaster_legitimacy: { value: 2, min: 0, max: 4, step: 1 },
   war_steps: { value: 2, min: 1, max: 6, step: 1 },          // talks that work before the fighting stops, after a disaster
+  stay_justice: { value: 1, min: 0, max: 4, step: 1 },        // what a truce with the troops where they are costs: justice
+  stay_legit: { value: 1, min: 0, max: 3, step: 1 },          // and legitimacy
   chance_stop: { value: 0.15, min: 0, max: 0.6, step: 0.05 },  // taken off when asking a great power to stop a war
   chance_war: { value: 0.15, min: 0, max: 0.6, step: 0.05 },   // taken off when negotiating a truce: stopping a war is harder than preventing it
   chance_corridor: { value: 0.15, min: 0, max: 0.6, step: 0.05 },  // added to a truce once a safe corridor is open

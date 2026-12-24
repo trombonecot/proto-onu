@@ -131,7 +131,7 @@ const ACT = {
   open() { if (!planning()) return; if (state.place) restore(); Object.assign(state, { res: !state.res, place: null, sel: null, line: null, tasking: false }); sfx('paper'); },
   text(k) { if (!planning()) return; Object.assign(state, { place: null, sel: null, reply: null }); restore(); if (state.sim.draft.crisis !== k) ACT.crisis(k); state.res = true; sfx('paper'); },
   // what the talk is about: text:suez, trade:suez, answer:, bond:, or nothing to choose again
-  matter(v) { if (!planning() || state.reply) return; const [t, k] = v.split(':'); state.matter = t || null; if (k) state.about = k; state.arguing = false; state.focus = 0; sfx(t ? 'pick' : 'paper'); },
+  matter(v) { if (!planning() || state.reply) return; const [t, k] = v.split(':'), s9 = state.sim; if (['bond', 'stop', 'answer'].includes(t) && !(t === 'stop' && Sim.canStay(s9, k)) && state.sel && UI.talking(state)) { if (t === 'bond' && !Sim.warmer(s9, PLACES[state.place][2])) return sfx('no'); state.matter = t; state.focus = 0; return ACT.task(t === 'bond' ? 'court' : t === 'stop' ? 'stop:' + k : 'answer'); } state.matter = t || null; if (k) state.about = k; state.arguing = false; state.focus = 0; sfx(t ? 'pick' : 'paper'); },
   about(k) { if (planning() && !state.reply) { state.about = k; state.arguing = false; state.focus = 0; sfx('pick'); } },
   ledger() { state.ledger = !state.ledger; sfx('paper'); },
   // a click on the map: a crisis opens its file, unless you have somebody ready to send
@@ -169,7 +169,7 @@ const ACT = {
   place(p) { if (!planning() || state.reply) return; if (state.sel && Sim.resting(state.sim, state.sel)) state.sel = null; state.line = null; state.focus = 0; state.tasking = false; state.place = state.place === p && !state.sel ? null : p; sfx('pick'); state.matter = aboutWhat(); if (state.place) { if (!UI.talking(state)) room(p); } else restore(); const m = PLACES[p][2]; if (m && state.sim.seats.includes(m)) state.seat = m; },
   send(a) { if (!planning() || !state.place || Sim.resting(state.sim, a)) return; state.sel = a; state.focus = 0; state.tasking = false; state.matter = aboutWhat(); const w = state.want; state.want = null; if (w && Sim.tasks(state.sim, a, state.place).includes(w)) return ACT.task(w); sfx('pick'); },
   task(q) { if (!planning() || !state.sel || !state.place || state.reply) return; const [t, about, arg] = q.split(':'), k = about || UI.topic(state); if (t === 'matter') return ACT.matter(q.slice(7)); if (UI.talking(state) && ['negotiate', 'promise', 'press'].includes(t)) state.matter = 'text'; const talk = UI.talking(state) && t !== 'wait'; if (t === 'back') { state.arguing = false; state.focus = 0; return sfx('paper'); } if (talk && t === 'negotiate' && !arg) { state.arguing = true; state.focus = 0; return sfx('pick'); }
-    if (talk) state.was = Sim.votes(state.sim, state.sim.drafts[k])[PLACES[state.place][2]].v; const knew = { ...(state.sim.ears[PLACES[state.place][2]] || {}) }; if (Sim.assign(state.sim, state.sel, state.place, t, k, arg)) { state.said = t === 'negotiate' ? { arg: state.sim.agents[state.sel].job.arg, fresh: !knew[state.sim.agents[state.sel].job.arg] } : null; state.arguing = false; events.push(['assign', state.sel, state.place, t]); sfx('place'); if (talk) { state.reply = t; state.about = k; state.tasking = false; trips(); save(); return; } state.sel = null; state.place = null; state.tasking = false; restore(); trips(); save(); } },
+    if (talk) { const v9 = Sim.votes(state.sim, state.sim.drafts[k])[PLACES[state.place][2]]; state.was = v9.v; state.wasN = v9.n; } const knew = { ...(state.sim.ears[PLACES[state.place][2]] || {}) }; if (Sim.assign(state.sim, state.sel, state.place, t, k, arg)) { state.said = t === 'negotiate' ? { arg: state.sim.agents[state.sel].job.arg, fresh: !knew[state.sim.agents[state.sel].job.arg] } : null; state.arguing = false; events.push(['assign', state.sel, state.place, t]); sfx('place'); if (talk) { state.reply = t; state.about = k; state.tasking = false; trips(); save(); return; } state.sel = null; state.place = null; state.tasking = false; restore(); trips(); save(); } },
   recall(a) { if (!planning()) return; Sim.recall(state.sim, a); if (!Object.values(state.sim.agents).some(g => g.job)) state.nag = null; sfx('paper'); trips(); save(); },
   crisis(k) { const s = state.sim; if (!planning() || s.draft.crisis === k) return; Sim.newDraft(s, k); state.line = null; state.seat = null; sfx('paper'); },
   line(l) { if (!planning()) return; state.line = state.line === l ? null : l; sfx('paper'); },
@@ -193,7 +193,7 @@ const ACT = {
     state.show = show; state.play = { i: -1, t: 0, items, wait: fly.length ? 2.4 : 0.6 }; World.trips([]); World.launch(fly, 2.2); if (fly.length) sfx('plane');
   },
   next() { if (state.play) advance(); },
-  dilemma(i) { const s = state.sim; if (s.phase !== 'brief' || !s.dilemma) return; Sim.choose(s, +i); sfx('stamp'); if (s.over) return finish(); begin(); },
+  dilemma(i) { const s = state.sim; if (s.phase !== 'brief' || !s.dilemma) return; if (!Sim.payable(s, +i)) return sfx('no'); Sim.choose(s, +i); sfx('stamp'); if (s.over) return finish(); begin(); },
   work() { const s = state.sim; if (s.phase !== 'brief' || s.dilemma) return; if (s.turn === 1 && !s.oath && state.coach < 0) { if (!state.swearing) { state.swearing = true; state.focus = 0; return sfx('paper'); } return ACT.oath(OATHS[state.focus] || OATHS[0]); } begin(); },
   hire(a) { const s = state.sim; if (!planning() || !Sim.hire(s, a)) return; state.sel = null; state.place = null; state.tasking = false; sfx('call'); save(); },
   oath(k) { const s = state.sim; if (!['brief', 'plan'].includes(s.phase) || s.turn !== 1 || !Sim.swear(s, k)) return; state.swearing = false; state.focus = 0; sfx('stamp'); if (s.phase === 'brief') begin(); else save(); }, // the first time, once the player knows what it is about
@@ -204,7 +204,7 @@ const ACT = {
   // the General Assembly: first you speak, then every country votes, group by group
   assembly() { const s = state.sim, c = state.council; if (s.phase !== 'council' || !c.told || c.asm || s.vote.term || Sim.asmRest(s) || !s.vote.vetoes.length) return; c.asm = { step: 'speech', speech: null, favs: {}, talks: [], pick: null, shown: 0, t: 0 }; sfx('gavel'); },
   speech(k) { const q = state.council && state.council.asm; if (q && q.step === 'speech' && APPEALS.includes(k)) { q.speech = k; q.step = 'lobby'; sfx('gavel'); } },
-  bloc(k) { const q = state.council && state.council.asm, s = state.sim; if (!q || q.step !== 'lobby') return; if (q.favs[k]) delete q.favs[k]; else if (s.fav[k]) q.favs[k] = 1; else return sfx('no'); sfx('yes'); },
+  bloc(k) { const q = state.council && state.council.asm, s = state.sim; if (!q || q.step !== 'lobby') return; const g = k === 'asia' ? ['asia', 'africa'] : [k]; if (q.favs[k]) for (const b of g) delete q.favs[b]; else if (s.fav[k]) for (const b of g) q.favs[b] = 1; else return sfx('no'); sfx('yes'); },
   pick9(k) { const q = state.council && state.council.asm; if (q && q.step === 'lobby') { q.pick = k; sfx('pick'); } },
   talk9(k) { const q = state.council && state.council.asm, s = state.sim; if (!q || q.step !== 'lobby' || q.talks.length >= Sim.talksFor(s)) return; const x = Sim.hall(s, s.vote.draft, q.speech, q.favs, q.talks).find(z => z.n === k); if (!x || !Sim.canTalk(x, q.talks)) return sfx('no'); q.talks.push(k); q.pick = null; sfx('yes'); },
   callvote() { const q = state.council && state.council.asm; if (!q || q.step !== 'lobby') return; q.step = 'floor'; q.floor = Sim.floor(state.sim, q.speech, q.favs, q.talks); sfx('gavel'); },
@@ -306,6 +306,7 @@ function say(e) {
   hush = setTimeout(() => {
     if (!el.isConnected) { over = null; return; } const h = el.dataset.say !== undefined ? (el.dataset.say ? `<p>${el.dataset.say}</p>` : '') : UI.explain(state, el.dataset.tip); if (!h) return; box.innerHTML = UI.article(h);
     const z = UI.zoom, r = UI.rect(el), W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight; let x = r.left / z, y = r.bottom / z + 10; if (y + t > H - 12) y = r.top / z - t - 10; if (y < 10) { y = Math.max(10, Math.min(H - t - 12, r.top / z)); x = r.right / z + 12; if (x + w > W - 12) x = r.left / z - w - 12; }
+    if (el.closest('.ctx9')) { x = r.left / z - w - 16; y = Math.min(r.top / z - 8, H - t - 12); } // the words of a narrow column open beside it, never over what comes below
     box.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; box.style.top = y + 'px'; box.className = 'on';
   }, tune.tip_wait * 1000);
 }

@@ -61,7 +61,7 @@ const Sim = (() => {
     return { when, big, swap: next() < 0.5 };
   }
   function create(seed, team = TEAM, hard = 0, loose = false) {
-    const cal = loose ? calendar(seed) : { when: Object.fromEntries(Object.keys(NEEDS).filter(k => NEEDS[k].later).map(k => [k, 0])), swap: false }, s = { when: cal.when, big: cal.big, swap: cal.swap, rnd: seed | 0, turn: 1, phase: 'brief', hard, budget: tune.start_budget - hard * tune.hard_budget, ...purse(), legit: tune.start_legitimacy, tension: tune.start_tension + hard * tune.hard_tension, favours: tune.start_favours, fav: { latin: tune.start_favours, west: 0, asia: 0, africa: 0, east: 0 }, troops: 0, broke: 0,
+    const cal = loose ? calendar(seed) : { when: Object.fromEntries(Object.keys(NEEDS).filter(k => NEEDS[k].later).map(k => [k, 0])), swap: false }, s = { when: cal.when, big: cal.big, swap: cal.swap, rnd: seed | 0, turn: 1, phase: 'brief', hard, budget: tune.start_budget - hard * tune.hard_budget, ...purse(), legit: tune.start_legitimacy, tension: tune.start_tension + hard * tune.hard_tension, favours: tune.start_favours, fav: { latin: tune.start_favours, west: 0, asia: 0, east: 0 }, troops: 0, broke: 0,
       pillars: { peace: 0, rights: 0, justice: 0, common: 0 }, rel: { US: 1, SU: 0, UK: 0, FR: 0, CN: 0 }, seats: COUNCIL_56.slice(), agents: {}, crises: {}, draft: null, drafts: {}, tabled: [],
       lobby: {}, mem: {}, past: {}, met: {}, said: {}, ears: {}, oath: null, offices: {}, ag: { done: {}, now: null }, sent: 0, plots: [], plotted: {}, promises: [], needs: {}, asks: [], asmAt: 0, log: [], seen: {}, history: [], trail: [], did: {}, mins: 0, seed, over: '', dilemma: null, report: [], vote: null, free: [] };
     for (const a of team) s.agents[a] = person(a);
@@ -81,7 +81,7 @@ const Sim = (() => {
   function newDraft(s, k, fresh) { if (fresh || !s.drafts[k]) s.drafts[k] = { crisis: k, ...CRISES[k].first }; s.draft = s.drafts[k]; }
   const person = a => { const g = { at: AGENTS[a].at, job: null, sk: {}, xp: 0, lvl: 1, pts: 0, out: 0 }; SKILLS.forEach((k, i) => g.sk[k] = AGENTS[a].sk[i]); return g; };
   const purse = () => ({ owed: {}, relAt: {}, held: {}, swing: null, books: [] }); // owed: dues each payer has not sent; swing: who pays late or extra this month
-  function relink(s) { s.did = s.did || {}; s.mins = s.mins || 0; if (!s.fav) { s.fav = { latin: 0, west: 0, asia: 0, africa: 0, east: 0 }; for (let i = 0, had = s.favours || 0; i < had; i++) owe(s, RANK9[i % 3]); } for (const k in s.crises) { const c = s.crises[k]; if (c.state === 'lost' && c.war === undefined && !c.over) c.war = tune.war_steps; } /* a disaster from before the wars went on */ s.plots = s.plots || []; s.plotted = s.plotted || {}; for (const k of ['past', 'met', 'said', 'ears']) s[k] = s[k] || {}; s.offices = s.offices || {}; s.ag = s.ag || { done: {}, now: null }; if (s.assemblyUsed) s.asmAt = s.asmAt || s.turn; // a game saved before the ambassadors had a memory
+  function relink(s) { if (s.fav && s.fav.africa !== undefined) { const f = s.fav; s.fav = { latin: +(f.latin > 0), west: +(f.west > 0), asia: +(f.asia + f.africa > 0), east: +(f.east > 0) }; tot(s); } s.did = s.did || {}; s.mins = s.mins || 0; if (!s.fav) { s.fav = { latin: 0, west: 0, asia: 0, east: 0 }; for (let i = 0, had = s.favours || 0; i < had; i++) owe(s, RANK9[i % 3]); } for (const k in s.crises) { const c = s.crises[k]; if (c.state === 'lost' && c.war === undefined && !c.over) c.war = tune.war_steps; } /* a disaster from before the wars went on */ s.plots = s.plots || []; s.plotted = s.plotted || {}; for (const k of ['past', 'met', 'said', 'ears']) s[k] = s[k] || {}; s.offices = s.offices || {}; s.ag = s.ag || { done: {}, now: null }; if (s.assemblyUsed) s.asmAt = s.asmAt || s.turn; // a game saved before the ambassadors had a memory
     if (!Array.isArray(s.tabled)) s.tabled = s.tabled && s.draft ? [s.draft.crisis] : []; // a game saved when the Council took one text at a time
     for (const a in s.agents) if (!s.agents[a].sk) s.agents[a] = { ...person(a), ...s.agents[a] }; // a game saved before people had skills
     if (!s.owed) { Object.assign(s, purse()); s.budget *= 10; s.broke = 0; } // a game saved before the monthly dues
@@ -111,8 +111,10 @@ const Sim = (() => {
     const out = {}; for (const m of s.seats) { const why = raw(s, m, d); out[m] = { why, n: sum(why) }; }
     for (const a in s.agents) { const j = s.agents[a].job; if (j && j.task === 'votes' && j.crisis === d.crisis && j.ok !== false) whip(s, out, a, d); }
     for (const m of s.seats) { const n = out[m].n; out[m].v = n > 0 ? 'y' : n === 0 ? 'u' : isP5(m) ? 'v' : 'n'; }
+    for (const m of called(s, d)) out[m].v = isP5(m) ? 'u' : 'y';
     return out;
   }
+  const called = (s, d) => s.vote && !s.vote.done && s.vote.draft === d && s.vote.called || [];
   const whips = (s, a) => s.agents[a].sk.politics >= 4 ? 3 : 2; // members won over in a month of corridors
   function whip(s, out, a) { const k = whips(s, a); s.seats.filter(m => !isP5(m) && out[m].n <= 0 && talked(out[m].why) < cap(s)).sort((x, y) => out[y].n - out[x].n || s.seats.indexOf(x) - s.seats.indexOf(y)).slice(0, k).forEach(m => { const w = out[m].why.find(x => x[0] === 'votes' && x[2] === a); if (w) w[1]++; else out[m].why.push(['votes', 1, a]); (out[m].won = out[m].won || []).push(a); out[m].n++; }); }
   // the elected members that one envoy would move this month on one text: [member, votes yes with it]
@@ -131,7 +133,7 @@ const Sim = (() => {
   const knows = (list, p) => list.includes(p) || list.includes(PLACES[p][3]);
   // The chance that a job works, and why: [reason, how much it counts]
   function chance(s, a, to, task, arg) {
-    if (['travel', 'wait', 'rest', 'trade', 'office'].includes(task) || task === 'court' && AGENTS[a].perk === 'host') return { p: 1, why: [] };
+    if (task === 'stop' && arg === 'stay' || ['travel', 'wait', 'rest', 'trade', 'office'].includes(task) || task === 'court' && AGENTS[a].perk === 'host') return { p: 1, why: [] };
     const A = AGENTS[a], nk = task === 'answer' && needAt(s, to), k = nk ? KINDSKILL[NEEDS[nk].kind] : NEEDSKILL[task], v = s.agents[a].sk[k], why = [[k, v]], m = PLACES[to][2], c = s.crises[to];
     let p = tune.chance_base + tune.chance_step * v - (s.hard || 0) * tune.hard_chance; const add = (key, d) => { p += d; why.push([key, d]); };
     if (knows(A.good, to)) add('good', tune.chance_step); if (knows(A.bad, to)) add('bad', -tune.chance_step);
@@ -154,14 +156,17 @@ const Sim = (() => {
     if (to === 'newyork') return (any ? ['votes'] : []).concat('funds', !s.addressed ? ['address'] : []);
     if (s.crises[to] && s.crises[to].state === 'open') return ['mediate', 'verify', 'prepare', 'relief']; if (atWar(s, to)) return s.crises[to].corridor ? ['truce', 'relief'] : ['truce', 'corridor', 'relief'];
     const m = PLACES[to][2]; if (m && s.seats.includes(m) && any) return (s.promises.some(p => p.to === m) ? ['negotiate', 'press'] : ['negotiate', 'promise', 'press']).concat('court', presses(s, m).length ? ['stop'] : []);
-    return (m && s.seats.includes(m) ? presses(s, m).length ? ['court', 'stop'] : ['court'] : ['troops']).concat('money', 'support', !(m && s.seats.includes(m)) && canOpen(s, a, to) ? ['office'] : []);
+    return (m && s.seats.includes(m) ? presses(s, m).length ? ['court', 'stop'] : ['court'] : ['troops']).concat('money', canWin(s, a, to) ? ['support'] : [], !(m && s.seats.includes(m)) && canOpen(s, a, to) ? ['office'] : []);
   }
   // a UN office in a region: it costs money every month, and everybody works better there. One for each region, outside the capitals of the Council
-  // a favour belongs to one of the five groups of the Assembly, and is spent there; s.favours is how many there are in all
-  const blocAt = p => BLOC_AT[p] || BLOC_FROM[PLACES[p][3]], blocOf = m => blocAt(SEAT[m]), tot = s => { s.favours = BLOCS.reduce((n, b) => n + s.fav[b], 0); };
-  const owe = (s, b, n = 1) => { s.fav[b] = Math.min(tune.favours_max, s.fav[b] + n); tot(s); }, spend = (s, b) => { if (!s.fav[b]) return false; s.fav[b]--; tot(s); return true; };
-  const RANK9 = ['latin', 'asia', 'west', 'east', 'africa'], most = s => RANK9.slice().sort((a, b) => s.fav[b] - s.fav[a])[0], fewest = s => RANK9.slice().sort((a, b) => s.fav[a] - s.fav[b])[0];
+  // a region owes you one favour or none: Latin America, the West, Asia and Africa, Eastern Europe; s.favours is how many regions do
+  const blocAt = p => BLOC_AT[p] || BLOC_FROM[PLACES[p][3]], blocOf = m => blocAt(SEAT[m]), tot = s => { s.favours = Object.values(s.fav).reduce((n, x) => n + x, 0); };
+  const owe = (s, b, n = 1) => { s.fav[b] = Math.min(tune.favours_max, s.fav[b] + n); tot(s); }, payer = (s, k) => [blocAt(NEEDS[k].at), ...NEEDS[k].thanks.map(blocOf)].find(b => !s.fav[b]) || null, // who owes you for answering a request: the region that asked or, if it already does, one of those who will remember it
+    spend = (s, b) => { if (!s.fav[b]) return false; s.fav[b]--; tot(s); return true; };
+  const RANK9 = ['latin', 'asia', 'west', 'east'], fewest = s => RANK9.slice().sort((a, b) => s.fav[a] - s.fav[b])[0];
   const region = p => PLACES[p][3], officeAt = (s, p) => s.offices[region(p)] || null;
+  // a friend is worth winning only where nobody owes you anything yet, and no other envoy is seeing to it
+  const canWin = (s, a, to) => !s.fav[blocAt(to)] && !Object.keys(s.agents).some(x => { const j = s.agents[x].job; return x !== a && j && !j.far && ['support', 'answer'].includes(j.task) && blocAt(j.to) === blocAt(to); });
   const canOpen = (s, a, to) => region(to) !== 'hq' && !officeAt(s, to) && !Object.keys(s.agents).some(x => { const j = s.agents[x].job; return x !== a && j && j.task === 'office' && region(j.to) === region(to); });
   // ---- what the rest of the world asks
   const needAt = (s, p) => Object.keys(s.needs).find(k => s.needs[k].state === 'open' && NEEDS[k].at === p) || null;
@@ -228,10 +233,14 @@ const Sim = (() => {
     s.drafts[x.j][x.slot] = x.to; (s.deals = s.deals || []).push({ ...x, a, turn: s.turn }); g.job = { to, task: 'trade', crisis: k, from: g.at, far: false }; return true;
   }
   const untrade = (s, a) => { const j = s.agents[a].job; if (!j || j.task !== 'trade') return; const x = (s.deals || []).find(d => d.a === a && d.turn === s.turn); if (x) { if (s.drafts[x.j] && s.drafts[x.j][x.slot] === x.to) s.drafts[x.j][x.slot] = x.from; s.deals = s.deals.filter(d => d !== x); } };
+  // what a country asks in return: silence about its own war, unless that is what the text is about; a visit; or money
+  const pledge = (m, k) => QUIET[m] ? QUIET[m] === k ? 'visit' : 'quiet' : ['YU', 'IR', 'PH', 'CN', 'CU'].includes(m) ? 'visit' : 'aid';
   const bound = (s, j, slot) => (s.deals || []).find(x => x.j === j && x.slot === slot) || null;
   function assign(s, a, to, task, crisis, arg) { if (task === 'trade') return trade(s, a, to, crisis); if (s.phase !== 'plan' || !tasks(s, a, to).includes(task)) return false; const k = about(task) ? crisis || (s.draft && s.draft.crisis) : task === 'stop' ? (l => l.includes(crisis) ? crisis : l[0])(presses(s, PLACES[to][2])) : null; if (about(task) && !open(s).includes(k)) return false; if (task === 'court' && !warmer(s, PLACES[to][2])) return false; const cost = price(s, { to, task }, a); if (cost && s.budget - committed(s, a) < cost) return false; const m = PLACES[to][2], g = s.agents[a]; untrade(s, a); g.job = { to, task, crisis: k, from: g.at, far: task === 'travel' };
     if (task === 'negotiate' && (arg || told(s, a, m))) { const q = g.job.arg = told(s, a, m) || arg; s.said[a + m] = { turn: s.turn, arg: q }; if (EARS[m].includes(q)) (s.ears[m] = s.ears[m] || {})[q] = EARS[m][0] === q ? 1 : -1; }
+    if (task === 'stop' && arg === 'stay' && canStay(s, k)) g.job.arg = 'stay';
     return true; }
+  const canStay = (s, k) => atWar(s, k) && !s.crises[k].stay; // once in each war: a truce with the troops where they are, sure and unjust
   // how a member would vote on a text if this agent did this
   function preview(s, a, to, task, crisis) { const g = s.agents[a], was = g.job; g.job = { to, task, crisis, far: false }; const v = votes(s, s.drafts[crisis])[PLACES[to][2]]; g.job = was; return v; }
   // the one change to the text that would please a member most
@@ -256,7 +265,7 @@ const Sim = (() => {
     for (let i = 0; i < n; i++) {
       const bag = []; for (const id in PLOTS) {
         const [who, kind, x] = PLOTS[id], r = s.rel[who]; if (s.plots.some(q => q.who === who) || s.plotted[id] && s.plotted[id] + tune.plot_rest > s.turn) continue;
-        if (kind === 'help' ? r < 2 : r >= 2) continue; if (kind === 'arm' && (!s.crises[x] || s.crises[x].state !== 'open' || s.crises[x].level < 1)) continue; if (kind === 'lean' && !x.some(m => s.seats.includes(m))) continue; if (kind === 'squeeze' && s.rel[who] <= tune.withhold_at) continue;
+        if (kind === 'help' ? r < 2 || x.favours && s.fav[blocOf(who)] : r >= 2) continue; if (kind === 'arm' && (!s.crises[x] || s.crises[x].state !== 'open' || s.crises[x].level < 1)) continue; if (kind === 'lean' && !x.some(m => s.seats.includes(m))) continue; if (kind === 'squeeze' && s.rel[who] <= tune.withhold_at) continue;
         for (let w = kind === 'help' ? 4 : (kind === 'arm' ? 3 : 1) + (r < 0 ? 1 : 0); w > 0; w--) bag.push(id);
       }
       if (!bag.length) break; const id = bag[Math.floor(roll(s) * bag.length)], [who, kind, x] = PLOTS[id], near = kind === 'lean' ? x.filter(m => s.seats.includes(m)) : null;
@@ -321,7 +330,7 @@ const Sim = (() => {
   const mortal = (s, a, k) => a !== 'hammarskjold' && !has(a, 'tough') && !set(s, 'field') && s.turn >= tune.death_from && !(s.gone || []).some(x => x.how === 'died') && (atWar(s, k) || !!s.crises[k] && s.crises[k].state === 'open' && s.crises[k].level >= 3);
   // a job that goes better than anybody hoped gives something more, on top of what it gives
   function boon(s, a, j, m, c) {
-    if (j.grade !== 'crit') return; const T9 = { mediate: 'level', stop: 'step', truce: 'step', court: 'rel', negotiate: 'vote', promise: 'vote', press: 'vote', funds: 'money', money: 'money', address: 'legit', verify: 'justice', relief: 'rights', corridor: 'rights', answer: 'favour', support: 'favour', troops: 'troops', prepare: 'troops' }; let x = T9[j.task] || '';
+    if (j.grade !== 'crit') return; const T9 = { mediate: 'level', stop: 'step', truce: 'step', court: 'rel', negotiate: 'vote', promise: 'vote', press: 'vote', funds: 'money', money: 'money', address: 'legit', verify: 'justice', relief: 'rights', corridor: 'rights', troops: 'troops', prepare: 'troops' }; let x = T9[j.task] || '';
     const k = j.task === 'stop' ? j.crisis : j.to, w = s.crises[k];
     if (x === 'level') { if (w.level > 1) w.level--; else x = ''; } else if (x === 'step') { if (atWar(s, k) && w.war > 1) w.war--; else x = ''; } else if (x === 'rel') { if (isP5(m)) rel(s, m, 1); else remember(s, m, 'courted', 1, 1); }
     else if (x === 'money') s.budget += tune.crit_money; else if (x === 'legit') legit(s, 1, 'address'); else if (x === 'justice' || x === 'rights') gain(s, { [x]: 1 }, { verify: 'report', relief: 'relief', corridor: 'corridor' }[j.task], k); else if (x === 'favour') owe(s, blocAt(j.to)); else if (x === 'troops') { if (j.task === 'troops') s.troops = Math.min(3, s.troops + 1); else c.prep = (c.prep || 0) + 1; }
@@ -338,7 +347,7 @@ const Sim = (() => {
   // what is learned from a job, and what a failure costs
   function study(s, a, ok) { const g = s.agents[a]; g.xp += ((ok ? tune.xp_works : tune.xp_fails) + (set(s, 'unesco') ? tune.ag_school : 0)) * (has(a, 'scholar') ? 2 : 1); if (g.xp >= nextLevel(g)) { g.lvl++; g.pts++; g.fresh = 1; } }
   function fail(s, a, j, m, c, held, add) {
-    const talk = ['negotiate', 'promise', 'press', 'court', 'stop'].includes(j.task), sore = j.task === 'press' && !has(a, 'charm');
+    const talk = ['negotiate', 'promise', 'press', 'court', 'stop'].includes(j.task), sore = j.task === 'press';
     if (talk) {
       const harm = (j.harm && !has(a, 'trust')) || sore; if (!harm) j.grade = ''; if (harm) { past(s, m, 'pressed'); if (isP5(m)) rel(s, m, -1); else remember(s, m, 'pressed', -1, 2); }
       return add(harm ? 'talk_harm' : 'talk_fails', { a, m, place: j.to, bad: 1 });
@@ -353,8 +362,8 @@ const Sim = (() => {
     c.over = s.turn; gain(s, { peace: tune.war_peace }, 'truce', k); legit(s, 1, 'truce', k); tense(s, -1, 'truce', k); add('war_over', { a, crisis: k, war: 0, good: 1 });
   }
   // an emergency session of the Assembly, where nobody has a veto: once in each war, for a favour. It cannot take the last step: that one is an envoy's work
-  const urgentOdds = s => clamp(tune.urgent_base + tune.urgent_legit * s.legit, 0.05, 0.9), canCall = (s, k) => atWar(s, k) && s.crises[k].war > 1 && !s.crises[k].called;
-  function callUrgent(s, k) { const c = s.crises[k]; if (!c || s.phase !== 'plan') return false; if (c.called === 1) { c.called = 0; owe(s, c.paid || 'latin'); return true; } if (!canCall(s, k) || s.favours < 1) return false; c.paid = most(s); spend(s, c.paid); c.called = 1; return true; }
+  const urgentOdds = s => clamp(tune.urgent_base + tune.urgent_legit * s.legit, 0.05, 0.9), canCall = (s, k) => atWar(s, k) && s.crises[k].war > 1 && !s.crises[k].called && !asmRest(s) && !wars(s).some(x => s.crises[x].called === 1);
+  function callUrgent(s, k) { const c = s.crises[k]; if (!c || s.phase !== 'plan') return false; if (c.called === 1) { c.called = 0; return true; } if (!canCall(s, k)) return false; c.called = 1; return true; }
   function endTurn(s) { s.before = Object.fromEntries(Object.keys(s.crises).map(k => [k, s.crises[k].level]));
     let doer = null; const R = s.report = [], add = (key, o = {}) => { const x = { key, ...o }; if (doer && o.a === doer.a) { Object.assign(x, { task: doer.task, ok: doer.ok, p: doer.p, r: doer.r, grade: doer.j.grade, extra: doer.j.extra, good: doer.ok ? 1 : 0, bad: doer.ok ? 0 : 1 }); doer = null; } R.push(x); if (o.crisis) note(s, o.crisis, { ...o, key, crisis: undefined }); };
     const held = {}, meets = session(s), power = {}; s.keep = {}; for (const k of open(s)) if (s.crises[k].mission) power[k] = might(s, k);
@@ -369,13 +378,13 @@ const Sim = (() => {
       if (!j.far) study(s, a, j.ok);
       if (!j.far && !j.ok) { fail(s, a, j, m, c, held, add); continue; }
       boon(s, a, j, m, c);
-      if (j.task === 'stop') { if (atWar(s, j.crisis)) cool(s, j.crisis, a, add); else add('talk_works', { a, m, place: j.to, good: 1 }); continue; }
+      if (j.task === 'stop') { if (atWar(s, j.crisis)) { if (j.arg === 'stay') { s.crises[j.crisis].stay = 1; gain(s, { justice: -tune.stay_justice }, 'stay', j.crisis); legit(s, -tune.stay_legit, 'stay', j.crisis); } cool(s, j.crisis, a, add); } else add('talk_works', { a, m, place: j.to, good: 1 }); continue; }
       if (j.task === 'court') { past(s, m, 'courted'); if (isP5(m)) rel(s, m, 1); else remember(s, m, 'courted', 1, 1); add('courted', { a, m, place: j.to, good: 1 }); continue; }
       if (j.task === 'negotiate' || j.task === 'press' || j.task === 'promise' || j.task === 'trade') {
         (s.lobby[m] = s.lobby[m] || []).push([j.task, lobbyValue(s, a, j.task) + (j.grade === 'crit' ? 1 : 0), a, j.crisis]);
         add(j.task === 'trade' ? 'traded' : 'talk_works', { a, m, place: j.to, good: 1 }); if (j.task === 'press' && !has(a, 'charm')) { past(s, m, 'pressed'); if (isP5(m)) rel(s, m, -1); else remember(s, m, 'pressed', -1, 2); }
-        if (j.task === 'promise') { const kind = QUIET[m] ? 'quiet' : ['YU', 'IR', 'PH', 'CN', 'CU'].includes(m) ? 'visit' : 'aid'; s.promises.push({ to: m, kind, due: s.turn + tune.promise_turns, born: s.turn }); add('promised_' + kind, { place: j.to, m, a }); }
-      } else if (j.task === 'answer') { const k = needAt(s, j.to); if (k && s.budget >= j.price) { s.budget -= j.price; s.needs[k].state = 'done'; apply(s, gives(s, a, k), 'need', k); for (const x of NEEDS[k].thanks) { past(s, x, 'thanks'); remember(s, x, 'thanks', tune.thanks, 2); rel(s, x, 1); } add('answered', { a, need: k, place: j.to, good: 1 }); }
+        if (j.task === 'promise') { const kind = pledge(m, j.crisis); s.promises.push({ to: m, kind, due: s.turn + tune.promise_turns, born: s.turn }); add('promised_' + kind, { place: j.to, m, a }); }
+      } else if (j.task === 'answer') { const k = needAt(s, j.to); if (k && s.budget >= j.price) { s.budget -= j.price; s.needs[k].state = 'done'; apply(s, gives(s, a, k), 'need', k); { const b = payer(s, k); if (b) owe(s, b); } for (const x of NEEDS[k].thanks) { past(s, x, 'thanks'); remember(s, x, 'thanks', tune.thanks, 2); rel(s, x, 1); } add('answered', { a, need: k, place: j.to, good: 1 }); }
       } else if (j.task === 'votes') { g.job = j; const v = votes(s, s.drafts[j.crisis]); g.job = null; for (const k in v) if ((v[k].won || []).includes(a)) (s.lobby[k] = s.lobby[k] || []).push(['votes', 1, a, j.crisis]); add('votes_ok', { a, place: j.to, topic: j.crisis }); }
       else if (j.task === 'funds' || j.task === 'money') { s.budget += raises(a); add('raised', { a, n: raises(a), place: j.to, good: 1 }); }
       else if (j.task === 'address') { s.addressed = true; legit(s, has(a, 'voice') ? 2 : 1, 'address'); gain(s, { common: 1 }, 'address'); add('address', { a, place: j.to, good: 1 }); }
@@ -398,7 +407,8 @@ const Sim = (() => {
       }
     }
     doer = null;
-    for (const k of wars(s)) if (s.crises[k].called === 1) { const c = s.crises[k], ok = roll(s) < urgentOdds(s); c.called = 2; held[k] = true; if (ok && c.war > 1) { c.war--; add('urgent_ok', { crisis: k, war: c.war, good: 1 }); } else add('urgent_no', { crisis: k, bad: 1 }); }
+    for (const k of wars(s)) if (s.crises[k].called === 1) { const c = s.crises[k], ok = roll(s) < urgentOdds(s); c.called = 2; s.asmAt = s.turn; // the Assembly has met: it needs its rest before it can overrule a veto
+      held[k] = true; if (ok && c.war > 1) { c.war--; add('urgent_ok', { crisis: k, war: c.war, good: 1 }); } else { legit(s, -1, 'short', k); add('urgent_no', { crisis: k, bad: 1 }); } }
     for (const k of needs(s)) if (--s.needs[k].left <= 0) { s.needs[k].state = 'missed'; apply(s, NEEDS[k].miss, 'missed', k); add('missed', { need: k, place: NEEDS[k].at, bad: 1 }); }
     // promises: a visit is kept by the Secretary-General standing in the capital
     for (const p of s.promises) { if (p.kind === 'visit' && s.turn > p.born && Object.values(s.agents).some(g => g.at === SEAT[p.to])) p.kept = 1; if (p.kind === 'quiet' && meets && s.tabled.includes(QUIET[p.to])) p.broken = 1; }
@@ -437,7 +447,9 @@ const Sim = (() => {
     // how each crisis stood when the month ended, as far as the office knew: level (6 solved, 7 lost), and whether a mission was there
     s.record = s.record || {}; s.record[s.turn] = Object.fromEntries(Object.keys(s.crises).filter(k => s.crises[k].state !== 'none').map(k => { const c = s.crises[k]; return [k, [c.state === 'solved' ? 6 : c.state === 'lost' ? c.over ? 8 : 7 : c.sure ? c.level : c.rep, c.mission ? 1 : 0]]; }));
     // lobbying in the corridors before the vote: a power against pulls one member away, a power keen pulls one in
-    s.agenda = meets ? s.tabled.filter(k => s.drafts[k]) : []; s.item = -1; nextItem(s);
+    // a text about a crisis that ended this month is no longer needed: the Council does not vote on it
+    if (meets) for (const k of s.tabled) if (s.drafts[k] && s.crises[k].state === 'solved') add('withdrawn', { crisis: k, place: k, good: 1 });
+    s.agenda = meets ? s.tabled.filter(k => s.drafts[k] && s.crises[k].state === 'open') : []; s.item = -1; nextItem(s);
     for (const m in s.mem) s.mem[m] = s.mem[m].filter(x => x.until > s.turn);
     look(s); s.phase = 'world'; lose(s); return R;
   }
@@ -460,8 +472,8 @@ const Sim = (() => {
     const all = [], v = vow(s), lost = Object.values(s.crises).filter(c => c.state === 'lost' && !c.over).length, out = {};
     if (v && v.kept) all.push(['oath', 1]); if (lost) all.push(['lost', -lost]); if (s.legit >= tune.term_high) all.push(['legit', 1]); else if (s.legit <= tune.term_low) all.push(['shaky', -1]);
     for (const m of s.seats) {
-      const own = isP5(m) ? s.rel[m] : feel(s, m), why = (own ? [[own > 0 ? 'friend' : 'foe', own]] : []).concat(isP5(m) ? [['power', -1]] : [], all, (s.termFavs || []).includes(m) ? [['favour', 1]] : []), n = why.reduce((a, x) => a + x[1], 0);
-      out[m] = { n, why, v: n > 0 ? 'y' : n < 0 ? isP5(m) ? 'v' : 'n' : 'u' };
+      const own = isP5(m) ? s.rel[m] : feel(s, m), why = (own ? [[own > 0 ? 'friend' : 'foe', own]] : []).concat(isP5(m) ? [['power', -1]] : [], all), n = why.reduce((a, x) => a + x[1], 0), asked = s.vote && s.vote.term && (s.vote.called || []).includes(m);
+      out[m] = { n, why, v: asked ? isP5(m) ? 'u' : 'y' : n > 0 ? 'y' : n < 0 ? isP5(m) ? 'v' : 'n' : 'u' };
     }
     return out;
   }
@@ -479,14 +491,25 @@ const Sim = (() => {
     for (const [p, m, d] of s.vote.moves) (s.lobby[m] = s.lobby[m] || []).push([d > 0 ? 'pulled' : 'pushed', d, p, k]);
     return true;
   }
+  // the seats where a favour can be called in now: only if, with the favours you hold, the text could still pass
+  function offers(s) {
+    const V = s.vote; if (!V || V.done || s.phase !== 'council') return [];
+    const v = V.term ? backing(s) : votes(s, V.draft), near = m => s.fav[blocOf(m)] && v[m].n >= tune.favour_reach, home = sgHome(s);
+    const veto = s.seats.filter(m => v[m].v === 'v'), by = veto.map(blocOf); if (!veto.every(near) || new Set(by).size < by.length) return [];
+    const yes = s.seats.filter(m => v[m].v === 'y' || home && v[m].v === 'u' && !isP5(m)).length, more = yes >= tune.votes_needed ? [] : s.seats.filter(m => !isP5(m) && near(m) && !by.includes(blocOf(m)) && (v[m].v === 'n' || v[m].v === 'u' && !home));
+    const luck = home ? 0 : s.seats.filter(m => !isP5(m) && v[m].v === 'u' && !more.includes(m)).length; // undecided members may still say yes by themselves
+    return yes + luck + new Set(more.map(blocOf)).size >= tune.votes_needed ? veto.concat(more) : [];
+  }
   function favour(s, m) {
-    if (s.vote && s.vote.term) { const q = backing(s)[m]; if (s.phase !== 'council' || s.vote.done || !s.fav[blocOf(m)] || isP5(m) || !q || q.n > 0 || q.n < -2) return false; spend(s, blocOf(m)); (s.termFavs = s.termFavs || []).push(m); return true; }
-    const n = votes(s, s.vote.draft)[m].n; if (s.phase !== 'council' || s.vote.done || !s.fav[blocOf(m)] || isP5(m) || n > 0 || n < -2) return false; spend(s, blocOf(m)); (s.lobby[m] = s.lobby[m] || []).push(['favour', 1, null, s.vote.draft.crisis]); return true; }
+    const V = s.vote; if (!V || V.done || s.phase !== 'council') return false; const had = V.called || [];
+    if (had.includes(m)) { V.called = had.filter(x => x !== m); owe(s, blocOf(m)); return true; }
+    if (!offers(s).includes(m)) return false; spend(s, blocOf(m)); V.called = had.concat(m); return true;
+  }
   function openVote(s) {
     const d = s.vote.draft, v = d ? votes(s, d) : backing(s), res = {}, home = sgHome(s);
     for (const m of s.seats) res[m] = v[m].v !== 'u' ? v[m].v : isP5(m) ? 'a' : home || d && roll(s) < 0.5 ? 'y' : 'a';
     const yes = s.seats.filter(m => res[m] === 'y').length, vetoes = s.seats.filter(m => res[m] === 'v');
-    s.vote.res = res; s.vote.yes = yes; s.vote.vetoes = vetoes; s.vote.done = true; s.vote.pass = yes >= tune.votes_needed && !vetoes.length; s.vote.out = [];
+    s.vote.res = res; s.vote.yes = yes; s.vote.vetoes = vetoes; s.vote.done = true; for (const m of s.vote.called || []) if (isP5(m)) { if (s.turn >= tune.turns) rel(s, m, -tune.favour_price); else (s.bills = s.bills || []).push(m); } s.vote.pass = yes >= tune.votes_needed && !vetoes.length; s.vote.out = [];
     if (s.vote.term) { s.term = { pass: s.vote.pass, yes, vetoes: vetoes.slice() }; return s.vote; }
     for (const m of vetoes) past(s, m, 'vetoed');
     if (s.vote.pass) { enact(s, d, 1); if (yes >= 9) { gain(s, { common: 2 }, 'united', d.crisis); s.vote.out.push(['united']); } }
@@ -535,7 +558,7 @@ const Sim = (() => {
   const pulled = (favs, b, n) => ({ ...favs, [b]: (favs[b] || 0) + n });
   // deal: what you gave the group that asked. words: a softer text. money: help. Nothing at all: the text as it was
   function assembly(s, speech, favs = {}, deal = 'none', talks = []) {
-    if (asmRest(s) || !s.vote || s.vote.term || !s.vote.vetoes.length || s.vote.asm) return null; s.asmAt = s.turn; favs = Object.fromEntries(Object.entries(favs).filter(([b]) => spend(s, b)));
+    if (asmRest(s) || !s.vote || s.vote.term || !s.vote.vetoes.length || s.vote.asm) return null; s.asmAt = s.turn; { const paid = Object.keys(s.fav).filter(r => favs[r] && spend(s, r)); favs = Object.fromEntries(BLOCS.filter(b => paid.includes(b === 'africa' ? 'asia' : b)).map(b => [b, 1])); }
     talks = talks.slice(0, talksFor(s)); const F = floor(s, speech, favs, talks); if (deal === 'money' && !F.canPay) deal = 'none'; let mod = pulled(favs, F.hit, -tune.floor_pull); if (deal !== 'none') mod = pulled(mod, F.asks, tune.floor_gain); if (deal === 'money') s.budget -= tune.floor_cost;
     const d = s.vote.draft, H = hall(s, d, speech, mod, talks), list = H.map(x => { const c = s.vote.res[x.n], a = roll(s), z = roll(s); return { b: x.b, n: x.n, v: c === 'v' ? 'n' : c === 'y' ? 'y' : a < x.p ? 'y' : z < NO ? 'n' : 'a' }; });
     // the order of the roll call: the groups that are sure first, the divided ones later, and the delegations you spoke to at the very end
@@ -560,7 +583,9 @@ const Sim = (() => {
     const o = open(s), same = s.draft && o.includes(s.draft.crisis);
     if (voted || !same) { const k = o.slice().sort((x, y) => s.crises[y].level - s.crises[x].level)[0]; if (k) newDraft(s, k); else s.draft = null; }
     for (const k in s.before || {}) { const c = s.crises[k], d = c.level - s.before[k]; if (d && c.state === 'open') (s.moves = s.moves || []).push([k, d > 0 ? 'grew' : 'eased', c.level, s.turn]); }
-    fade(s); s.swing = swing(s); s.dilemma = s.fell ? 'fallen' : bigLetter(s) || turn(s) || letter(s); s.notes = ['seats'].filter(k => WHEN[k] === s.turn).concat(s.turn >= tune.turns ? ['last'] : []);
+    fade(s); s.swing = swing(s); s.dilemma = s.fell ? 'fallen' : bigLetter(s) || turn(s) || ((s.bills || []).length ? 'bill_' + s.bills[0] : null) || letter(s);
+    if (s.turn >= tune.turns) for (const m of (s.bills || []).splice(s.dilemma === 'bill_' + (s.bills || [])[0] ? 1 : 0)) rel(s, m, -tune.favour_price);
+    s.notes = ['seats'].filter(k => WHEN[k] === s.turn).concat(s.turn >= tune.turns ? ['last'] : []);
     // talks, mediation and fund-raising go on until you say otherwise
     s.phase = 'plan'; for (const a in s.keep) if (!s.keep[a].crisis || open(s).includes(s.keep[a].crisis)) assign(s, a, s.agents[a].at, s.keep[a].task, s.keep[a].crisis, s.keep[a].arg);
     for (const a in s.agents) { const g = s.agents[a]; if (g.out) { g.out = 0; g.job = { to: g.at, from: g.at, task: 'rest', crisis: null, far: false }; } } // hurt last month: a month to recover
@@ -636,6 +661,7 @@ const Sim = (() => {
     hot_damascus: [[['level', 'damascus', -1], ['rel', 'US', -1]], [['level', 'damascus', -1], ['rel', 'SU', -1]]],
     cool_damascus: [[['tension', -1], ['rel', 'US', -1], ['rel', 'SU', -1]], [['rel', 'US', 1], ['rel', 'SU', 1], ['legit', -1]]],
   };
+  for (const m of ['US', 'SU', 'UK', 'FR', 'CN']) Object.defineProperty(DILEMMAS, 'bill_' + m, { enumerable: true, get: () => [[['budget', -tune.favour_bill]], [['rel', m, -tune.favour_price]]] });
   Object.assign(DILEMMAS, TURNS, { fallen: [[['justice', 2], ['tension', 1]], [['legit', 1]]] });
   const turning = k => k && TURNS[k] ? k.split('_')[1] : null; // the crisis a hard choice belongs to
   const bigLetter = s => (s.big || WHEN.dilemmas)[s.turn];
@@ -643,8 +669,9 @@ const Sim = (() => {
   function letter(s) { const l = Object.keys(LETTERS).filter(k => LETTERS[k][0] <= s.turn && LETTERS[k][1] >= s.turn && !s.log.some(x => x[0] === k) && (!whose(k) || s.agents[whose(k)]) && (!k.startsWith('m_') || !posts(s) && k === 'm_' + best(s)) && (k !== 'p_sandvik' || !posts(s))), a = roll(s), b = roll(s), one = l.find(k => LETTERS[k][0] === LETTERS[k][1]); return !l.length || a >= tune.dilemma_chance ? null : one || pickLetter(l, b); }
   // more than a third of them come from your own people, while they have something to say
   function pickLetter(l, b) { const own = l.filter(whose), rest = l.filter(k => !whose(k)), from = own.length && (b < 0.38 || !rest.length) ? own : rest, c = from === own ? (rest.length ? b / 0.38 : b) : own.length ? (b - 0.38) / 0.62 : b; return from[Math.min(from.length - 1, Math.floor(c * from.length))]; }
+  const payable = (s, i) => !(s.dilemma || '').startsWith('bill_') || i > 0 || s.budget >= tune.favour_bill; // a power that dropped a veto is paid, or it is offended
   function choose(s, i) {
-    if (!s.dilemma) return; for (const [k, a, b] of DILEMMAS[s.dilemma][i]) { if (k === 'rel') rel(s, a, b); else if (k === 'level') { const c = s.crises[a]; if (c && c.state === 'open') { c.level = clamp(c.level + b, 1, 4); c.rep = clamp(c.rep + b, 0, 4); c.wait = 0; note(s, a, { key: 'choice', level: c.level }); } } else if (k === 'war') { const c = s.crises[a]; if (c && c.war > 1) { c.war += b; note(s, a, { key: 'choice' }); } } else if (k === 'xp') { const g = s.agents[a]; if (g) { g.xp += b; if (g.xp >= nextLevel(g)) { g.lvl++; g.pts++; g.fresh = 1; } } } else if (k === 'legit') legit(s, a, 'letter', s.dilemma); else if (k === 'leave') part(s, a, 'left'); else if (k === 'favours') a > 0 ? owe(s, b || 'latin', a) : spend(s, b || most(s)); else if (k === 'budget') s.budget = Math.max(0, s.budget + a); else if (k === 'tension') tense(s, a, 'letter', s.dilemma); else gain(s, { [k]: a }, 'letter', s.dilemma); }
+    if (!s.dilemma || !payable(s, i)) return; if (s.dilemma.startsWith('bill_')) s.bills.shift(); for (const [k, a, b] of DILEMMAS[s.dilemma][i]) { if (k === 'rel') rel(s, a, b); else if (k === 'level') { const c = s.crises[a]; if (c && c.state === 'open') { c.level = clamp(c.level + b, 1, 4); c.rep = clamp(c.rep + b, 0, 4); c.wait = 0; note(s, a, { key: 'choice', level: c.level }); } } else if (k === 'war') { const c = s.crises[a]; if (c && c.war > 1) { c.war += b; note(s, a, { key: 'choice' }); } } else if (k === 'xp') { const g = s.agents[a]; if (g) { g.xp += b; if (g.xp >= nextLevel(g)) { g.lvl++; g.pts++; g.fresh = 1; } } } else if (k === 'legit') legit(s, a, 'letter', s.dilemma); else if (k === 'leave') part(s, a, 'left'); else if (k === 'favours') a > 0 ? owe(s, b || 'latin', a) : spend(s, b || most(s)); else if (k === 'budget') s.budget = Math.max(0, s.budget + a); else if (k === 'tension') tense(s, a, 'letter', s.dilemma); else gain(s, { [k]: a }, 'letter', s.dilemma); }
     s.log.push([s.dilemma, i, s.turn]); s.dilemma = null; lose(s);
   }
   function verdict(s) { const p = PILLARS.map(k => s.pillars[k]), low = Math.min(...p), v = vow(s), oath = v && v.kept ? tune.oath_points : 0, term = s.term && s.term.pass ? tune.term_points : 0, total = p.reduce((a, b) => a + b, 0) + 2 * low + oath + term; return { total, low, oath, term, rank: total >= tune.verdict_4 ? 4 : total >= tune.verdict_3 ? 3 : total >= tune.verdict_2 ? 2 : 1 }; }
@@ -655,6 +682,6 @@ const Sim = (() => {
     all: s => Object.values(s.crises).every(c => c.state === 'solved'), harsh: (s, v) => s.hard > 0 && v.rank === 4,
   };
   function goals(s) { if (s.over) return []; const v = verdict(s); return GOALS.filter(k => REACHED[k](s, v)); }
-  return { blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, morePrice, canMore, next, choose, verdict, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
+  return { payer, payable, canStay, pledge, blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, offers, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, morePrice, canMore, next, choose, verdict, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

@@ -63,7 +63,7 @@ const CRISES = {
     a: { US: 1, SE: 1, CO: 1, PH: 1, FR: 1 }, b: { US: 1, SE: 1, AU: 1, UK: 1, SU: -2, IQ: -1 },
     blocs: { west: ['patron', 0], east: ['rival', 1], latin: ['fair', 0], asia: ['south', 2], africa: ['south', 1] }, gain: { a: { common: 2 }, b: { justice: 2 } } },
 };
-const BLOC_AT = { washington: 'west', ottawa: 'west', canberra: 'west', pretoria: 'west', moscow: 'east', budapest: 'east', belgrade: 'east', ankara: 'asia', algiers: 'africa', tunis: 'africa' }, BLOC_FROM = { am: 'latin', eu: 'west', me: 'asia', af: 'africa', as: 'asia', hq: 'west' }; // the group of the Assembly that each city belongs to
+const BLOC_AT = { washington: 'west', ottawa: 'west', canberra: 'west', moscow: 'east', budapest: 'east', belgrade: 'east', ankara: 'asia' }, BLOC_FROM = { am: 'latin', eu: 'west', me: 'asia', af: 'asia', as: 'asia', hq: 'west' }; // the region that a favour won in each city belongs to
 const AGENT_BLOC = { lacasse: 'west', hayes: 'west', kowalska: 'east' };
 const BLOCS = ['latin', 'west', 'asia', 'africa', 'east']; // the groups of the Assembly, from left to right in the hall
 // the groups each kind of speech moves
