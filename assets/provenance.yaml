@@ -105,7 +105,7 @@
   ships: true
 - path: assets/fotos/budapest.jpg
   origin: cc0
-  tool: "cropped and toned with Pillow"
+  tool: "cropped, toned and cleaned of compression squares with Pillow; film grain added"
   source: {vendor: "CIA", product: "photograph, Wikimedia Commons", url: "https://commons.wikimedia.org/wiki/File:Soviet_tank_in_Budapest_1956.jpg"}
   licence: {id: "public domain"}
   date: 2026-12-23

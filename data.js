@@ -174,6 +174,7 @@ const NEEDS = {
   tehran: { at: 'tehran', from: 10, months: 2, kind: 'aid', cost: 10, give: { rights: 2 }, miss: { rights: -1, legit: -1 }, thanks: ['IQ', 'PH'] },
   mexico: { at: 'mexico', from: 11, months: 2, kind: 'aid', cost: 10, give: { rights: 1, common: 1 }, miss: { common: -1 }, thanks: ['CO', 'CU'] },
   malaya: { at: 'kualalumpur', from: 11, months: 2, kind: 'talks', cost: 0, give: { common: 2 }, miss: { common: -1 }, thanks: ['UK', 'AU', 'PH'] },
+  ifni: { at: 'madrid', from: 14, months: 2, kind: 'talks', cost: 0, give: { peace: 1, common: 1 }, miss: { tension: 1 }, thanks: ['IQ', 'FR'] },
   // these never come in the first game, which follows the calendar of history
   expelled: { at: 'cairo', from: 4, months: 2, kind: 'aid', cost: 10, give: { rights: 2 }, miss: { rights: -1 }, thanks: ['FR', 'BE'], later: 1 },
   manila: { at: 'manila', from: 6, months: 2, kind: 'talks', cost: 0, give: { common: 2 }, miss: { common: -1 }, thanks: ['PH', 'US'], later: 1 },
@@ -213,6 +214,16 @@ const TABLES = {
   jakarta: { at: 'jakarta', rule: 'clock', clock: 'id', sides: ['nl', 'id'], want: { nl: [0, 0, 0, 0], id: [2, 2, 2, 2] }, backs: { nl: ['US', 'west'], id: ['SU', 'asia'] },
     gives: [[{ common: -1 }, { common: 1 }, { justice: 1 }], [{ justice: 1 }, { common: 1 }, { justice: -1 }], [{ rights: 1 }, {}, { rights: -2 }], [{ justice: 2 }, { rights: 1 }, { justice: -2 }]] },
 };
+// The table is played with cards. What each reason is about, by side and point: sec (safety), gent (the people), cost (money), law (the law, and a government's word)
+const WORRY = {
+  suez: { uk: ['cost', 'sec', 'gent', 'law'], eg: ['gent', 'sec', 'cost', 'sec'] }, budapest: { su: ['sec', 'law', 'cost', 'law'] }, algiers: { fr: ['gent', 'sec', 'sec', 'law'], fln: ['law', 'gent', 'sec', 'law'] },
+  nicosia: { uk: ['sec', 'sec', 'gent', 'law'], gr: ['law', 'gent', 'law', 'gent'], tr: ['gent', 'sec', 'sec', 'law'] }, damascus: { us: ['cost', 'sec', 'sec', 'law'], su: ['sec', 'sec', 'cost', 'law'] }, jakarta: { nl: ['law', 'cost', 'gent', 'law'], id: ['law', 'cost', 'gent', 'law'] },
+};
+// and what each of the three answers that a side may keep for you is about
+const REPLY = {
+  suez: { uk: ['cost', 'law', 'sec'], eg: ['law', 'gent', 'cost'] }, budapest: { su: ['law', 'sec', 'cost'] }, algiers: { fr: ['law', 'gent', 'cost'], fln: ['gent', 'sec', 'law'] },
+  nicosia: { uk: ['sec', 'cost', 'law'], gr: ['gent', 'law', 'sec'], tr: ['sec', 'gent', 'law'] }, damascus: { us: ['law', 'sec', 'cost'], su: ['sec', 'law', 'gent'] }, jakarta: { nl: ['law', 'gent', 'cost'], id: ['gent', 'law', 'sec'] },
+};
 // What was signed comes back months later as a letter: [point, wording, letter]. And so do some answers to old letters: letter: [after the first answer, after the second]
 const ECHOES = {
   suez: [[1, 0, 'e_suez_stay'], [3, 0, 'e_suez_ship'], [0, 2, 'e_suez_toll'], [2, 2, 'e_suez_bill'], [0, 0, 'e_suez_board']],
@@ -237,7 +248,7 @@ const LASTPAGE = {
 };
 // the letters that already existed before the game kept a list of the ones that have been read: whoever played then may know them
 const EARLY_POST = ['togo', 'helmets', 'radio', 'canadians', 'children', 'defector', 'petition', 'film', 'charter', 'pugwash', 'oman', 'peking', 'olympics', 'photos', 'leak', 'loyalty', 'plane', 'staff', 'tests', 'palace', 'satellite'];
-if (typeof module !== 'undefined') module.exports = { CAME, EARLY_POST, LASTPAGE, UNLOCK, TEXT_LOCK, TABLES, ECHOES, ECHO_AFTER, SCENARIOS, OPEN, GOALS, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, HOMES, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, LEADS, ORDERS, PLOTS, OATHS, OATH_PILLAR, AGENCIES };
+if (typeof module !== 'undefined') module.exports = { CAME, EARLY_POST, LASTPAGE, UNLOCK, TEXT_LOCK, TABLES, WORRY, REPLY, ECHOES, ECHO_AFTER, SCENARIOS, OPEN, GOALS, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, HOMES, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, LEADS, ORDERS, PLOTS, OATHS, OATH_PILLAR, AGENCIES };
 
 // the second chapter of each envoy's own letter: what each of the two answers brings
 const SECOND = {

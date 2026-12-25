@@ -140,7 +140,7 @@ const ACT = {
   noted(k) { state.known = state.known.concat(k); known(k); state.noted = state.sim.turn; sfx('pick'); },
   // the resolution opens on request, and leaves the map alone the rest of the time
   open() { if (!planning()) return; if (state.place) restore(); Object.assign(state, { res: !state.res, place: null, sel: null, line: null, tasking: false }); sfx('paper'); },
-  text(k) { if (!planning()) return; Object.assign(state, { place: null, sel: null, reply: null }); restore(); if (state.sim.draft.crisis !== k) ACT.crisis(k); state.res = true; show9(k); sfx('paper'); },
+  text(k) { if (!planning() || !state.sim.draft || !Sim.open(state.sim).includes(k)) return; Object.assign(state, { place: null, sel: null, reply: null }); restore(); if (state.sim.draft.crisis !== k) ACT.crisis(k); state.res = true; show9(k); sfx('paper'); },
   // what the talk is about: text:suez, trade:suez, answer:, bond:, or nothing to choose again
   matter(v) { if (!planning() || state.reply) return; const [t, k] = v.split(':'), s9 = state.sim; if (['bond', 'stop', 'answer'].includes(t) && !(t === 'stop' && Sim.canStay(s9, k)) && state.sel && UI.talking(state)) { if (t === 'bond' && !Sim.warmer(s9, PLACES[state.place][2])) return sfx('no'); state.matter = t; state.focus = 0; return ACT.task(t === 'bond' ? 'court' : t === 'stop' ? 'stop:' + k : 'answer'); } state.matter = t || ''; if (k) state.about = k; state.arguing = false; state.focus = 0; sfx(t ? 'pick' : 'paper'); },
   ledger() { state.ledger = !state.ledger; sfx('paper'); },
@@ -168,7 +168,7 @@ const ACT = {
   stand() { if (!planning() || state.reply) return; if (state.powers !== 'stand' && !Sim.standing(state.sim) && !Sim.open(state.sim).some(k => state.sim.drafts[k])) return ACT.powers('all'); /* with nothing to vote on there is nothing to compare */ if (state.place) restore(); const on = state.powers !== 'stand'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'stand' : false; sfx('paper'); },
   // the tree of agencies: open it, look at one, fund it
   past(k) { state.still = true; state.past = k === 'story' ? false : k; sfx('paper'); },
-  goals() { if (scene === 'title') { state.powers = 'goals'; sfx('paper'); } },
+  goals() { if (scene === 'title') { state.powers = 'goals'; sfx('paper'); } else if (planning() && !state.reply && !state.board) { if (state.place) restore(); Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false, powers: 'goals' }); sfx('paper'); } },
   record() { if (scene === 'over' || scene === 'results') { state.still = true; state.powers = state.powers === 'record' ? false : 'record'; return sfx('paper'); } if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'record'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'record' : false; sfx('paper'); },
   agencies(p) { if (!planning() || state.reply) return; if (state.place) restore(); const on = state.powers !== 'agencies'; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false, look: p ? Object.keys(AGENCIES).filter(k => AGENCIES[k].p === p).sort((a, b) => (Sim.agState(state.sim, a) === 'done') - (Sim.agState(state.sim, b) === 'done'))[0] : null }); state.powers = on ? 'agencies' : false; sfx('paper'); },
   agency(k) { state.look = k; sfx('paper'); },
@@ -197,12 +197,21 @@ const ACT = {
   totable(k) { const p = TABLES[k].at; if (!planning() || state.reply) return; if (state.place) restore(); Object.assign(state, { want: Sim.tableAt(state.sim, p) === k ? 'table' : null, about: null, res: false, line: null, tasking: false, ledger: false, place: p, sel: null, focus: 0 }); back = null; far9 = World.ready ? { ...World.view } : null; World.fly(PLACES[p][0] + 3, PLACES[p][1] - 1, 84); sfx('pick'); },
   // something that no envoy can do yet: the page of the agency that opens it
   unlock(k) { if (!planning() || state.reply) return; state.powers = false; ACT.agencies(); state.look = k; },
-  tbset(v) { const [i, j] = v.split(':'); if (planning() && state.board && !state.card && Sim.move9(state.sim, +i, +j)) felt9(); },
+  tbopen(i) { if (planning() && state.board && Sim.openAt(state.sim, +i)) { state.card = null; state.leaving = false; sfx('paper'); save(); } },
+  tbset(o) { if (planning() && state.board && Sim.put9(state.sim, +o)) { state.card = null; const l = state.sim.table.log, x = l[l.length - 1]; if (x && x.key === 'red' && state.sim.table.o === null) felt9(); else { state.tn9 = state.t; sfx('place'); save(); } } },
+  tbcard(id) { // a card: onto the only reason it answers, or wait to be told whose; with the page full, it goes with the condition
+    const s = state.sim, B = s.table; if (!planning() || !state.board || B.done || state.push && !state.push.shown) return; const d = B.hand.find(x => x.id === id && !x.used); state.leaving = false; if (!d) return sfx('no');
+    if (Sim.full9(s)) { if (!Sim.canPush9(s)) return sfx('no'); const l = state.with9 || []; state.with9 = l.includes(id) ? l.filter(x => x !== id) : l.concat(id).slice(-2); return sfx('paper'); }
+    if (state.card === id) { state.card = null; return sfx('paper'); } const to = Sim.signers(B.k).filter(q => Sim.fits(s, d, q)); if (!to.length) return sfx('no'); if (to.length > 1) { state.card = id; return sfx('paper'); } state.card = null; if (Sim.play9(s, id, to[0])) felt9(); else sfx('no'); },
+  tbgive(q) { const c = state.card; if (!planning() || !state.board || !c) return; state.card = null; if (Sim.play9(state.sim, c, q)) felt9(); else sfx('no'); },
   tbdeal(q) { if (planning() && state.board && Sim.deal9(state.sim, q)) felt9(); },
-  tbcard(c) { if (!planning() || !state.board || state.sim.table.done) return; state.card = state.card === c ? null : c; state.leaving = false; sfx('paper'); },
-  // the card that was chosen is played on somebody, or on one of the points
-  tbgive(v) { const c = state.card, s = state.sim; if (!planning() || !state.board || !c) return; const ok = c === 'talk' ? Sim.talk9(s, v) : c === 'press' ? Sim.lean(s, v) : c === 'court' ? Sim.court9(s, +v) : Sim.gift(s, c, v); if (!ok) return sfx('no'); state.card = null; if (c === 'talk') return felt9(); sfx(c === 'court' ? 'gavel' : c === 'press' ? 'door' : c === 'favour' ? 'yes' : 'place'); save(); },
-  tbgift(v) { const [t, q] = v.split(':'); if (planning() && state.board && Sim.gift(state.sim, t, q)) { state.card = null; sfx('place'); save(); } },
+  tbtalk(q) { if (planning() && state.board && Sim.talk9(state.sim, q)) felt9(); },
+  tbcourt() { if (planning() && state.board && Sim.court9(state.sim)) { state.card = null; felt9(); sfx('gavel'); } },
+  tbwrite() { if (planning() && state.board && Sim.write9(state.sim)) { state.card = null; felt9(); } },
+  tbreopen(i) { if (planning() && state.board && Sim.back9(state.sim, +i)) { state.with9 = null; felt9(); } },
+  tbmore() { // one condition more: the bar, and then whether they stay
+    const s = state.sim; if (!planning() || !state.board || state.push && !state.push.shown) return; const was = JSON.parse(JSON.stringify(s.table)); if (!Sim.more9(s, state.with9 || [])) return sfx('no'); const T = s.table, x = T.log[T.log.length - 1], push = state.push = { x, was, shown: false }, d = tune.draw * PACE[opt.pace]; state.with9 = null; sfx('draw', d); save();
+    setTimeout(() => { if (!state || state.push !== push) return; push.shown = true; if (state.board && state.sim.table === T) felt9(); dirty = true; }, d * 1000 + 250); },
   tbsign() { if (planning() && state.board && Sim.sign(state.sim)) { const n = Sim.signers(state.sim.table.k).length, T9 = state.sim.table; for (let i = 0; i < n; i++) setTimeout(() => { if (state && state.sim.table === T9 && state.board) sfx('pen'); }, 250 + i * 500); setTimeout(() => { if (state && state.sim.table === T9 && state.board) { sfx('stamp'); sfx('solved'); } }, n > 2 ? 2100 : 1600); events.push(['signed', state.sim.table.k]); save(); } },
   tbpause() { if (planning() && state.board && Sim.pause(state.sim)) { sfx('paper'); rise9(); } },
   tbup() { const s = state.sim; if (!planning() || !state.board) return; if (s.table.used && !state.leaving) { state.leaving = true; return sfx('no'); } const fresh = !s.table.used; Sim.giveUp(s); state.leaving = false; if (fresh) { state.board = false; home9(); trips(); } sfx('door'); save(); },
@@ -288,7 +297,7 @@ function hear() { const Z = state.room, x = Z.x; Z.shown = true; state.hud = nul
 function playNow(items, was, fly) { const { old, ...rest } = was; Object.assign(state, rest); state.view9 = state.view9 || (World.ready ? { ...World.view } : null); state.play = { i: -1, t: 0, items, old, wait: fly.length ? 1.5 : 0.35, now: true }; World.trips([]); World.launch(fly, 1.4); if (fly.length) sfx('plane'); dirty = true; }
 // everybody gets up from the table: what was signed there is true from now on
 // everybody at the table has just answered: the sound of it, and the moment for the screen to show it
-function felt9() { const T = state.sim.table, l = T.log[T.log.length - 1]; state.tb9 = state.t; state.leaving = false; const v = Object.values(l.says); sfx(T.done ? 'door' : l.ok ? 'yes' : v.some(x => x.p < -1) ? 'no' : 'stamp'); save(); setTimeout(() => { dirty = true; }, 1700); }
+function felt9() { const T = state.sim.table, l = T.log[T.log.length - 1]; state.tb9 = state.t; state.leaving = false; sfx(T.done ? 'door' : l.key === 'more' ? 'yes' : l.key === 'card' ? l.win ? 'yes' : l.back !== undefined ? 'no' : 'place' : l.key === 'wrote' ? Object.values(l.says).some(n => n < -1) ? 'no' : 'stamp' : l.key === 'red' ? 'no' : 'paper'); save(); setTimeout(() => { dirty = true; }, 1700); }
 addEventListener('pointerover', e => { if (!state || !state.board || !state.sim.table) return; const b = e.target.closest && e.target.closest('[data-see]'), v = b ? b.dataset.see : ''; if (v !== seen9) { seen9 = v; UI.glimpse(state, v); } });
 let seen9 = '';
 function rise9() { const s = state.sim, a = s.table && s.table.a; state.board = false; home9(); if (a && s.agents[a] && s.agents[a].job && !s.agents[a].job.done) obey(a, asItWas()); else { save(); trips(); } }
@@ -396,7 +405,7 @@ canvas.addEventListener('pointermove', e => {
   landHush = setTimeout(() => { if (!planning() || state.place || state.play) return; const id = World.landAt(cx, cy), h = id && UI.explain(state, 'land:' + id); if (!h) return landHide(); if (id === landOn) return; landOn = id; box.innerHTML = UI.article(h); const z = UI.zoom, W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight, x = cx / z + 22, y = cy / z + 18; box.style.left = (x + w > W - 12 ? cx / z - w - 18 : x) + 'px'; box.style.top = Math.max(168, y + t > H - 12 ? cy / z - t - 14 : y) + 'px'; box.className = 'on'; }, tune.tip_wait * 1000);
 });
 // the right button goes one step back, like Escape, and never opens the browser's own menu. With nothing open it does nothing
-addEventListener('contextmenu', e => { e.preventDefault(); if (!state) return; const o = state.powers || (scene === 'play' && planning() && (state.board ? state.card : state.reply || state.sel || state.place || state.res || state.dossier || state.ledger)); if (o) key('Escape'); });
+addEventListener('contextmenu', e => { e.preventDefault(); if (!state) return; const b = scene === 'play' && planning() && state.sel && !state.place && !state.reply && !state.powers && e.target.closest && e.target.closest('#lab [data-act]:not(.fi)'); if (b && !b.disabled) return act(b.dataset.act, b.dataset.val); /* with an envoy chosen, on a place: go there */ const o = state.powers || (scene === 'play' && planning() && (state.board ? state.card : state.reply || state.sel || state.place || state.res || state.dossier || state.ledger)); if (o) key('Escape'); });
 addEventListener('dragstart', e => e.preventDefault()); // the browser must not pick up the photograph instead of the person
 addEventListener('pointercancel', () => { if (carry) { ghost.style.display = 'none'; carry = null; } });
 canvas.addEventListener('pointerdown', e => { if (e.button === 2) return; grab = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });

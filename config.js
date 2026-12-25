@@ -70,9 +70,9 @@ window.CONFIG = {
   pact_max: { value: 2, min: 0, max: 7, step: 1 },                // conditions that the text can bear
   pact_hard: { value: 0.15, min: 0, max: 0.4, step: 0.05 },        // how much harder it is to get a signature with no conditions
   table_base: { value: 1, min: 1, max: 6, step: 1 },              // patience of each side at the table, plus one for each point of mediation
-  table_hurt: { value: 3, min: 1, max: 6, step: 1 },              // points taken from one side in one move that cost it twice the patience; given to it, they earn some back
   table_ask: { value: -1, min: -2, max: 2, step: 1 }, // points each side asks for, on top of the level of the crisis
   table_new: { value: 1, min: 0, max: 3, step: 1 }, // points more while the crisis is recent
+  hint_months: { value: 3, min: 0, max: 15, step: 1 }, // months during which a section of the side panel says how it works
   table_ripe: { value: 2, min: 0, max: 6, step: 1 }, // months that a crisis counts as recent
   first_res: { value: 119, min: 1, max: 999, step: 1 }, // number of the first resolution that the Council passes in the game
   first_asm: { value: 997, min: 1, max: 1999, step: 1 }, // number of the first resolution that the General Assembly passes in an emergency session
@@ -81,9 +81,18 @@ window.CONFIG = {
   table_secret: { value: 3, min: 0, max: 6, step: 1 },            // more patience where nobody knows that they are talking
   table_rest: { value: 2, min: 1, max: 6, step: 1 },              // months before they sit down again after getting up
   table_money: { value: 10, min: 5, max: 40, step: 5 },           // million dollars offered to one side
-  table_money_worth: { value: 1, min: 1, max: 3, step: 1 },       // what it is worth to them, in points
   table_blue: { value: 15, min: 5, max: 60, step: 5 },            // UN soldiers to watch over the agreement: one point for everybody
-  table_favour: { value: 2, min: 1, max: 4, step: 1 },            // a favour called in for one side
+  card_fresh: { value: 6, min: 1, max: 15, step: 1 },          // months that what a capital told you is still worth a card
+  table_force: { value: 1, min: 0, max: 3, step: 1 },         // added to every reason: how hard the table is as a whole
+  table_far: { value: 2, min: 0, max: 3, step: 1 },           // and more if the wording is the opposite of what they want
+  more_cost: { value: 2, min: 0, max: 4, step: 1 },           // the least patience that one more condition takes
+  hand_own: { value: 2, min: 1, max: 4, step: 1 },            // cards that an envoy has without any preparation
+  hand_max: { value: 8, min: 4, max: 12, step: 1 },           // the best cards that fit in a hand
+  reply_top: { value: 3, min: 1, max: 3, step: 1 },           // how hard the answer that a side keeps for you can be
+  red_cost: { value: 2, min: 1, max: 4, step: 1 },            // patience lost by proposing what they will never sign
+  toll_top: { value: 3, min: 1, max: 6, step: 1 },            // patience that one line can cost to one side, at the most
+  firm_from: { value: 3, min: 1, max: 6, step: 1 },           // patience left to the most tired side for the agreement to be a step firmer
+  more_top: { value: 2, min: 0, max: 3, step: 1 },            // conditions that can be added once they would sign
   text_floor: { value: 1, min: 0, max: 3, step: 1 },              // a text or a mission calms a crisis down to this level; only an agreement ends it
   solid_max: { value: 4, min: 2, max: 6, step: 1 },               // how solid an agreement can be
   sold_rights: { value: 2, min: 0, max: 5, step: 1 },             // human rights lost when those who are not at the table are sold
