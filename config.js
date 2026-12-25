@@ -9,6 +9,7 @@ window.CONFIG = {
   ship_size: { value: 11, min: 0, max: 24, step: 0.5 },         // the lights of the merchant ships, in pixels
   ship_speed: { value: 0.55, min: 0, max: 4, step: 0.05 },      // degrees a second; ships are slow
   draw: { value: 2.3, min: 0, max: 4, step: 0.05 },         // seconds the needle swings before you know if a job worked
+  month_pass: { value: 2.6, min: 0.5, max: 6, step: 0.1 }, // seconds that the days of a month take to go by
   tip_wait: { value: 0.35, min: 0, max: 2, step: 0.05 },     // seconds before a number explains itself
   map_speed: { value: 0.5, min: 0.2, max: 2.5, step: 0.05 }, // W A S D: how much of the view the map crosses in a second
   // --- start of the game

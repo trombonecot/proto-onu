@@ -400,7 +400,7 @@ CATALA.AGAIN = (({ el, El, de, a, vb, g }) => {
   },
   field: {
     mediate_ok: {
-      suez: [x => `${x.A} manté els dos comandaments en contacte per telèfon tota la nit. De matinada ja no hi ha trets.`, x => `${x.A} fa que egipcis i francesos acordin com es netejarà el canal.`],
+      suez: [x => `${x.A} manté els dos comandaments en contacte per telèfon tota la nit. De matinada, tothom és on era.`, x => `${x.A} fa que egipcis i francesos acordin qui cobra els peatges mentre es parla.`],
       budapest: [x => `${x.A} obté permís per obrir un pont de Budapest al menjar i als metges.`, x => `Un comandant soviètic accepta que ${x.A} tregui els ferits de la ciutat.`],
       algiers: [x => `${x.A} aconsegueix que les dues parts allunyin els combats de les escoles d’Alger.`, x => `${x.A} organitza una reunió secreta entre un funcionari francès i els rebels.`],
       nicosia: [x => `S’aixeca el toc de queda a Nicòsia per primera vegada en setmanes, gràcies a ${x.A}.`, x => `${x.A} fa que les dues comunitats reparin plegades la conducció d’aigua.`],
@@ -416,7 +416,7 @@ CATALA.AGAIN = (({ el, El, de, a, vb, g }) => {
       jakarta: [x => `A Jakarta reben ${x.A} amb te i flors, i sense cap resposta.`, x => `La Haia diu a ${x.A} que no parlarà mentre li ocupin les empreses.`],
     },
     verified: {
-      suez: [x => `${x.A} recorre el canal amb els pràctics i apunta cada vaixell enfonsat.`],
+      suez: [x => `${x.A} recorre el canal amb els pràctics i apunta cada canó de la riba.`],
       budapest: [x => `${x.A} copia les llistes de ferits dels hospitals de Budapest.`],
       algiers: [x => `${x.A} parla amb famílies d’Alger i posa per escrit el que diuen.`],
       nicosia: [x => `${x.A} escolta testimonis de les dues comunitats, i compara què diuen.`],

@@ -466,7 +466,7 @@ const AGAIN = {
   },
   field: {
     mediate_ok: {
-      suez: [x => `${x.A} keeps both commands in contact by telephone all night. By morning the firing has stopped.`, x => `${x.A} gets Egyptians and French to agree on how to clear the Canal.`],
+      suez: [x => `${x.A} keeps both commands in contact by telephone all night. By morning everybody is where they were.`, x => `${x.A} gets Egyptians and French to agree on who collects the tolls while they talk.`],
       budapest: [x => `${x.A} obtains permission to open a bridge in Budapest for food and doctors.`, x => `A Soviet commander agrees to let ${x.A} take the wounded out of the city.`],
       algiers: [x => `${x.A} gets both sides to keep the fighting away from the schools of Algiers.`, x => `${x.A} arranges a secret meeting between a French official and the rebels.`],
       nicosia: [x => `The curfew in Nicosia is lifted for the first time in weeks, thanks to ${x.A}.`, x => `${x.A} gets both communities to repair the water supply together.`],
@@ -480,7 +480,7 @@ const AGAIN = {
       damascus: [x => `Both armies tell ${x.A} that they are only on manoeuvres.`, x => `The government in Damascus changes, and ${x.A} has to begin again.`], jakarta: [x => `${x.A} is received with tea and flowers in Jakarta, and with no answer.`, x => `The Hague tells ${x.A} that it will not talk while its companies are occupied.`],
     },
     verified: {
-      suez: [x => `${x.A} goes along the Canal with the pilots and notes every wreck.`],
+      suez: [x => `${x.A} goes along the Canal with the pilots and notes every gun on the bank.`],
       budapest: [x => `${x.A} copies the lists of wounded from the hospitals in Budapest.`],
       algiers: [x => `${x.A} speaks with families in Algiers and writes down what they say.`],
       nicosia: [x => `${x.A} hears witnesses from both communities, and compares what they say.`],
