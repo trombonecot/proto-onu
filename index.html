@@ -14,7 +14,7 @@
 </head>
 <body>
 <canvas id="game"></canvas><div class="vel"></div>
-<div id="ui"><div id="lab"></div><div id="say" role="tooltip"></div><div id="top"></div><div id="left"></div><div id="card"></div><div id="tools"></div><div id="spot"></div><div id="coach"></div><div id="caption"></div><div id="mark"></div><div id="file"></div><div id="agents"></div><div id="right"></div><div id="dock"></div><div id="modal"></div><div id="ghost"></div></div>
+<div id="ui"><div id="lab"></div><div id="say" role="tooltip"></div><div id="top"></div><div id="left"></div><div id="card"></div><div id="tools"></div><div id="spot"></div><div id="coach"></div><div id="caption"></div><div id="mark"></div><div id="file"></div><div id="agents"></div><div id="right"></div><div id="dock"></div><div id="past" inert aria-hidden="true"></div><div id="modal"></div><div id="ghost"></div></div>
 <div id="ld9" role="progressbar" aria-label="Secretary-General"><i></i></div>
 <script>
 // a thin line while everything arrives: LOAD9(share done, share done when the next file is in), at the speed seen so far
@@ -52,7 +52,7 @@ function setOpt(k, v) { opt[k] = v; Sound.levels(opt.music / 4, opt.effects / 4)
 Sound.levels(opt.music / 4, opt.effects / 4);
 function setMuted(m) { muted = m; if (state) state.muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; dirty = true; }
 addEventListener('tune', () => { setMuted(muted); });
-const sfx = k => { if (!muted) Sound.play(k); };
+const sfx = (k, x) => { if (!muted) Sound.play(k, x); };
 
 // ---- Save: the start of the month you are in ------------------------------------------------
 const TRIAL = params.get('try');
@@ -279,7 +279,7 @@ function relang() {
 const asItWas = () => { const s = state.sim, copy = x => JSON.parse(JSON.stringify(x)); return { old: copy(s), show: copy(s.crises), flags: copy(s.accords), hud: { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, fav: { ...s.fav }, pillars: { ...s.pillars }, broke: s.broke, vow9: Sim.vow(s), ag: copy(s.ag) } }; };
 function obey(a, was, room) {
   const s = state.sim, j = s.agents[a].job, from = s.agents[a].at, to = j.to, hope = room || j.task === 'table' ? '' : UI.hope(s, a), items = Sim.act(s, a); save(); events.push(['act', a, j.task, j.ok]);
-  if (room) { state.room = { items, x: items[0] || {}, was, t: 0, draw: j.p < 1 ? tune.draw : 0, shown: false }; state.hud = was.hud; dirty = true; if (!state.room.draw) hear(); else sfx('draw'); return; }
+  if (room) { state.room = { items, x: items[0] || {}, was, t: 0, draw: j.p < 1 ? tune.draw : 0, shown: false }; state.hud = was.hud; dirty = true; if (!state.room.draw) hear(); else sfx('draw', tune.draw * PACE[opt.pace]); return; }
   playNow(items.length ? items : [{ key: 'arrived9', a, place: to }], was, from !== to ? [[from, to]] : []); if (state.play) state.play.hope = hope;
 }
 // what the ambassador answers, when the needle stops
@@ -296,7 +296,7 @@ function begin() { state.sim.phase = 'plan'; save(); sfx('paper'); }
 function advance() {
   const p = state.play; if (p.draw && !p.shown) reveal(); const x = p.items[++p.i]; p.t = 0; p.draw = 0; p.shown = false; dirty = true; if (!x) { state.play = null; state.show = null; World.land(); if (!p.now) return afterWorld(); state.hud = null; state.flags = null; if (state.sim.over) return finish(); if (state.view9) for (const k of ['tx', 'tz', 'td']) World.view[k] = state.view9[k]; state.view9 = null; return; }
   p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (['lost', 'solved', 'war_over', 'accord'].includes(x.key) ? 14 : x.key === 'close' ? Math.min(6, 2.6 + x.rows.length * 0.5) : x.good || x.bad ? p.now ? 4.8 : 3.1 : p.now ? 3.6 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
-  if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); if (p.draw) sfx('draw'); else reveal();
+  if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); if (p.draw) sfx('draw', tune.draw * PACE[opt.pace]); else reveal();
 }
 // the small things that end every month (money, agencies, experience) come together on one slip, not one by one
 const SMALL = ['learned', 'dues', 'arrears', 'withhold', 'agency', 'agency_gives'];

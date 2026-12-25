@@ -44,7 +44,7 @@ const Sound = (() => {
   const FX = {
     door: t => { note(74, t, 0.5, 0.3, 'triangle'); hiss(t, 0.12, 0.22, 240, 0.8, 'lowpass'); hiss(t + 0.16, 0.03, 0.12, 2200, 5); }, applause: t => { for (let i = 0; i < 60; i++) hiss(t + 0.02 * i + (i * 37 % 11) * 0.006, 0.035, 0.07 * (1 - i / 75), 1500 + (i * 613 % 1400), 1.6); },
     ring: t => { for (const q of [0, 3]) for (let i = 0; i < 22; i++) { note(i % 2 ? 1180 : 940, t + q + i * 0.055, 0.12, 0.05, 'triangle'); hiss(t + q + i * 0.055, 0.02, 0.02, 4200, 5); } }, call: t => { hiss(t, 0.03, 0.2, 1500, 3); note(440, t + 0.06, 0.34, 0.06); note(480, t + 0.06, 0.34, 0.06); },
-    draw: t => { for (let i = 0, q = 0; i < 13; i++) { hiss(t + q, 0.02, 0.05 + i * 0.004, 2600 + i * 90, 7); q += 0.045 + i * 0.0085; } },
+    draw: (t, d = 1.2) => { const n = Math.max(6, Math.round(d * 10)); for (let i = 0; i < n; i++) hiss(t + d * 0.94 * Math.pow(i / n, 1.35), 0.02, 0.05 + 0.05 * i / n, 2600 + 1100 * i / n, 7); }, // d: the seconds the needle runs; the clicks slow down with it
     pick: t => note(520, t, 0.07, 0.08, 'triangle'), place: t => { note(180, t, 0.12, 0.2, 'triangle'); hiss(t, 0.05, 0.12, 1800); }, paper: t => { hiss(t, 0.16, 0.1, 3200, 0.7); hiss(t + 0.07, 0.12, 0.07, 2400, 0.7); },
     telex: t => { for (let i = 0; i < 9; i++) hiss(t + i * 0.055, 0.03, 0.12, 2600, 4); }, plane: t => { note(82, t, 2, 0.12, 'sawtooth', out, 0.5); note(85, t, 2, 0.09, 'sawtooth', out, 0.6); }, pen: t => { [0, 0.07, 0.12, 0.2, 0.26, 0.36, 0.43].forEach((d, i) => hiss(t + d, 0.05 + (i % 3) * 0.02, 0.05 + (i % 2) * 0.03, 3400 + (i % 4) * 500, 1.6)); }, stamp: t => { note(70, t, 0.25, 0.5, 'sine'); hiss(t, 0.09, 0.4, 500, 0.8); },
     great: t => [62, 66, 69, 74].forEach((n, i) => note(hz(n), t + i * 0.11, 1.5, 0.1)), slip: t => { note(hz(38), t, 1.8, 0.26, 'triangle'); note(hz(39), t, 1.8, 0.16, 'triangle'); hiss(t, 0.3, 0.2, 220, 0.6, 'lowpass'); },
@@ -52,6 +52,6 @@ const Sound = (() => {
     good: t => { note(hz(62), t, 0.9, 0.1); note(hz(69), t + 0.12, 1.1, 0.1); }, bad: t => { note(hz(45), t, 1.1, 0.2, 'triangle'); note(hz(46), t, 1.1, 0.14, 'triangle'); }, yes: t => note(hz(69), t, 0.4, 0.11, 'triangle'), no: t => note(hz(50), t, 0.4, 0.14, 'triangle'), abstain: t => note(hz(57), t, 0.25, 0.05, 'triangle'), veto: t => { note(hz(38), t, 1.4, 0.35, 'triangle'); note(hz(39), t, 1.4, 0.22, 'sawtooth'); hiss(t, 0.2, 0.3, 300, 0.6); },
     gavel: t => { for (const d of [0, 0.22]) { note(210, t + d, 0.09, 0.4, 'triangle'); hiss(t + d, 0.05, 0.4, 900, 1.5); } }, disaster: t => { note(41, t, 2.6, 0.55); hiss(t, 1.8, 0.4, 120, 0.5, 'lowpass'); }, solved: t => [62, 66, 69, 74].forEach((n, i) => note(hz(n), t + i * 0.14, 1.8, 0.1)),
   };
-  function play(k) { if (!ac || !FX[k]) return; const all = out; if (BOOST[k]) { out = ac.createGain(); out.gain.value = BOOST[k]; out.connect(all); } try { FX[k](ac.currentTime + 0.01); } finally { out = all; } }
+  function play(k, x) { if (!ac || !FX[k]) return; const all = out; if (BOOST[k]) { out = ac.createGain(); out.gain.value = BOOST[k]; out.connect(all); } try { FX[k](ac.currentTime + 0.01, x); } finally { out = all; } }
   return { start, update, play, scene, levels };
 })();

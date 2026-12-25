@@ -290,7 +290,7 @@ em{font-style:normal}.up{color:var(--gr)!important}.dn{color:var(--rd)!important
 #coach .link{pointer-events:auto}
 /* the draw: the green part is the chance, and the needle swings before it stops */
 .drw{position:relative;width:360px;height:14px;margin:12px 0 4px;background:#e0333c38;box-shadow:inset 0 0 0 1px #ffffff26}.drw u{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:linear-gradient(90deg,#74c79380,#74c793cc);border-right:2px solid var(--gr)}.drw i{position:absolute;top:-7px;width:4px;height:28px;margin-left:-2px;background:var(--iv);box-shadow:var(--sh1);left:var(--r)}
-.mk.dr{border-top-color:var(--br)}.mk.dr .drw i{animation:swing var(--d) cubic-bezier(.35,.05,.25,1) both}@keyframes swing{0%{left:0}34%{left:100%}62%{left:12%}84%{left:calc(var(--r)*.72 + 26%)}100%{left:var(--r)}}
+.mk.dr{border-top-color:var(--br)}.mk.dr .drw i{animation:swing var(--d) both}@keyframes swing{0%{left:0;animation-timing-function:cubic-bezier(.4,0,.5,1)}26%{left:100%;animation-timing-function:cubic-bezier(.4,0,.5,1)}50%{left:0;animation-timing-function:cubic-bezier(.4,0,.6,.9)}68%{left:var(--m);animation-timing-function:cubic-bezier(.25,.4,.45,1)}100%{left:var(--r)}}
 .mk.set{animation:none}.mk.dr .face{filter:none}.mk.g .drw i{background:var(--gr);box-shadow:var(--sh1)}.mk.b .drw i{background:var(--ve);box-shadow:var(--sh1)}
 .rec,.med{position:relative}.chg{position:absolute;right:-6px;top:2px;font:600 21px/1 Bar;text-decoration:none;pointer-events:none;background:#0b0c0de8!important;height:auto!important;padding:3px 7px;translate:60% 0;animation:chg 3.2s both ease-out;z-index:2}@keyframes chg{0%{opacity:0;transform:translateY(12px) scale(.7)}12%{opacity:1;transform:scale(1.25)}22%{transform:none}78%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 .money em[hidden]{display:none}.chg{right:auto;left:calc(100% - 6px);top:24px;translate:0 0}.med .chg{left:auto;right:10px;top:100%;font-size:19px}
@@ -851,7 +851,7 @@ body[data-tall="1"] #top{opacity:0}.rcm .rc s.un9{background:repeating-linear-gr
 body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 /* what comes of an order, in the ambassador's room: the odds, the needle, and one word */
 .conv .out9{margin:2px 0 18px;padding:0 0 18px;border-bottom:1px solid var(--p3)}.out9>p{font:500 17px/1.3 Bar;color:var(--k5)}.out9 .drw{width:100%;height:12px;margin:8px 0 12px}.out9 h3{font:600 36px/1.1 Bar;letter-spacing:-.2px;color:var(--k5)}.out9.g h3{color:var(--g1)}.out9.b h3{color:var(--r1)}.out9 .up{margin-top:4px}
-.out9.dr .drw i{animation:swing var(--d) cubic-bezier(.35,.05,.25,1) both}.out9.g .drw i{background:var(--g1)}.out9.b .drw i{background:var(--r1)}
+.out9.dr .drw i{animation:swing var(--d) both}.out9.g .drw i{background:var(--g1)}.out9.b .drw i{background:var(--r1)}
 /* an envoy who has acted: here until the month passes, but not to be sent */
 #agents .us9 .ph{opacity:.55}#agents .us9 b{color:var(--k7)}
 #agents .us9.sel b,#agents .us9:hover b{color:#fff}.out9>p::first-letter{text-transform:uppercase}
@@ -1116,3 +1116,60 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 .pw b i.up{width:auto;height:auto;margin-left:8px;background:none;font:600 17px/1 Bar;font-style:normal;vertical-align:middle}
 #say .use9{display:grid;grid-template-columns:118px 1fr;gap:7px 14px;margin:12px 0 2px}#say .use9 dt{font:600 15px/1.28 Bar;color:var(--p2)}#say .use9 dd{margin:0;font:500 15px/1.28 Bar;color:var(--k9)}
 #say .use9+p{margin-top:12px}
+/* the needle while it runs (361): tall enough to follow, and it rests a moment before the word */
+.dr .drw i{width:6px;height:34px;top:-10px;margin-left:-3px}.out9.dr .drw i{background:var(--k1);height:30px;top:-9px}
+/* one material for everything that lies over the map (362): dark blue steel with a fine grain, light along its upper edge, a dark edge around it */
+:root{--gn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .5' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .75 0 0 0 0 .85 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");--pt:#1d2732f5;--pb:#111820f7;--plate:var(--gn),linear-gradient(180deg,var(--pt),var(--pb));--edge:inset 0 1px 0 #cfe2f526,inset 0 0 0 1px #cfe2f512,0 0 0 1px #05080bd0,0 10px 26px #00000078}
+.mt,.dk9,.mk.lw,#say,.et{background:var(--plate);box-shadow:var(--edge)}
+.dk9:hover{--pt:#263341f7;--pb:#18212bf7;background:var(--plate)}
+.et{border-left:4px solid var(--ts)}.et:has(.war){border-left-color:var(--ve)}.et:hover{--pt:#263341fa;--pb:#18212bfa;background:var(--plate);border-left-color:#fff}
+.pil{background:var(--gn),linear-gradient(180deg,#1b2530f7,#121a22f7);border:0;box-shadow:inset 0 1px 0 #cfe2f526,0 1px 0 #05080b,0 10px 26px #00000070}
+.mt-0{background:linear-gradient(180deg,#cfe2f514,#cfe2f500)}.mt-0 h3{color:var(--p1)}
+/* an envoy is a card: the photograph to its edge, the text beside it */
+#agents{gap:10px}
+#agents .a{width:210px;grid-template-columns:66px 1fr;gap:11px;align-items:center;padding:0 8px 0 0;height:84px;box-sizing:border-box;border-top:0;background:var(--plate);box-shadow:var(--edge)}
+#agents .a .face{width:66px;height:84px;object-fit:cover}#agents .a .ph{width:66px;height:84px;display:block;overflow:visible}
+#agents .a.ll:not(.hurt,.sel)::after{content:'';position:absolute;left:66px;right:0;bottom:0;height:3px;background:var(--u2)}#agents .a{position:relative}
+#agents .a:hover:not(.sel){--pt:#263341fa;--pb:#18212bfa}
+#agents .a.sel{background:linear-gradient(180deg,var(--b2),var(--b1));box-shadow:inset 0 1px 0 #ffffff55,0 0 0 1px var(--u3),0 0 26px #2f8ce080}#agents .a.sel .face{box-shadow:none}
+#dock .line.wait{background:var(--gn),linear-gradient(180deg,#1d2732d0,#111820d0);box-shadow:var(--edge);color:var(--k9)}
+/* the header is the same steel, and each counter has its place in it */
+[data-scene=play] #top:not(:empty)::before{content:'';position:absolute;z-index:-1;inset:0 0 42px;background:var(--gn),linear-gradient(180deg,#121920,#1a242e);pointer-events:none}
+#top .rec{position:relative}#top .rec::before{content:'';position:absolute;left:-15px;top:2px;height:50px;width:1px;background:#cfe2f51f}
+[data-res="1"] #top:not(:empty)::before{inset:0;height:112px;box-shadow:0 1px 0 #05080b,0 10px 26px #00000070}[data-res="1"] .vel::before{display:none}
+/* the resolution is written on a panel of the same steel */
+[data-res="1"] #right:not(:empty)::before{content:'';position:absolute;z-index:-1;inset:-22px -36px -24px -30px;background:var(--plate);box-shadow:inset 1px 0 0 #cfe2f526,-1px 0 0 #05080b,-12px 0 34px #00000080;pointer-events:none}
+[data-res="1"] .vel{background:linear-gradient(0deg,#0b0c0db0,#0b0c0d00 22%)!important}
+#right .pop{background:var(--plate);box-shadow:var(--edge)}#coach:not(.step):not(:empty){background:var(--plate);box-shadow:var(--edge)}
+#dock .res{background:var(--plate);box-shadow:var(--edge);border-top:0}#dock .res.call{box-shadow:inset 0 3px 0 var(--u2),var(--edge)}
+.legend,.al,.mk{background:var(--plate);box-shadow:var(--edge)}
+/* the pages (364): a header of the same steel as the map, and a body of paper with a grain */
+:root{--gp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .13 0 0 0 0 .16 0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sheet:has(>.ht):not(.un9){padding-top:0!important;padding-left:40px!important;padding-right:40px!important;background-image:var(--gp);box-shadow:0 0 0 1px #05080b,0 30px 80px #000000b8}
+.sheet:not(.un9)>.ht{margin:0 -40px 22px!important;padding:20px 40px 17px!important;min-height:0!important;border-bottom:0!important;color:#fff;background:var(--gn),linear-gradient(180deg,#22303d,#151d26);box-shadow:inset 0 1px 0 #cfe2f53d,0 1px 0 #05080b}
+.sheet:not(.un9)>.ht h1{color:#fff;font-size:38px}.sheet:not(.un9)>.ht .lead{color:#b9c6d1}.sheet:not(.un9)>.ht .link{color:var(--u3)}.sheet:not(.un9)>.ht .xx9{color:#fff}
+.sheet:not(.un9)>.ht :is(small,span,em,i):not(.lead){color:#b9c6d1}.sheet:not(.un9)>.ht>.face{box-shadow:0 0 0 1px #05080b}
+.sheet:not(.un9)>.ht .n9{color:var(--u3)!important}
+.cap:not(.wd9),#caption .slp{background:var(--plate)!important;box-shadow:var(--edge)}
+.arena .ball:not(.sel,.on),.ga .ball{background:var(--plate);box-shadow:var(--edge)}.ga .ball:hover{--pt:#263341fa;--pb:#18212bfa}
+.card.acc:not(.fil){padding-top:0!important;background-image:var(--gp)}.card.acc:not(.fil)>h3{margin:0 -20px 10px;padding:12px 20px 11px;color:#fff;font-size:24px;align-items:center;background:var(--gn),linear-gradient(180deg,#22303d,#151d26);box-shadow:inset 0 1px 0 #cfe2f53d,0 1px 0 #05080b}
+/* the choice of envoys: the same steel behind the cards, lit from above */
+[data-scene=team] .vel{background:var(--gn),radial-gradient(90% 80% at 50% 22%,#2a3846f0,#131a21f5 62%,#0c1116fa)}
+/* a button has a body: light on its upper edge, and it goes down when it is pressed (365) */
+.gold:not(:disabled){background-image:linear-gradient(180deg,#ffffff24,#ffffff00 46%,#00000024)!important;box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 0 #0000004d,0 1px 0 #05080b99,0 3px 9px #00000047!important}
+.line:not(:disabled,.wait){background-image:linear-gradient(180deg,#ffffff1a,#ffffff00 50%,#00000012)}
+.gold:not(:disabled):active,.line:not(:disabled,.wait):active{transform:translateY(1px);background-image:linear-gradient(180deg,#00000038,#00000010)!important;box-shadow:inset 0 2px 4px #00000059!important}
+#top .rec:is(button):active,#agents .a:active,.mt-h:active,.dk9:active,.opt:active,.ball:active{filter:brightness(.9)}
+.seg button.on,.tabs button.on{background-image:linear-gradient(180deg,#ffffff1f,#ffffff00 50%,#0000001f)}
+/* while the paper is read there is only the paper and the world */
+#agents,#dock,#left,#lab{transition:opacity .35s}[data-phase=brief] :is(#agents,#dock,#left,#lab){opacity:0;pointer-events:none}
+.fp-page .fp-tr{border:1.5px solid #000;box-sizing:border-box}
+.ta-k9:not(.on,.sel){background:var(--plate);box-shadow:var(--edge)}.ta-k9:not(:disabled,.on,.sel,.lok9):hover{--pt:#263341fa;--pb:#18212bfa}
+/* what is said across the desk is written on the same kind of page (367) */
+.talk .conv{padding-top:0!important;background-image:var(--gp);box-shadow:0 0 0 1px #05080b,0 24px 60px #000000a6}
+.conv>.hea9{margin:0 -28px 16px;padding:13px 28px 12px;border:0;background:var(--gn),linear-gradient(180deg,#22303d,#151d26);box-shadow:inset 0 1px 0 #cfe2f53d,0 1px 0 #05080b}.conv>.hea9 h2,.conv>.hea9 .xx9{color:#fff}.conv>.hea9 h2{font-size:26px}.conv>.hea9 .bac9{color:var(--u3)}.conv>.hea9 .xx9:hover{background:#ffffff1f}
+/* what leaves the screen fades out behind what comes (368) */
+#past{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5;opacity:0}#past *{pointer-events:none!important;animation:none!important}#past.on9{animation:out9 .26s ease-in both}#past.sw9{animation-duration:.3s}@keyframes out9{from{opacity:1}to{opacity:0}}
+#top{transition:opacity .25s}
+[data-res="1"] #right{animation:rgt9 .32s cubic-bezier(.2,.7,.3,1) both}@keyframes rgt9{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-res="1"] #right{animation:none}}
