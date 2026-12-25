@@ -159,7 +159,7 @@
   ships: true
 - path: assets/fonts/*.ttf
   origin: licensed
-  source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed", url: "https://github.com/google/fonts"}
+  source: {vendor: "Google Fonts", product: "Newsreader, Barlow Condensed, Courier Prime, STIX Two Text, Manufacturing Consent", url: "https://github.com/google/fonts"}
   licence: {id: OFL-1.1}
   date: 2026-12-23
   ships: true
@@ -887,4 +887,16 @@
   tool: "a picture of the game's own map (world.js), cropped; no outside image used"
   model: claude-opus-5-6
   date: 2026-12-24
+  ships: true
+- path: assets/diari/paper.jpg
+  origin: ai
+  tool: "newsprint drawn by tools/paper.py from noise and the game's own pages; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-25
+  ships: true
+- path: assets/taula/table.webp
+  origin: ai
+  tool: "a wooden table drawn by tools/table.py from noise; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-25
   ships: true

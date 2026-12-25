@@ -22,6 +22,7 @@
   window.LOAD9 = (share, next) => { const t = performance.now() - born, pace = share ? t / share : 4000; bar.style.transition = 'none'; bar.style.transform = `scaleX(${share})`; bar.getBoundingClientRect(); if (next) { bar.style.transition = `transform ${Math.round(.65 * pace * (next - share))}ms linear`; bar.style.transform = `scaleX(${next - .01})`; } if (share >= 1) box.remove(); };
   LOAD9(0, .05); }
 </script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink9" x="-2%" y="-6%" width="104%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4.2 3.55"/><feComposite in="d" operator="in"/></filter></svg>
 <script src="estudi.js"></script>
 <script src="config.js"></script>
 <script>const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.income is CONFIG.income.value</script>
@@ -45,7 +46,7 @@ function startAudio() {
   if (audio.ac.state === 'suspended') audio.ac.resume();
 }
 // ---- Options: kept on this computer -----------------------------------------------------------
-const OPTS = 'secretari-general-options', opt = { lang: 'en', music: 4, effects: 4, pace: 'normal', tips: 'on' }; try { Object.assign(opt, JSON.parse(localStorage.getItem(OPTS) || '{}')); } catch (e) { /* private window */ }
+const OPTS = 'secretari-general-options', opt = { lang: 'en', music: 4, effects: 4, pace: 'normal', tips: 'on', side: 'full' }; try { Object.assign(opt, JSON.parse(localStorage.getItem(OPTS) || '{}')); } catch (e) { /* private window */ }
 const PACE = { calm: 1.5, normal: 1, quick: 0.5 };
 function setOpt(k, v) { opt[k] = v; Sound.levels(opt.music / 4, opt.effects / 4); try { localStorage.setItem(OPTS, JSON.stringify(opt)); } catch (e) { /* private window */ } dirty = true; }
 Sound.levels(opt.music / 4, opt.effects / 4);
@@ -180,13 +181,14 @@ const ACT = {
   task(q) { if (!planning() || !state.sel || !state.place || state.reply) return; const [t, about, arg] = q.split(':'), k = about || UI.topic(state); if (t === 'matter') return ACT.matter(q.slice(7)); if (UI.talking(state) && ['negotiate', 'promise', 'press'].includes(t)) state.matter = 'text'; const talk = UI.talking(state) && t !== 'wait'; if (t === 'back') { state.arguing = false; state.focus = 0; return sfx('paper'); } if (talk && t === 'negotiate' && !arg) { state.arguing = true; state.focus = 0; return sfx('pick'); }
     if (talk) { const v9 = Sim.votes(state.sim, state.sim.drafts[k])[PLACES[state.place][2]]; state.was = v9.v; state.wasN = v9.n; } const knew = { ...(state.sim.ears[PLACES[state.place][2]] || {}) }, was9 = asItWas(); if (Sim.assign(state.sim, state.sel, state.place, t, k, arg)) { state.said = t === 'negotiate' ? { arg: state.sim.agents[state.sel].job.arg, fresh: !knew[state.sim.agents[state.sel].job.arg] } : null; state.arguing = false; events.push(['assign', state.sel, state.place, t]); if (!talk) sfx('place'); if (t === 'table') { const who = state.sel; trips(); save(); return ACT.sit(who); } if (talk) { state.reply = t; state.about = k; state.tasking = false; return obey(state.sel, was9, true); } const who9 = state.sel; state.sel = null; state.place = null; state.tasking = false; restore(); if (t === 'wait') { trips(); return save(); } obey(who9, was9); } },
   // the table: it opens as soon as somebody sits down, and the text is written there and then
-  sit(a) { const s = state.sim; if (!planning() || !s.tabs[a]) return; if (state.place) restore(); s.table = s.tabs[a]; Object.assign(state, { board: true, leaving: false, place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); sfx('paper'); },
+  sit(a) { const s = state.sim; if (!planning() || !s.tabs[a]) return; if (state.place) restore(); s.table = Sim.patient(s.tabs[a]); Object.assign(state, { board: true, card: null,  leaving: false, place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); sfx('paper'); },
   // the notebook, and what some agencies let you do from New York
   part(v) { state.part9 = +v; dirty = true; },
   notes() { state.part9 = 0; if (state.reply || state.board) return; const on = state.powers !== 'notes'; if (scene === 'over' || scene === 'results') { state.still = true; } else if (planning() && state.place) restore(); if (planning()) Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'notes' : false; sfx('paper'); },
   line9(i) { const s = state.sim; if (scene !== 'play' || !Sim.writeLast(s, +i)) return; state.focus = -1; sfx('stamp'); if (!Sim.unwritten(s)) return finish(); save(); dirty = true; },
   pact(k) { if (state.sim.phase !== 'brief' || !Sim.pactPick(state.sim, k)) return sfx('no'); state.focus = 0; save(); sfx('stamp'); },
-  allacc() { state.allAcc = !state.allAcc; sfx('paper'); },
+  side(k) { state.side = k || ''; state.sideAt = state.t; if (opt.side === 'small') setOpt('side', 'full'); sfx('paper'); },
+  sidefold() { setOpt('side', opt.side === 'small' ? 'full' : 'small'); sfx('paper'); },
   pactsheet() { if (!planning() || !state.sim.pact) return; Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = 'pact'; sfx('paper'); },
   cheque(k) { if (planning() && Sim.cheque(state.sim, k)) { save(); sfx('stamp'); } else sfx('no'); },
   air(i) { if (planning() && Sim.onAir(state.sim, +i)) { save(); sfx('stamp'); } else sfx('no'); },
@@ -194,12 +196,12 @@ const ACT = {
   totable(k) { const p = TABLES[k].at; if (!planning() || state.reply) return; if (state.place) restore(); Object.assign(state, { want: Sim.tableAt(state.sim, p) === k ? 'table' : null, about: null, res: false, line: null, tasking: false, ledger: false, place: p, sel: null, focus: 0 }); back = null; far9 = World.ready ? { ...World.view } : null; World.fly(PLACES[p][0] + 3, PLACES[p][1] - 1, 84); sfx('pick'); },
   // something that no envoy can do yet: the page of the agency that opens it
   unlock(k) { if (!planning() || state.reply) return; state.powers = false; ACT.agencies(); state.look = k; },
-  tbset(v) { const [i, j] = v.split(':'); state.wrote9 = 1; if (planning() && state.board && Sim.setPoint(state.sim, +i, +j)) { sfx('paper'); save(); } },
-  tbask(v) { const [q, i] = v.split(':'); if (planning() && state.board && Sim.askAbout(state.sim, q, +i)) { sfx(state.sim.table.done ? 'door' : 'pick'); save(); } },
-  tbput() { const s = state.sim; if (planning() && state.board && Sim.put(s)) { sfx(s.table.done ? 'door' : Sim.agreed(s) ? 'yes' : 'no'); save(); } },
-  tbgift(v) { const [t, q] = v.split(':'); if (planning() && state.board && Sim.gift(state.sim, t, q)) { sfx(t === 'favour' ? 'yes' : 'place'); save(); } },
-  tbpress(q) { if (planning() && state.board && Sim.lean(state.sim, q)) { sfx('door'); save(); } },
-  tbcourt(i) { if (planning() && state.board && Sim.court9(state.sim, +i)) { sfx('gavel'); save(); } },
+  tbset(v) { const [i, j] = v.split(':'); if (planning() && state.board && !state.card && Sim.move9(state.sim, +i, +j)) felt9(); },
+  tbdeal(q) { if (planning() && state.board && Sim.deal9(state.sim, q)) felt9(); },
+  tbcard(c) { if (!planning() || !state.board || state.sim.table.done) return; state.card = state.card === c ? null : c; state.leaving = false; sfx('paper'); },
+  // the card that was chosen is played on somebody, or on one of the points
+  tbgive(v) { const c = state.card, s = state.sim; if (!planning() || !state.board || !c) return; const ok = c === 'talk' ? Sim.talk9(s, v) : c === 'press' ? Sim.lean(s, v) : c === 'court' ? Sim.court9(s, +v) : Sim.gift(s, c, v); if (!ok) return sfx('no'); state.card = null; if (c === 'talk') return felt9(); sfx(c === 'court' ? 'gavel' : c === 'press' ? 'door' : c === 'favour' ? 'yes' : 'place'); save(); },
+  tbgift(v) { const [t, q] = v.split(':'); if (planning() && state.board && Sim.gift(state.sim, t, q)) { state.card = null; sfx('place'); save(); } },
   tbsign() { if (planning() && state.board && Sim.sign(state.sim)) { sfx('stamp'); sfx('solved'); events.push(['signed', state.sim.table.k]); save(); } },
   tbpause() { if (planning() && state.board && Sim.pause(state.sim)) { sfx('paper'); rise9(); } },
   tbup() { const s = state.sim; if (!planning() || !state.board) return; if (s.table.used && !state.leaving) { state.leaving = true; return sfx('no'); } const fresh = !s.table.used; Sim.giveUp(s); state.leaving = false; if (fresh) { state.board = false; home9(); trips(); } sfx('door'); save(); },
@@ -267,7 +269,7 @@ function relang() {
   const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u);
 }
 // an order is carried out the moment it is given. asItWas: the map and the dials before it, so that nothing tells the result ahead of time
-const asItWas = () => { const s = state.sim, copy = x => JSON.parse(JSON.stringify(x)); return { show: copy(s.crises), flags: copy(s.accords), hud: { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, fav: { ...s.fav }, pillars: { ...s.pillars }, broke: s.broke, vow9: Sim.vow(s), ag: copy(s.ag) } }; };
+const asItWas = () => { const s = state.sim, copy = x => JSON.parse(JSON.stringify(x)); return { old: copy(s), show: copy(s.crises), flags: copy(s.accords), hud: { budget: s.budget, legit: s.legit, tension: s.tension, favours: s.favours, fav: { ...s.fav }, pillars: { ...s.pillars }, broke: s.broke, vow9: Sim.vow(s), ag: copy(s.ag) } }; };
 function obey(a, was, room) {
   const s = state.sim, j = s.agents[a].job, from = s.agents[a].at, to = j.to, items = Sim.act(s, a); save(); events.push(['act', a, j.task, j.ok]);
   if (room) { state.room = { items, x: items[0] || {}, was, t: 0, draw: j.p < 1 ? tune.draw : 0, shown: false }; state.hud = was.hud; dirty = true; if (!state.room.draw) hear(); else sfx('draw'); return; }
@@ -276,13 +278,17 @@ function obey(a, was, room) {
 // what the ambassador answers, when the needle stops
 function hear() { const Z = state.room, x = Z.x; Z.shown = true; state.hud = null; dirty = true; sfx(x.key === 'war_over' ? 'solved' : x.grade === 'crit' ? 'great' : x.grade === 'slip' ? 'slip' : x.ok ? 'good' : 'bad'); }
 // the same few seconds as at the end of the month, for one envoy only
-function playNow(items, was, fly) { Object.assign(state, was); state.view9 = state.view9 || (World.ready ? { ...World.view } : null); state.play = { i: -1, t: 0, items, wait: fly.length ? 1.5 : 0.35, now: true }; World.trips([]); World.launch(fly, 1.4); if (fly.length) sfx('plane'); dirty = true; }
+function playNow(items, was, fly) { const { old, ...rest } = was; Object.assign(state, rest); state.view9 = state.view9 || (World.ready ? { ...World.view } : null); state.play = { i: -1, t: 0, items, old, wait: fly.length ? 1.5 : 0.35, now: true }; World.trips([]); World.launch(fly, 1.4); if (fly.length) sfx('plane'); dirty = true; }
 // everybody gets up from the table: what was signed there is true from now on
+// everybody at the table has just answered: the sound of it, and the moment for the screen to show it
+function felt9() { const T = state.sim.table, l = T.log[T.log.length - 1]; state.tb9 = state.t; state.leaving = false; const v = Object.values(l.says); sfx(T.done ? 'door' : l.ok ? 'yes' : v.some(x => x.p < -1) ? 'no' : 'stamp'); save(); setTimeout(() => { dirty = true; }, 1700); }
+addEventListener('pointerover', e => { if (!state || !state.board || !state.sim.table) return; const b = e.target.closest && e.target.closest('[data-see]'), v = b ? b.dataset.see : ''; if (v !== seen9) { seen9 = v; UI.glimpse(state, v); } });
+let seen9 = '';
 function rise9() { const s = state.sim, a = s.table && s.table.a; state.board = false; home9(); if (a && s.agents[a] && s.agents[a].job && !s.agents[a].job.done) obey(a, asItWas()); else { save(); trips(); } }
 function begin() { state.sim.phase = 'plan'; save(); sfx('paper'); }
 function advance() {
   const p = state.play; if (p.draw && !p.shown) reveal(); const x = p.items[++p.i]; p.t = 0; p.draw = 0; p.shown = false; dirty = true; if (!x) { state.play = null; state.show = null; World.land(); if (!p.now) return afterWorld(); state.hud = null; state.flags = null; if (state.sim.over) return finish(); if (state.view9) for (const k of ['tx', 'tz', 'td']) World.view[k] = state.view9[k]; state.view9 = null; return; }
-  p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (x.key === 'lost' || x.key === 'solved' ? 5.6 : x.key === 'close' ? Math.min(6, 2.6 + x.rows.length * 0.5) : x.good || x.bad ? 3.1 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
+  p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (x.key === 'lost' || x.key === 'solved' ? 5.6 : x.key === 'close' ? Math.min(6, 2.6 + x.rows.length * 0.5) : x.good || x.bad ? p.now ? 4.8 : 3.1 : p.now ? 3.6 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
   if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); if (p.draw) sfx('draw'); else reveal();
 }
 // the small things that end every month (money, agencies, experience) come together on one slip, not one by one
@@ -330,7 +336,7 @@ function arrow(x, y) {
 const LINEKEY = { KeyZ: 0, KeyX: 1, KeyC: 2, KeyV: 3 };
 function key(code) {
   if (code === 'KeyM') return act('mute'); if (state.powers === 'creds' && (code === 'Escape' || code === 'Enter')) return act('creds'); if (code === 'KeyO' || state.powers === 'opts' && (code === 'Escape' || code === 'Enter')) return act('opts'); if (state.powers === 'opts') return; if (code === 'Enter' || code === 'Space') return primary(); if (scene === 'over' || scene === 'results') { if (code === 'KeyR') return act('again'); if (code === 'KeyL') return act('record'); if (code === 'Escape' && state.powers) return act('powers'); return; } if (scene === 'title') { if (code === 'KeyH' || code === 'Escape' && state.powers) act(state.powers ? 'powers' : 'book'); return; } if (scene === 'intro') { if (code === 'Escape') act('skipintro'); return; } if (scene === 'team') { const w = /^Arrow(Left|Right|Up|Down)$/.exec(code); if (w) return roam(w[1]); if (code === 'KeyC' && state.look) return act('pick', state.look); if (code === 'Escape') { scene = 'title'; EU(); dirty = true; } return; } if (scene !== 'play') return; if (state.reply) { if (code === 'Escape') act('done'); return; } const s = state.sim, n = /^Digit([1-5])$/.exec(code);
-  if (planning() && state.board) return code === 'Escape' ? act(state.powers ? 'powers' : 'opts') : undefined; // at the table nothing of the map answers
+  if (planning() && state.board) return code === 'Escape' ? state.card ? act('tbcard', state.card) : act(state.powers ? 'powers' : 'opts') : undefined; // at the table nothing of the map answers
   if (planning() && state.powers === 'agencies' && n && n[1] < 5) { const b = document.querySelectorAll('.tb9')[n[1] - 1]; if (b) act('agency', b.dataset.val); return; }
   if (planning() && s.cands) { if (n && s.cands[n[1] - 1]) act('hire', s.cands[n[1] - 1]); return; }
   if (Sim.unwritten(s)) { if (n && n[1] < 3) return act('line9', n[1] - 1); if (!code.startsWith('Arrow')) return; }
@@ -417,7 +423,7 @@ function tick() {
   while (acc >= STEP) { step(); acc -= STEP; } drawFrame();
   if (World.ready && !CHEAP && dt < 0.25 && ++frames > 60) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && frames % 60 === 0) World.lighter(); }
 }
-function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' || scene === 'intro') { World.sync({ crises: state.show || state.sim.crises, accords: state.show && state.flags || state.sim.accords }); World.season(state.sim.turn); } else if (scene === 'title') { World.sync({ crises: FRONT }); World.season(3); } World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? 0.012 : 0, scene !== 'play'); UI.render(state, scene); } UI.follow(state, scene); if (due()) World.draw(scene); }
+function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' || scene === 'intro') { World.sync({ crises: state.show || state.sim.crises, accords: state.show && state.flags || state.sim.accords }); World.season(state.sim.turn); } else if (scene === 'title') { World.sync({ crises: FRONT }); World.season(3); } UI.render(state, scene); World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? document.querySelector('.mt:not(.sm)') ? -0.085 : 0.012 : 0, scene !== 'play'); } UI.follow(state, scene); if (due()) World.draw(scene); }
 // The map is drawn again only as often as it shows: always while the view moves, less when it rests, and hardly at all behind a page or a room. It keeps a laptop cool
 let drawnAt = 0, drawnVer = -1, freshTill = 0, hidAt = 0;
 function due() {

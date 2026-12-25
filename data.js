@@ -91,7 +91,7 @@ const ROOMS = {
   assembly: { eye: [0, -11, 8.6], to: [0, 14, 2.4], lens: 22.5, shift: 0.125, fan: 42, rows: [[10, 0], [12.7, 0.55], [15.4, 1.2], [18.1, 1.95], [20.8, 2.8]] },
   council: { eye: [0, -9.2, 13.1], to: [0, 0.35, 0], lens: 27, shift: 0, fan: 130, seat: 4.62 },
 };
-const PAINT = { votes: { y: '#5f9e7c', u: '#c3cbd2', a: '#808b96', n: '#b9767b', v: '#a53a41' }, friends: { 2: '#4f9670', 1: '#8db59d', 0: '#98a1aa', '-1': '#b9767b', '-2': '#a53a41' } };
+const PAINT = { votes: { y: '#5f9e7c', u: '#c09a4e', a: '#6d7885', n: '#b9767b', v: '#a53a41' }, friends: { 2: '#4f9670', 1: '#8db59d', 0: '#5d7a9c', '-1': '#b9767b', '-2': '#a53a41' } };
 const AGENTS = {
   hammarskjold: { home: 'eu', at: 'newyork', sk: [4, 3, 4, 1, 2], good: ['cairo', 'suez'], bad: ['moscow'], perk: 'authority' },
   sandvik: { home: 'eu', at: 'geneva', sk: [4, 2, 3, 2, 2], good: ['london', 'paris'], bad: ['washington'], perk: 'trust' },

@@ -68,12 +68,13 @@ window.CONFIG = {
   pact_cut: { value: 2, min: 0, max: 5, step: 1 },                // points less for each condition that you accepted
   pact_max: { value: 2, min: 0, max: 7, step: 1 },                // conditions that the text can bear
   pact_hard: { value: 0.15, min: 0, max: 0.4, step: 0.05 },        // how much harder it is to get a signature with no conditions
-  table_base: { value: 2, min: 1, max: 6, step: 1 },              // rounds at the table, plus one for each point of mediation
+  table_base: { value: 1, min: 1, max: 6, step: 1 },              // patience of each side at the table, plus one for each point of mediation
+  table_hurt: { value: 3, min: 1, max: 6, step: 1 },              // points taken from one side in one move that cost it twice the patience; given to it, they earn some back
   table_ask: { value: -1, min: -2, max: 2, step: 1 }, // points each side asks for, on top of the level of the crisis
   table_new: { value: 1, min: 0, max: 3, step: 1 }, // points more while the crisis is recent
   table_ripe: { value: 2, min: 0, max: 6, step: 1 }, // months that a crisis counts as recent
   table_max: { value: 8, min: 3, max: 12, step: 1 },
-  table_secret: { value: 3, min: 0, max: 6, step: 1 },            // more rounds where showing a text costs two
+  table_secret: { value: 3, min: 0, max: 6, step: 1 },            // more patience where nobody knows that they are talking
   table_rest: { value: 2, min: 1, max: 6, step: 1 },              // months before they sit down again after getting up
   table_money: { value: 10, min: 5, max: 40, step: 5 },           // million dollars offered to one side
   table_money_worth: { value: 1, min: 1, max: 3, step: 1 },       // what it is worth to them, in points

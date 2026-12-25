@@ -181,7 +181,7 @@ const Sim = (() => {
   const half = (a, n) => a && has(a, 'lifeline') ? Math.ceil(n / 2) : n;
   const cheap = (s, n) => Math.max(0, n - (set(s, 'unicef') ? tune.ag_cheap : 0)), needCost = (s, k) => cheap(s, NEEDS[k].cost);
   // ---- the treaty that you write yourself: chosen once, signed country by country, and each one may ask for a condition
-  const pactOpen = (s, m) => !!(s.pact && !s.pact.done && m && TREATIES[s.pact.k][1].includes(m) && !s.pact.sign[m]), pactAsk = s => !s.pact && s.turn >= tune.pact_from && s.turn <= tune.turns - 4;
+  const pactOpen = (s, m) => !!(s.pact && !s.pact.done && m && TREATIES[s.pact.k][1].includes(m) && !s.pact.sign[m]), pactAsk = s => !s.pact && !s.log.some(x => x[2] === s.turn) && s.turn >= tune.pact_from && s.turn <= tune.turns - 4;
   const pactFull = s => !s.pact || pactConds(s) + Object.values(s.agents).filter(g => g.job && !g.job.done && g.job.task === 'pact' && g.job.arg === 'cond').length >= tune.pact_max, pactSigned = s => Object.keys(s.pact.sign).length, pactConds = s => Object.values(s.pact.sign).filter(x => x === 'cond').length, pactWorth = s => Math.max(tune.pact_cut, tune.pact_worth - tune.pact_cut * pactConds(s));
   function pactPick(s, k) { if (s.phase !== 'brief' || !pactAsk(s) || !TREATIES[k]) return false; s.pact = { k, sign: {}, born: s.turn, done: 0 }; return true; }
   function pactSign(s, m, how) { if (!pactOpen(s, m)) return; s.pact.sign[m] = how; if (pactSigned(s) >= tune.pact_need) { s.pact.done = s.turn; gain(s, { [TREATIES[s.pact.k][0]]: pactWorth(s) }, 'pact', s.pact.k); legit(s, 1, 'pact', s.pact.k); } }
@@ -538,10 +538,11 @@ const Sim = (() => {
     if (c && c.mandate) add('mandate', 1); if (c && c.corridor) add('corridor', 1); if (s.hard > 0) add('hard', -1);
     return { n: clamp(why.reduce((n, x) => n + x[1], 0), 3, tune.table_max + (X.rule === 'secret' ? 2 : 0)), why };
   }
+  const patient = T => { if (T && !T.pat) { T.pat = Object.fromEntries(signers(T.k).map(q => [q, Math.max(1, T.left)])); T.talked = {}; T.log = []; } return T; }; // a table saved before everybody had a patience of their own
   function sitDown(s, a, k) {
-    const H = hidden(s, k), c = s.crises[k], n = rounds(s, a, k).n; if (s.tabs[a] && s.tabs[a].k === k) return s.table = s.tabs[a];
+    const H = hidden(s, k), c = s.crises[k], n = rounds(s, a, k).n; if (s.tabs[a] && s.tabs[a].k === k) return s.table = patient(s.tabs[a]);
     if (c.evidence) for (const q in H.line) H.line[q] = 1;
-    return s.table = s.tabs[a] = { k, a, max: n, left: n, used: 0, text: H.text.slice(), gifts: {}, given: {}, pressed: {}, blue: 0, court: null, last: null, log: [], done: '' };
+    return s.table = s.tabs[a] = { k, a, max: n, left: n, used: 0, pat: Object.fromEntries(signers(k).map(q => [q, n])), talked: {}, text: H.text.slice(), gifts: {}, given: {}, pressed: {}, blue: 0, court: null, log: [], done: '' };
   }
   // what one side asks for now: more the worse the crisis is
   const asks9 = (s, k) => { const c = s.crises[k]; return (c.war > 0 ? 1 + c.war : Math.max(1, c.level + tune.table_ask)) + (TABLES[k].ask || 0) + (raw9(s, k) ? tune.table_new : 0); }, raw9 = (s, k) => s.turn - ((s.crises[k].log || []).filter(x => x.key === 'opened' || x.key === 'accord_broken').map(x => x.turn).pop() || (s.when || {})[k] || CRISES[k].at) < tune.table_ripe;
@@ -555,29 +556,37 @@ const Sim = (() => {
   const scoreOf = (s, side) => { const H = s.tables[s.table.k]; return [s.table.text.reduce((n, o, i) => n + (H.known[side][i] ? H.w[side][i] * cell(s, side, i, o) : 0), 0) + extra(s, side), s.table.text.some((o, i) => !H.known[side][i] && cell(s, side, i, o) !== 0)]; };
   const even = (s, t = s.table.text) => { const [x, y] = signers(s.table.k); return Math.abs(worth9(s, x, t) - worth9(s, y, t)) <= 1; };
   function mind(s, side, t = s.table.text) { const n = worth9(s, side, t) - demand(s, side); return crosses(s, side, t) ? 'never' : n >= 0 ? 'signs' : n >= -2 ? 'near' : 'far'; }
-  const agreed = s => { const T = s.table; return !!T && !!T.last && T.last.text.join() === T.text.join() && T.last.gifts === giftsKey(T) && T.last.ok; };
-  const giftsKey = T => JSON.stringify([T.gifts, T.blue, T.court, T.pressed]);
-  const mine = s => s.table && !s.table.done && s.phase === 'plan';
-  function spend9(s, n) { const T = s.table; T.used += n; T.left = Math.max(0, T.left - n); }
-  function getUp(s) { const T = s.table; if (!T.done && T.left <= 0 && !agreed(s)) { T.done = 'left'; s.tables[T.k].text = T.text.slice(); s.tables[T.k].rest = s.turn + 1 + tune.table_rest; } }
-  // a question: how much one point matters to one side. The best diplomats hear the answer of everybody
-  function askAbout(s, side, i) {
-    if (!mine(s) || weightKnown(s, side, i) || s.table.left < 1) return false; const H = s.tables[s.table.k], T = s.table, all = s.agents[T.a].sk.talk >= 4 ? TABLES[T.k].sides : [side];
-    for (const q of all) { H.known[q][i] = 1; if (H.red[q][0] === i) H.line[q] = 1; } T.log.push({ key: 'ask', side, i, w: H.w[side][i], line: H.red[side][0] === i ? 1 : 0 }); spend9(s, 1); getUp(s); return true;
+  const agreed = s => { const T = s.table; return !!T && signers(T.k).every(q => mind(s, q) === 'signs') && (TABLES[T.k].rule !== 'even' || even(s)); };
+  const mine = s => s.table && !s.table.done && s.phase === 'plan', open9 = s => mine(s) && s.table.left > 0;
+  // everybody has a patience of their own. Whoever runs out of it gets up, unless the text could be signed as it is
+  function getUp(s) { const T = s.table; T.left = Math.min(...signers(T.k).map(q => T.pat[q])); if (!T.done && T.left <= 0 && !agreed(s)) { T.done = 'left'; T.who = signers(T.k).find(q => T.pat[q] <= 0); s.tables[T.k].text = T.text.slice(); s.tables[T.k].rest = s.turn + 1 + tune.table_rest; } }
+  const scores = s => Object.fromEntries(TABLES[s.table.k].sides.map(q => [q, worth9(s, q)]));
+  // what a change costs in patience: little if it takes a little, more if it takes what they came for or crosses their line; and giving them what they want earns some back
+  const toll = (s, side, d, over) => d < 0 || over ? -(over || d <= -tune.table_hurt ? 2 : 1) : d >= tune.table_hurt ? 1 : 0;
+  // everybody answers at once: a point that has moved tells how much it mattered to each of them
+  function react(s, was, line, moved, free, x) {
+    const T = s.table, H = s.tables[T.k], says = {}; for (const i of moved) for (const q in H.known) { H.known[q][i] = 1; if (H.red[q][0] === i) H.line[q] = 1; }
+    for (const q of TABLES[T.k].sides) { const d = worth9(s, q) - was[q], over = !line[q] && crosses(s, q), p = q === TABLES[T.k].absent ? 0 : q === free ? 1 : toll(s, q, d, over); if (p) T.pat[q] = clamp(T.pat[q] + p, 0, T.max); says[q] = { d, p, v: mind(s, q) }; }
+    T.used++; T.log.push({ ...x, says, ok: agreed(s) }); getUp(s); return true;
   }
-  const setPoint = (s, i, o) => { if (!mine(s) || s.table.court === i || !(o >= 0 && o < 3)) return false; s.table.text[i] = o; return true; };
-  // the text goes on the table: each side says whether it would sign, and what hurts most
-  const putCost = s => TABLES[s.table.k].rule === 'secret' ? 2 : 1;
-  function put(s) {
-    if (!mine(s) || agreed(s) || s.table.left < 1) return false; const T = s.table, H = s.tables[T.k], S = signers(T.k), says = {};
-    for (const q of S) {
-      const v = mind(s, q); let i = null;
-      if (v === 'never') { i = H.red[q][0]; H.line[q] = 1; } else if (v !== 'signs') { const loss = T.text.map((o, j) => T.court === j ? -9 : H.w[q][j] * (1 - cell(s, q, j, o))); i = loss.indexOf(Math.max(...loss)); }
-      if (i !== null) H.known[q][i] = 1; says[q] = { v, i };
-    }
-    const fair = TABLES[T.k].rule !== 'even' || even(s); T.last = { text: T.text.slice(), gifts: giftsKey(T), says, ok: S.every(q => says[q].v === 'signs') && fair, uneven: S.every(q => says[q].v === 'signs') && !fair ? S.slice().sort((a, b) => worth9(s, a) - worth9(s, b))[0] : null };
-    T.log.push({ key: 'put', says, ok: T.last.ok, uneven: T.last.uneven }); spend9(s, Math.min(T.left, putCost(s))); getUp(s); return true;
+  const lines = s => Object.fromEntries(TABLES[s.table.k].sides.map(q => [q, crosses(s, q)]));
+  // your own move: one point, to any of its three wordings
+  function move9(s, i, o) { const T = s.table; if (!open9(s) || T.court === i || !(o >= 0 && o < 3) || T.text[i] === o) return false; const was = scores(s), l = lines(s); T.text[i] = o; return react(s, was, l, [i], null, { key: 'move', i, o }); }
+  // what each side proposes: what it wants most, and in exchange what matters least to it. Whoever would sign asks for nothing
+  function offerOf(s, q) {
+    const T = s.table, X = TABLES[T.k], H = s.tables[T.k]; if (!open9(s) || q === X.absent || mind(s, q) === 'signs') return null; const w = H.w[q], l = [0, 1, 2, 3].filter(i => T.court !== i && cell(s, q, i, T.text[i]) < 1).sort((a, b) => w[b] - w[a] || a - b); if (!l.length) return null;
+    const i = l[0], o = X.want[q][i], z = X.sides.filter(x => x !== q).sort((a, b) => worth9(s, a) - demand(s, a) - worth9(s, b) + demand(s, b))[0];
+    const j = [0, 1, 2, 3].filter(n => n !== i && T.court !== n && w[n] < w[i] && T.text[n] !== X.want[z][n]).sort((a, b) => w[a] - w[b] || H.w[z][b] - H.w[z][a])[0], to = j === undefined ? 0 : T.text[j] + Math.sign(X.want[z][j] - T.text[j]);
+    return { take: [i, o], give: j === undefined || cell(s, z, j, to) <= cell(s, z, j, T.text[j]) ? null : [j, to], to: z };
   }
+  function deal9(s, q) { const O = offerOf(s, q); if (!O) return false; const T = s.table, was = scores(s), l = lines(s); T.text[O.take[0]] = O.take[1]; if (O.give) T.text[O.give[0]] = O.give[1]; return react(s, was, l, [O.take[0]].concat(O.give ? [O.give[0]] : []), q, { key: 'deal', side: q, i: O.take[0], j: O.give ? O.give[0] : null }); }
+  // a word in private: one side tells what each point is worth to it, and the others watch the clock. The best diplomats do not offend anybody
+  function talk9(s, q) {
+    const T = s.table; if (!open9(s) || T.talked[q] || q === TABLES[T.k].absent) return false; const H = s.tables[T.k], was = scores(s), soft = s.agents[T.a].sk.talk >= 4, S = signers(T.k), sulk = soft ? [] : S.length > 1 ? S.filter(x => x !== q) : [q];
+    T.talked[q] = 1; H.known[q] = [1, 1, 1, 1]; H.line[q] = 1; for (const x of sulk) T.pat[x] = Math.max(0, T.pat[x] - 1); T.used++; T.log.push({ key: 'ask', side: q, i: H.w[q].indexOf(3), says: Object.fromEntries(S.map(x => [x, { d: 0, p: sulk.includes(x) ? -1 : 0, v: mind(s, x) }])) }); getUp(s); return true;
+  }
+  // what a move would do, for those whose mind you know: [change in points or null, change in patience or null]
+  function foresee(s, text, free) { const T = s.table, H = s.tables[T.k], out = {}, was = T.text, m = [0, 1, 2, 3].filter(i => was[i] !== text[i]), l = lines(s), old = scores(s); T.text = text; for (const q of TABLES[T.k].sides) { const sure = m.every(i => H.known[q][i]), d = worth9(s, q) - old[q], over = H.line[q] && !l[q] && crosses(s, q); out[q] = { sure, d: sure ? d : Math.sign(m.reduce((n, i) => n + cell(s, q, i, text[i]) - cell(s, q, i, was[i]), 0)), over, p: q === TABLES[T.k].absent ? 0 : q === free ? 1 : sure ? toll(s, q, d, over) : null }; } T.text = was; return out; }
   // what you can put in from outside: money for one side, soldiers to watch over it, a favour that somebody owes you
   function gift(s, kind, side) {
     if (!mine(s)) return false; const T = s.table, X = TABLES[T.k], key = kind + side;
@@ -590,10 +599,10 @@ const Sim = (() => {
   // pressing: that side asks for one point less, and the power behind it does not forget
   function lean(s, side) { if (!mine(s) || s.table.pressed[side] || side === TABLES[s.table.k].absent || TABLES[s.table.k].rule === 'secret') return false; const T = s.table, p = TABLES[T.k].backs[side][0]; T.pressed[side] = 1; if (!has(T.a, 'charm')) rel(s, p, -1); T.log.push({ key: 'press', side }); return true; }
   // the International Law Commission: one point leaves the table and goes to the Court
-  function court9(s, i) { if (!mine(s) || !set(s, 'ilc') || s.table.court !== null) return false; s.table.court = i; s.table.log.push({ key: 'court', i }); return true; }
+  function court9(s, i) { if (!mine(s) || !set(s, 'ilc') || s.table.court !== null) return false; s.table.court = i; s.table.log.push({ key: 'court', i }); getUp(s); return true; }
   // enough for this month: once in each crisis you may go on the month after, with new rounds
   function pause(s) { if (!mine(s) || !s.table.used || s.tables[s.table.k].sat) return false; const T = s.table, H = s.tables[T.k]; T.done = 'pause'; H.sat = 1; H.text = T.text.slice(); return true; }
-  function giveUp(s) { if (!s.table || s.table.done) return false; if (!s.table.used) { const a = s.table.a; undo9(s, a); s.agents[a].job = null; return true; } s.table.left = 0; s.table.last = null; getUp(s); return true; }
+  function giveUp(s) { const T = s.table; if (!T || T.done) return false; if (!T.used) { const a = T.a; undo9(s, a); s.agents[a].job = null; return true; } T.left = 0; T.done = 'left'; s.tables[T.k].text = T.text.slice(); s.tables[T.k].rest = s.turn + 1 + tune.table_rest; return true; }
   // what the text would give you as it stands, those who are not in the room included
   function takes(s) {
     const T = s.table, X = TABLES[T.k], g = {}; T.text.forEach((o, i) => { const z = T.court === i ? { justice: 1 } : X.gives[i][o]; for (const p in z) g[p] = (g[p] || 0) + z[p]; });
@@ -823,7 +832,7 @@ const Sim = (() => {
     const o = open(s), same = s.draft && o.includes(s.draft.crisis);
     if (voted || !same) { const k = o.slice().sort((x, y) => s.crises[y].level - s.crises[x].level)[0]; if (k) newDraft(s, k); else s.draft = null; }
     for (const k in s.before || {}) { const c = s.crises[k], d = c.level - s.before[k]; if (d && c && c.state === 'open') (s.moves = s.moves || []).push([k, d > 0 ? 'grew' : 'eased', c.level, s.turn]); }
-    fade(s); s.swing = swing(s); s.dilemma = s.fell ? 'fallen' : lastCall(s) || ((s.bills || []).length ? 'bill_' + s.bills[0] : null) || bigLetter(s) || comesBack(s) || turn(s) || letter(s);
+    fade(s); s.swing = swing(s); s.dilemma = s.fell ? 'fallen' : lastCall(s) || ((s.bills || []).length ? 'bill_' + s.bills[0] : null) || bigLetter(s) || (pactAsk(s) ? null : comesBack(s) || turn(s) || fromOwn(s) || letter(s)); // one question a month: the choice of a treaty waits for a month with no letter
     if (s.turn >= tune.turns) for (const m of (s.bills || []).splice(s.dilemma === 'bill_' + (s.bills || [])[0] ? 1 : 0)) rel(s, m, -tune.favour_price);
     s.notes = ['seats'].filter(k => WHEN[k] === s.turn).concat(s.turn >= tune.turns ? ['last'] : []);
     if (voted) for (const x of s.history) if (x.turn === s.turn - 1 && x.pass && s.crises[x.crisis]) s.crises[x.crisis].mandate = 1;
@@ -971,7 +980,7 @@ const Sim = (() => {
   // more than a third of them come from your own people, while they have something to say
   function pickLetter(l, b) { const own = l.filter(whose), rest = l.filter(k => !whose(k)), from = own.length && (b < 0.38 || !rest.length) ? own : rest, c = from === own ? (rest.length ? b / 0.38 : b) : own.length ? (b - 0.38) / 0.62 : b; return from[Math.min(from.length - 1, Math.floor(c * from.length))]; }
   const payable = (s, i) => !(s.dilemma || '').startsWith('bill_') || i > 0 || s.budget >= tune.favour_bill; // a power that dropped a veto is paid, or it is offended
-  // under the letter of the month there may be another envelope: one of your five has something to say, or tells you how it ended
+  // some months the letter comes from one of your five, who has something to say or tells you how it ended
   // two nights that come once at the most: when the war is very near, and when nobody listens any more
   const lastCall = s => [['phone', s.tension >= tune.night_from], ['resign', s.legit <= tune.resign_from]].filter(([k, on]) => on && s.turn > 1 && !s.log.some(x => x[0] === k)).map(x => x[0])[0] || null;
   function fromOwn(s) {
@@ -981,7 +990,7 @@ const Sim = (() => {
   function choose(s, i) {
     if (!s.dilemma || !payable(s, i)) return; if (s.dilemma.startsWith('bill_')) s.bills.shift(); for (const [k, a, b] of DILEMMAS[s.dilemma][i]) { if (k === 'rel') rel(s, a, b); else if (k === 'level') { const c = s.crises[a]; if (c && c.state === 'open') { c.level = clamp(c.level + b, 1, 4); c.rep = clamp(c.rep + b, 0, 4); c.wait = 0; note(s, a, { key: 'choice', level: c.level }); } } else if (k === 'war') { const c = s.crises[a]; if (c && c.war > 1) { c.war += b; note(s, a, { key: 'choice' }); } } else if (k === 'xp') { const g = s.agents[a]; if (g) { g.xp += b; if (g.xp >= nextLevel(g)) { g.lvl++; g.pts++; g.fresh = 1; } } } else if (k === 'solid') { const A = s.accords[a]; if (A) { if (b > 0) A.solid = Math.min(tune.solid_max, A.solid + b); else loosen(s, a, -b, null, null, 1); } } else if (k === 'legit') legit(s, a, 'letter', s.dilemma); else if (k === 'leave') part(s, a, 'left'); else if (k === 'favours') a > 0 ? owe(s, b || 'latin', a) : spend(s, b || most(s)); else if (k === 'budget') s.budget = Math.max(0, s.budget + a); else if (k === 'tension') tense(s, a, 'letter', s.dilemma); else gain(s, { [k]: a }, 'letter', s.dilemma); }
     { const e = ECHO_AFTER[s.dilemma]; if (e && e[i]) later(s, e[i], s.dilemma); if (s.dilemma.startsWith('p_') && s.turn + tune.echo_from < tune.turns) later(s, `q_${s.dilemma.slice(2)}_${i}`, s.dilemma); if (s.echo && s.echo.id === s.dilemma) s.echo = null; }
-    const was9 = s.dilemma; s.log.push([s.dilemma, i, s.turn]); s.dilemma = null; if (!lose(s) && s.phase === 'brief' && !whose(was9)) s.dilemma = fromOwn(s);
+    s.log.push([s.dilemma, i, s.turn]); s.dilemma = null; lose(s);
   }
   function verdict(s) { const p = PILLARS.map(k => s.pillars[k]), low = Math.min(...p), v = vow(s), oath = v && v.kept ? tune.oath_points : 0, term = s.term && s.term.pass ? tune.term_points : 0, total = p.reduce((a, b) => a + b, 0) + 2 * low + oath + term, earned = total >= tune.verdict_4 ? 4 : total >= tune.verdict_3 ? 3 : total >= tune.verdict_2 ? 2 : 1, wars = burning(s), rank = wars.length ? Math.min(earned, tune.verdict_war) : earned; return { total, low, oath, term, rank, held: rank < earned ? wars : null }; }
   // the wars that are still open
@@ -1003,6 +1012,6 @@ const Sim = (() => {
   };
   function goals(s) { if (s.over) return []; const v = verdict(s); return GOALS.filter(k => REACHED[k](s, v)); }
   const lossOf = (s, q, i) => s.table.court === i ? -9 : -s.tables[s.table.k].w[q][i] * cell(s, q, i, s.table.text[i]);
-  return { act, lastPage, lastWorth, unwritten, writeLast, pactFull, pactOpen, pactAsk, pactSigned, pactConds, pactWorth, pactPick, recent: raw9, closedLine, lossOf, putCost, missing, barred, crosses, signers, even, mind, tableAt, tableFor, sitDown, rounds, asks9, demand, worth9, scoreOf, weightKnown, allKnown, agreed, askAbout, setPoint, put, gift, lean, court9, pause, sign, giveUp, unrep, repHolds, repGuards, canGuard, cheque, chequeCost, canBlue, sendBlue, canAir, onAir, takes, solidNow, verbLeft, needs9, twin, rival, payer, payable, canStay, stayCost, pledge, blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, offers, motion, amended, amend, brings, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, morePrice, canMore, next, choose, verdict, burning, tooLate, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
+  return { act, lastPage, lastWorth, unwritten, writeLast, pactFull, pactOpen, pactAsk, pactSigned, pactConds, pactWorth, pactPick, recent: raw9, closedLine, lossOf, missing, barred, crosses, signers, even, mind, tableAt, tableFor, sitDown, rounds, asks9, demand, worth9, scoreOf, patient, scores, move9, offerOf, deal9, talk9, foresee, weightKnown, allKnown, agreed, gift, lean, court9, pause, sign, giveUp, unrep, repHolds, repGuards, canGuard, cheque, chequeCost, canBlue, sendBlue, canAir, onAir, takes, solidNow, verbLeft, needs9, twin, rival, payer, payable, canStay, stayCost, pledge, blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, offers, motion, amended, amend, brings, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, morePrice, canMore, next, choose, verdict, burning, tooLate, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;
