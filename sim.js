@@ -483,7 +483,8 @@ const Sim = (() => {
       c.fresh = Math.max(0, c.fresh - 1);
       if (c.level <= 0) over8(s, k, add);
       else if (c.level >= 5) { c.level = 5; c.state = 'lost'; c.war = tune.war_steps; c.mission = null; legit(s, -tune.disaster_legitimacy, 'lost', k); tense(s, tune.disaster_tension, 'lost', k); gain(s, { rights: -2, peace: -1 }, 'lost', k); add('lost', { crisis: k, level: 5, bad: 1 }); }
-      const was = c.sure; c.sure = !!(held[k] || c.mission); if (!c.sure) c.rep = c.level - (roll(s) < 0.5 ? 1 : 0); if (was && !c.sure) c.rep = Math.max(0, c.rep);
+      const was = c.sure; c.sure = !!(held[k] || c.mission || R.some(x => x.crisis === k && x.level === c.level)); // what the papers have just said is known, too
+      if (!c.sure) c.rep = c.level - (roll(s) < 0.5 ? 1 : 0); if (was && !c.sure) c.rep = Math.max(0, c.rep);
     }
     const hot = open(s).filter(k => s.crises[k].level >= 3).length; if (meets && hot >= hotAt(s)) { tense(s, 1, 'hot'); add('tension', { bad: 1 }); }
     if (meets && armsAt(s) === s.turn) { if (armsHeld(s)) add(set(s, 'iaea') ? 'arms_iaea' : 'arms_held', { good: 1 }); else { tense(s, 1, 'arms'); add('arms', { bad: 1 }); } }

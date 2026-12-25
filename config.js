@@ -74,6 +74,9 @@ window.CONFIG = {
   table_ask: { value: -1, min: -2, max: 2, step: 1 }, // points each side asks for, on top of the level of the crisis
   table_new: { value: 1, min: 0, max: 3, step: 1 }, // points more while the crisis is recent
   table_ripe: { value: 2, min: 0, max: 6, step: 1 }, // months that a crisis counts as recent
+  first_res: { value: 119, min: 1, max: 999, step: 1 }, // number of the first resolution that the Council passes in the game
+  first_asm: { value: 997, min: 1, max: 1999, step: 1 }, // number of the first resolution that the General Assembly passes in an emergency session
+  vote_call: { value: 2.4, min: 0.5, max: 6, step: 0.1 }, // seconds the president of the Council speaks before the first vote
   table_max: { value: 8, min: 3, max: 12, step: 1 },
   table_secret: { value: 3, min: 0, max: 6, step: 1 },            // more patience where nobody knows that they are talking
   table_rest: { value: 2, min: 1, max: 6, step: 1 },              // months before they sit down again after getting up

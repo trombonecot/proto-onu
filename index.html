@@ -228,7 +228,7 @@ const ACT = {
     { const k = Sim.brink(s)[0]; if (k && state.risk !== s.turn) { ACT.inspect(k); state.risk = s.turn; return; } }
     const was = asItWas(), fly = Object.values(s.agents).filter(a => a.job && a.job.to !== a.at).map(a => [a.at, a.job.to]);
     Object.assign(state, { sel: null, place: null, line: null, seat: null, sure: false, coach: state.coach < 0 ? -1 : 99, res: false, nag: null, about: null, ledger: false }); s.mins += Math.min(10, (Date.now() - clock9) / 60000); clock9 = Date.now(); const items = closing(Sim.endTurn(s).filter(x => !x.now)); events.push(['endTurn', s.turn]);
-    Object.assign(state, was); state.play = { i: -1, t: 0, items, wait: tune.month_pass }; World.trips([]); World.launch(fly, 2.2); if (fly.length) sfx('plane');
+    Object.assign(state, was); state.play = { i: -1, t: 0, items, wait: tune.month_pass }; World.trips([]); World.launch(fly, 2.2); if (fly.length) sfx('plane'); sfx('month', tune.month_pass * (PACE[opt.pace] || 1) * 0.9);
   },
   next() { if (state.play) advance(); },
   dilemma(i) { const s = state.sim; if (s.phase !== 'brief' || !s.dilemma) return; if (!Sim.payable(s, +i)) return sfx('no'); const night = s.dilemma === 'phone'; read9(s.dilemma); Sim.choose(s, +i); sfx('stamp'); if (s.over) return finish(); if (s.dilemma || night) { state.focus = 0; dirty = true; return; } begin(); },
@@ -416,7 +416,7 @@ function step() {
   if (scene === 'play') {
     const p = state.play, c = state.council; if (state.powers === 'opts') return; if (p) { p.t += STEP / PACE[opt.pace]; if (p.draw && !p.shown && p.t > p.draw) reveal(); if (p.t > p.wait) advance(); } { const Z = state.room; if (Z && !Z.shown) { Z.t += STEP / PACE[opt.pace]; if (Z.t > Z.draw) hear(); } }
     if (c && state.sim.vote && state.sim.vote.done && !c.told) { // the roll: each one speaks, a veto takes longer
-      const V = state.sim.vote, n = c.order.length, last = c.order[c.shown - 1], w = !c.shown ? 0.8 : (V.res[last] === 'v' ? 1.9 : 0.9) + UI.say(state.sim, last, V.res[last]).length * 0.032; // time enough to read what they say
+      const V = state.sim.vote, n = c.order.length, last = c.order[c.shown - 1], w = !c.shown ? tune.vote_call : (V.res[last] === 'v' ? 1.9 : 0.9) + UI.say(state.sim, last, V.res[last]).length * 0.032; // time enough to read what they say
       c.t += STEP / PACE[opt.pace];
       if (c.shown < n) { if (c.t > w) { c.t = 0; sfx({ y: 'yes', n: 'no', v: 'veto', a: 'abstain' }[V.res[c.order[c.shown++]]]); dirty = true; } }
       else if (c.t > w) { c.told = true; c.t = 0; sfx(V.pass ? 'good' : 'stamp'); events.push(['vote', V.pass]); dirty = true; }
