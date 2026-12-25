@@ -57,7 +57,7 @@ Object.assign(TEXT.news, {
   guarded: x => `${x.A} goes through the agreement on ${TEXT.topic[x.topic]} with both sides, line by line. It is firmer now.`, fail_guard: x => `Nobody wants to see ${x.A} in ${x.P}. The agreement is as it was.`,
   break_stopped: x => `${x.M} wanted to break the agreement on ${x.C}. ${x.by === 'rep' ? 'Your representative found out in time.' : x.by === 'talk' ? 'Somebody went to see them in time.' : 'Your envoy was there, going through it with both sides.'}`,
   break_hit: x => `${x.M} goes against the agreement on ${TEXT.topic[x.topic]}. It holds, but it is weaker.`, accord_broken: x => `${x.M ? `${x.M} breaks the agreement` : 'The agreement breaks'}. ${x.C} is back at level ${x.level}.`,
-  rep_firm: x => `${x.A} has got both sides used to talking. The agreement on ${x.C} is firmer.`,
+  rep_firm: x => `${({ suez: `${x.A} has the two colonels on the telephone every morning, before the first ship goes through.`, budapest: `${x.A} hears first when somebody is stopped at the frontier, and the ministry has begun to pick up the telephone.`, algiers: `${x.A} has the two sides read the same list of prisoners, name by name.`, nicosia: `${x.A} drinks coffee on both sides of the street, and now each side asks what the other said.`, damascus: `${x.A} has the two frontier posts send each other the hour of every patrol.`, jakarta: `${x.A} has The Hague and Jakarta answer the same letters in the same week.` })[x.crisis] || `${x.A} has got both sides used to talking.`} The agreement on ${x.C} is firmer.`,
   rep_answers: x => `${x.A} answers from ${x.P}, without having to ask you: ${TEXT.needs[x.need][0].replace(/^./, c => c.toLowerCase())}.`, mission_quiet: x => `${x.C} is quiet, with UN soldiers on the line. Only an agreement would end it.`,
 });
 Object.assign(TEXT.plot, { solid: 'The agreement weakens', breaks: 'The agreement breaks', stopBreak: 'A talk there that works stops it, or an envoy who guards the agreement, or your representative.', rep: a => `${a} is guarding it`, air: 'Tell it on UN Radio', airTip: m => `The plan stops when everybody knows it. ${m} will be colder.` });
@@ -548,3 +548,7 @@ TEXT.stake9 = 'If it works';
 TEXT.last9.un = ['United Nations', 'General Assembly', 'General distribution'];
 TEXT.pact.title9 = 'Treaty open for signature';
 TEXT.table.gave9 = 'What it brings';
+TEXT.act.never9 = 'Too far: the term ends'; TEXT.act.far9 = 'Too far. Your term ends this month, before anyone gets there.';
+Object.assign(TEXT.side, { crises: 'Crises', crisisHow: 'Click one to see what is happening and what you can do.', there: n => `${n} is working there` });
+Object.assign(TEXT.result, { calm9: (a, b) => `The mission calms the crisis: ${a}% \u2192 ${b}%`, ready9: n => `Next UN mission here: +${n} strength` });
+TEXT.situation.night9 = n => `+${n} this month`;

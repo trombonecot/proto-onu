@@ -203,13 +203,13 @@ const ACT = {
   // the card that was chosen is played on somebody, or on one of the points
   tbgive(v) { const c = state.card, s = state.sim; if (!planning() || !state.board || !c) return; const ok = c === 'talk' ? Sim.talk9(s, v) : c === 'press' ? Sim.lean(s, v) : c === 'court' ? Sim.court9(s, +v) : Sim.gift(s, c, v); if (!ok) return sfx('no'); state.card = null; if (c === 'talk') return felt9(); sfx(c === 'court' ? 'gavel' : c === 'press' ? 'door' : c === 'favour' ? 'yes' : 'place'); save(); },
   tbgift(v) { const [t, q] = v.split(':'); if (planning() && state.board && Sim.gift(state.sim, t, q)) { state.card = null; sfx('place'); save(); } },
-  tbsign() { if (planning() && state.board && Sim.sign(state.sim)) { sfx('stamp'); sfx('solved'); events.push(['signed', state.sim.table.k]); save(); } },
+  tbsign() { if (planning() && state.board && Sim.sign(state.sim)) { const n = Sim.signers(state.sim.table.k).length, T9 = state.sim.table; for (let i = 0; i < n; i++) setTimeout(() => { if (state && state.sim.table === T9 && state.board) sfx('pen'); }, 250 + i * 500); setTimeout(() => { if (state && state.sim.table === T9 && state.board) { sfx('stamp'); sfx('solved'); } }, n > 2 ? 2100 : 1600); events.push(['signed', state.sim.table.k]); save(); } },
   tbpause() { if (planning() && state.board && Sim.pause(state.sim)) { sfx('paper'); rise9(); } },
   tbup() { const s = state.sim; if (!planning() || !state.board) return; if (s.table.used && !state.leaving) { state.leaving = true; return sfx('no'); } const fresh = !s.table.used; Sim.giveUp(s); state.leaving = false; if (fresh) { state.board = false; home9(); trips(); } sfx('door'); save(); },
   tbback() { sfx('paper'); if (state.sim.table && state.sim.table.done) rise9(); else { state.board = false; home9(); } },
   recall(a) { if (!planning()) return; Sim.recall(state.sim, a); if (!Object.values(state.sim.agents).some(g => g.job)) state.nag = null; sfx('paper'); trips(); save(); },
   crisis(k) { const s = state.sim; if (!planning() || s.draft.crisis === k) return; Sim.newDraft(s, k); state.line = null; state.seat = null; if (state.place && !state.reply) { state.place = null; restore(); } if (state.res) show9(k); sfx('paper'); },
-  line(l) { if (!planning()) return; state.line = state.line === l ? null : l; sfx('paper'); },
+  line(l) { if (!planning()) return; state.line = state.line === l ? null : l; if (state.line && state.place) { state.place = null; state.tasking = false; } sfx('paper'); }, // its options open over the map: the tree of actions does not stay under them
   option(o) { if (!planning() || !state.line) return; Sim.setClause(state.sim, state.line, o); state.line = null; state.seat = null; sfx('paper'); save(); },
   // change one line of the text in front of the ambassador who asks for it
   reword(v) { if (!planning() || state.reply) return; const [k, slot, o] = v.split(':'), s = state.sim; if (s.draft.crisis !== k) Sim.newDraft(s, k); Sim.setClause(s, slot, o); sfx('stamp'); save(); },
@@ -378,6 +378,9 @@ function say(e) {
     if (!el.isConnected) { over = null; return; } const h = el.dataset.say !== undefined ? (el.dataset.say ? `<p>${el.dataset.say}</p>` : '') : UI.explain(state, el.dataset.tip); if (!h) return; box.innerHTML = UI.article(h);
     const z = UI.zoom, r = UI.rect(el), W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight; let x = r.left / z, y = r.bottom / z + 10; if (y + t > H - 12) y = r.top / z - t - 10; if (y < 10) { y = Math.max(10, Math.min(H - t - 12, r.top / z)); x = r.right / z + 12; if (x + w > W - 12) x = r.left / z - w - 12; }
     if (el.closest('.ctx9')) { x = r.left / z - w - 16; y = Math.min(r.top / z - 8, H - t - 12); } // the words of a narrow column open beside it, never over what comes below
+    { const side = (l, rr) => { const right = rr / z + 18, left = l / z - w - 18; x = right + w < W - 12 ? right : left; y = Math.max(96, Math.min(r.top / z - 12, H - t - 12)); };
+      if (el.closest('#card .tree')) { const all = [...document.querySelectorAll('#card .tree *')].filter(q => !q.children.length && q.textContent.trim() && q.getClientRects().length).map(q => UI.rect(q)); side(Math.min(...all.map(q => q.left)), Math.max(...all.map(q => q.right))); } // beside the whole tree, never over the words of another action
+      else if (/^seat:/.test(el.dataset.tip || '') && el.closest('#right')) side(UI.rect(document.querySelector('#right .rp') || el).left, 1e6); } // over the map, never over the other faces
     box.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; box.style.top = y + 'px'; box.className = 'on';
   }, tune.tip_wait * 1000);
 }

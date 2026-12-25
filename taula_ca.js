@@ -56,7 +56,7 @@
     guarded: x => `${x.A} repassa ${V(x.topic)} amb totes dues parts, línia per línia. Ara és més ferm.`, fail_guard: x => `${cap(a(x.P))} ningú no vol rebre ${x.A}. L’acord queda com estava.`,
     break_stopped: x => `${El(x.M)} ${vb(x.M, 'volia', 'volien')} trencar ${V(x.crisis)}. ${x.by === 'rep' ? 'El teu representant se n’ha assabentat a temps.' : x.by === 'talk' ? 'Algú hi ha anat a parlar a temps.' : 'El teu enviat hi era, repassant-lo amb totes dues parts.'}`,
     break_hit: x => `${El(x.M)} ${vb(x.M, 'va', 'van')} contra ${V(x.topic)}. Aguanta, però és més feble.`, accord_broken: x => `${x.M ? `${El(x.M)} ${vb(x.M, 'trenca', 'trenquen')} l’acord` : 'L’acord es trenca'}. ${x.C} torna a ser al nivell ${x.level}.`,
-    rep_firm: x => `${x.A} ha acostumat totes dues parts a parlar-se. Queda més ferm ${V(x.crisis)}.`,
+    rep_firm: x => `${({ suez: `${x.A} fa que els dos coronels es truquin cada matí, abans que passi el primer vaixell.`, budapest: `Quan aturen algú a la frontera, ${x.A} ho sap de seguida, i al ministeri ja li agafen el telèfon.`, algiers: `${x.A} fa llegir a totes dues parts la mateixa llista de presos, nom per nom.`, nicosia: `${x.A} pren cafè a banda i banda del carrer, i ara cada banda pregunta què ha dit l’altra.`, damascus: `${x.A} ha aconseguit que els dos llocs de frontera s’avisin de l’hora de cada patrulla.`, jakarta: `${x.A} ha aconseguit que la Haia i Jakarta responguin les mateixes cartes la mateixa setmana.` })[x.crisis] || `${x.A} ha acostumat totes dues parts a parlar-se.`} Queda més ferm ${V(x.crisis)}.`,
     rep_answers: x => `${x.A}, des ${de(x.P)}, ho resol sense haver-t’ho de preguntar: ${TEXT.needs[x.need][0].replace(/^./, c => c.toLowerCase())}.`, mission_quiet: x => `${x.C} està en calma, amb soldats de l’ONU a la línia. Només un acord ho acabaria.`,
   });
   Object.assign(X.plot, { solid: 'L’acord s’afebleix', breaks: 'L’acord es trenca', stopBreak: 'S’atura si hi vas a parlar i funciona, si un enviat vetlla per l’acord, o si hi tens un representant.', rep: x => `${x} ho vigila`, air: 'Explica-ho per Ràdio ONU', airTip: m => `El pla s’atura quan tothom el sap. ${El(m)} ${vb(m, 'quedarà més distant', 'quedaran més distants')}.` });
@@ -531,3 +531,7 @@ CATALA.TEXT.stake9 = 'Si surt bé';
 CATALA.TEXT.last9.un = ['Nacions Unides', 'Assemblea General', 'Distribució general'];
 CATALA.TEXT.pact.title9 = 'Tractat obert a la signatura';
 CATALA.TEXT.table.gave9 = 'El que aporta';
+CATALA.TEXT.act.never9 = 'Massa lluny: s’acaba el mandat'; CATALA.TEXT.act.far9 = 'És massa lluny. El mandat s’acaba aquest mes, abans que hi arribi ningú.';
+Object.assign(CATALA.TEXT.side, { crises: 'Crisis', crisisHow: 'Clica’n una per veure què hi passa i què hi pots fer.', there: n => `Hi treballa ${n}` });
+Object.assign(CATALA.TEXT.result, { calm9: (a, b) => `La missió calma la situació: ${a}% \u2192 ${b}%`, ready9: n => `Pròxima missió de l’ONU aquí: +${n} de força` });
+CATALA.TEXT.situation.night9 = n => `+${n} aquest mes`;
