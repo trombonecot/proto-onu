@@ -657,3 +657,8 @@ for (const [m, l] of Object.entries({
   IQ: ['', ['Why did you leave the army?', 'They gave me an order, and I asked for it in writing. That night I began to study law.']],
   PH: ['', ['You never talk about Bataan.', 'At home I do. We lay one plate more at the table. My children do not ask who it is for.']],
 })) TEXT.friend9[m] = (TEXT.friend9[m] || []).concat(l);
+// what each button of the bars does, and its key
+TEXT.tip9 = {
+  key: k => `Key ${k}.`, powers: ['The eleven who vote: how they get on with you, and what they want.', 'P'], agenda: ['What already has a date, month by month.', 'C'], record: ['Everything that has happened so far.', 'L'], opts: ['Options, manual, saved games and the way out.', 'O'],
+  agencies: ['The UN agencies: what you have and what you can pay for.', 'G'], maps: ['Paints the map by votes or by friends.', 'F'], open: ['The text the Council will vote on, and who agrees with it.', 'R'], idle: ['Takes you to somebody who can still act.', 'E'], end: ['Ends the month. Then the others act.', 'E'],
+};

@@ -577,3 +577,8 @@ Object.entries({
   FR: 'Paris said no. I say thank you. They are two different offices.',
   CN: 'My government wanted somebody else. I would have preferred you to stay.',
 }).forEach(([m, x]) => { FAREWELL[m][2] = x; });
+// the nuclear tests and the crises that come together return every few months: they are not always told the same way
+{ const N = AGAIN.news, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('arms', () => 'Washington and Moscow test new bombs, and each says that it is answering the other. World tension rises.', () => 'The rain brings down more ash from the nuclear tests. Neither the United States nor the Soviet Union says when it will stop. World tension rises.', () => 'Seismographs across half the world record another nuclear test. World tension rises.');
+  more('arms_held', () => 'There are no nuclear tests this month. In New York the United States and the Soviet Union have found a date that suits them both: later.', () => 'Washington and Moscow leave the bombs in store for a few more months. They talked it over at the UN.');
+  more('tension', () => 'More than one crisis is a step away from war, and the capitals talk about it. World tension rises.', () => 'Troops are standing ready in more than one place at once. World tension rises.'); }

@@ -162,7 +162,7 @@ const Sim = (() => {
     if (signs(s).includes(to) && !eased(s, to)) return ['calm'];
     const any = open(s).length > 0;
     if (to === 'newyork') return (any ? ['votes'] : []).concat('funds', !s.addressed ? ['address'] : []);
-    if (s.crises[to] && s.crises[to].state === 'open') return ['verify', s.crises[to].mission ? 'patrol' : 'prepare', 'relief']; if (atWar(s, to)) return s.crises[to].corridor ? ['relief'] : ['corridor', 'relief']; if (s.crises[to]) return ['relief'].concat(!ruled(s, to) && canWin(s, a, to) ? ['support'] : [], canOpen(s, a, to) ? ['office'] : []); // after a crisis you bring help, you do not ask for money
+    if (s.crises[to] && s.crises[to].state === 'open') return (!s.crises[to].evidence || reports(s, a, to) > 0 || s.oath === 'law' ? ['verify'] : []).concat(s.crises[to].mission ? 'patrol' : 'prepare', 'relief'); if (atWar(s, to)) return s.crises[to].corridor ? ['relief'] : ['corridor', 'relief']; if (s.crises[to]) return ['relief'].concat(!ruled(s, to) && canWin(s, a, to) ? ['support'] : [], canOpen(s, a, to) ? ['office'] : []); // after a crisis you bring help, you do not ask for money
     const m = PLACES[to][2], pact = m && s.seats.includes(m) && pactOpen(s, m) ? ['pact'] : []; if (m && s.seats.includes(m) && any) return pact.concat(s.promises.some(p => p.to === m) ? ['negotiate', 'press'] : ['negotiate', 'promise', 'press']).concat('court', presses(s, m).length ? ['stop'] : []);
     return pact.concat(m && s.seats.includes(m) ? presses(s, m).length ? ['court', 'stop'] : ['court'] : ruled(s, to) || s.troops >= tune.troops_max ? [] : ['troops']).concat(raises(a, s) > 0 ? ['money'] : [], !ruled(s, to) && canWin(s, a, to) ? ['support'] : [], !(m && s.seats.includes(m)) && canOpen(s, a, to) ? ['office'] : []);
   }

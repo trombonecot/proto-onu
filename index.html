@@ -368,15 +368,17 @@ function walk() {
 addEventListener('keyup', e => { held.delete(e.code); if (e.key === 'Meta' || e.key === 'Control') held.clear(); });
 addEventListener('keydown', e => { startAudio(); if (e.metaKey || e.ctrlKey) return; if (e.code in WALK) held.add(e.code); if (e.code === 'Space' || e.code === 'Enter' || e.code.startsWith('Arrow')) e.preventDefault(); if (!e.repeat || e.code.startsWith('Arrow')) hit.push(e.code); });
 let grab = null, carry = null; const ghost = document.getElementById('ghost');
-addEventListener('pointerdown', e => { startAudio(); const b = e.target.closest && e.target.closest('[data-act=agent]'); if (b && planning()) carry = { a: b.dataset.val, x: e.clientX, y: e.clientY, on: false }; });
+addEventListener('pointerdown', e => { startAudio(); const b = e.target.closest && e.target.closest('[data-act=agent]'); if (b && planning() && e.button !== 2) carry = { a: b.dataset.val, x: e.clientX, y: e.clientY, on: false }; });
 // the box that explains: a moment after the pointer stops on something, and never while dragging
-let hush = null, over = null; const box = document.getElementById('say');
+let hush = null, over = null, still9 = null; const box = document.getElementById('say');
 function say(e) {
+  if (still9 && e && Math.hypot(e.clientX - still9.x, e.clientY - still9.y) < 5) { over = null; clearTimeout(hush); box.className = ''; return; } // the screen changed under a hand that has not moved: nobody asked
   const el = !carry && !grab && e && e.target.closest ? e.target.closest('[data-tip],[data-say]') : null; if (el === over && el) return; over = el; clearTimeout(hush); box.className = ''; if (!el || state.ledger && el.dataset.act === 'ledger' || state.play && /^(city|crisis):/.test(el.dataset.tip || '')) return; // nothing of the map covers the news of the month
  
   hush = setTimeout(() => {
     if (!el.isConnected) { over = null; return; } const h = el.dataset.say !== undefined ? (el.dataset.say ? `<p>${el.dataset.say}</p>` : '') : UI.explain(state, el.dataset.tip); if (!h) return; box.innerHTML = UI.article(h);
     const z = UI.zoom, r = UI.rect(el), W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight; let x = r.left / z, y = r.bottom / z + 10; if (y + t > H - 12) y = r.top / z - t - 10; if (y < 10) { y = Math.max(10, Math.min(H - t - 12, r.top / z)); x = r.right / z + 12; if (x + w > W - 12) x = r.left / z - w - 12; }
+    if (el.closest('#dock')) y = Math.min(...[...document.querySelectorAll('#dock > *')].filter(q => q.offsetParent).map(q => UI.rect(q).top)) / z - t - 10; // above both, and over neither
     if (el.closest('.ctx9')) { x = r.left / z - w - 16; y = Math.min(r.top / z - 8, H - t - 12); } // the words of a narrow column open beside it, never over what comes below
     { const side = (l, rr) => { const right = rr / z + 18, left = l / z - w - 18; x = right + w < W - 12 ? right : left; y = Math.max(96, Math.min(r.top / z - 12, H - t - 12)); };
       if (el.closest('#card .tree')) { const all = [...document.querySelectorAll('#card .tree *')].filter(q => !q.children.length && q.textContent.trim() && q.getClientRects().length).map(q => UI.rect(q)); side(Math.min(...all.map(q => q.left)), Math.max(...all.map(q => q.right))); } // beside the whole tree, never over the words of another action
@@ -384,7 +386,8 @@ function say(e) {
     box.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; box.style.top = y + 'px'; box.className = 'on';
   }, tune.tip_wait * 1000);
 }
-addEventListener('pointerover', say); addEventListener('pointerover', e => { const c = scene === 'team' && e.target.closest && e.target.closest('.tm-c'); if (c && state.look !== c.dataset.val) { state.look = c.dataset.val; document.getElementById('dial').innerHTML = UI.dial(state); document.querySelectorAll('.tm-c').forEach(x => x.classList.toggle('lk', x === c)); } }); addEventListener('pointerdown', () => { clearTimeout(hush); box.className = ''; });
+addEventListener('pointerover', say); addEventListener('pointerover', e => { const c = scene === 'team' && e.target.closest && e.target.closest('.tm-c'); if (c && state.look !== c.dataset.val) { state.look = c.dataset.val; document.getElementById('dial').innerHTML = UI.dial(state); document.querySelectorAll('.tm-c').forEach(x => x.classList.toggle('lk', x === c)); } }); addEventListener('pointerdown', e => { clearTimeout(hush); box.className = ''; still9 = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointermove', e => { if (still9 && Math.hypot(e.clientX - still9.x, e.clientY - still9.y) >= 5) { still9 = null; say(e); } });
 // the pointer stops over a country: who it is, and what it would vote
 let landHush = null, landOn = null; const landHide = () => { clearTimeout(landHush); World.hover(null); if (landOn) { landOn = null; box.className = ''; } };
 canvas.addEventListener('pointerleave', landHide);
@@ -392,11 +395,21 @@ canvas.addEventListener('pointermove', e => {
   if (grab || carry || !World.ready || scene !== 'play' || !planning() || state.play || state.place || state.reply) return landHide(); const { clientX: cx, clientY: cy } = e; clearTimeout(landHush); { const id = World.landAt(cx, cy); if (landOn && id !== landOn) landHide(); World.hover(id && LANDS[id] ? id : null); }
   landHush = setTimeout(() => { if (!planning() || state.place || state.play) return; const id = World.landAt(cx, cy), h = id && UI.explain(state, 'land:' + id); if (!h) return landHide(); if (id === landOn) return; landOn = id; box.innerHTML = UI.article(h); const z = UI.zoom, W = innerWidth / z, H = innerHeight / z, w = box.offsetWidth, t = box.offsetHeight, x = cx / z + 22, y = cy / z + 18; box.style.left = (x + w > W - 12 ? cx / z - w - 18 : x) + 'px'; box.style.top = Math.max(168, y + t > H - 12 ? cy / z - t - 14 : y) + 'px'; box.className = 'on'; }, tune.tip_wait * 1000);
 });
+// the right button goes one step back, like Escape, and never opens the browser's own menu. With nothing open it does nothing
+addEventListener('contextmenu', e => { e.preventDefault(); if (!state) return; const o = state.powers || (scene === 'play' && planning() && (state.board ? state.card : state.reply || state.sel || state.place || state.res || state.dossier || state.ledger)); if (o) key('Escape'); });
 addEventListener('dragstart', e => e.preventDefault()); // the browser must not pick up the photograph instead of the person
 addEventListener('pointercancel', () => { if (carry) { ghost.style.display = 'none'; carry = null; } });
-canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => { if (e.button === 2) return; grab = { x: e.clientX, y: e.clientY, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!grab || !World.ready || scene !== 'play') return; grab.moved += Math.abs(e.clientX - grab.x) + Math.abs(e.clientY - grab.y); if (grab.moved > 4) { back = null; canvas.classList.add('drag'); World.pan(grab.x, grab.y, e.clientX, e.clientY); } grab.x = e.clientX; grab.y = e.clientY; });
 canvas.addEventListener('pointerup', () => { if (grab && grab.moved <= 4 && planning()) { landHide(); const m = !state.place && !state.sel && !state.reply && Object.keys(LAND).find(q => LAND[q] === World.landAt(grab.x, grab.y)); if (m && state.sim.seats.includes(m)) { grab = null; canvas.classList.remove('drag'); return act('capital', m + ':'); } if (state.place) restore(); Object.assign(state, { place: null, line: null, tasking: false }); dirty = true; } grab = null; canvas.classList.remove('drag'); });
+// a row, a card and the map are the same thing: pass over one, and the others light up
+let echo9 = [];
+addEventListener('pointerover', e => {
+  const b = scene === 'play' && e.target.closest && e.target.closest('#left [data-val],#agents [data-act=agent],#lab [data-act]'), v = b ? b.dataset.val : '';
+  if (v === echo9.of) return; echo9.forEach(x => x.removeAttribute('data-eco')); echo9 = []; echo9.of = v; if (!v || !/^[\w-]+$/.test(v)) return;
+  const at = SEAT[v] || v, ids = AGENTS[v] ? ['a-' + v] : ['c-' + at, 'd-' + v, 'p-' + at]; if (state.sim.agents[v] && b.closest('#agents')) ids.push('p-' + state.sim.agents[v].at);
+  echo9.push(...ids.map(x => document.getElementById(x)), ...document.querySelectorAll(`#agents [data-val="${v}"],#left [data-val="${v}"]`)); echo9 = Object.assign(echo9.filter(x => x && x !== b && x.offsetParent !== null), { of: v }); echo9.forEach(x => x.setAttribute('data-eco', ''));
+});
 addEventListener('pointermove', e => { if (state && UI.talking(state) && !calm()) document.body.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); }); // the city moves a little behind the glass
 addEventListener('pointermove', e => { if (!carry) return; if (!carry.on && Math.hypot(e.clientX - carry.x, e.clientY - carry.y) > 7) { carry.on = true; state.sel = null; act('agent', carry.a); ghost.innerHTML = CARES[carry.a] ? `<img class="face" src="${CARES[carry.a + '_os']}" alt="">` : ''; ghost.style.display = 'block'; } if (carry.on) { ghost.style.left = e.clientX / UI.zoom + 'px'; ghost.style.top = e.clientY / UI.zoom + 'px'; } });
 let dropped = false;
@@ -404,7 +417,9 @@ addEventListener('pointerup', e => { if (carry && carry.on) { ghost.style.displa
 // what was pressed is what counts: a place that moves away with the map, or a button that is drawn again, between pressing and letting go does not lose the click
 let down9 = null; addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act]'); down9 = b && !b.disabled ? { act: b.dataset.act, val: b.dataset.val, on: (e.target.closest('[data-about]') || { dataset: {} }).dataset.about, x: e.clientX, y: e.clientY, t: clock.now() } : null; }, true);
 addEventListener('click', e => { if (dropped) return; const d9 = down9, same9 = d9 && !(e.target.closest && e.target.closest('[data-act]')) && Math.hypot(e.clientX - d9.x, e.clientY - d9.y) < 7 && clock.now() - d9.t < 0.6; down9 = null; if (same9) return act(d9.act, d9.on ? d9.val + d9.on : d9.val); if (e.target.id === 'modal' && state.dossier) return act('shut'); if (e.target.id === 'modal' && state.powers) return act(state.powers === 'opts' ? 'opts' : 'powers'); const b = e.target.closest && e.target.closest('[data-act]'); if (b && !b.disabled) { const on = e.target.closest('[data-about]'); act(b.dataset.act, on ? b.dataset.val + on.dataset.about : b.dataset.val); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } });
-addEventListener('wheel', e => { if (scene === 'play' && World.ready && e.target === canvas || (e.target.closest && e.target.closest('#lab'))) World.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.004), e.clientX, e.clientY); }, { passive: true });
+// a pinch on a trackpad arrives as a wheel with Ctrl held: it is for the map, and never for the size of the whole page
+addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); if (scene === 'play' && World.ready && (e.target === canvas || e.target.closest && e.target.closest('#lab'))) World.zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.ctrlKey ? 4 : 1))) * 0.004), e.clientX, e.clientY); }, { passive: false });
+let pinch9 = 1; addEventListener('gesturestart', e => { e.preventDefault(); pinch9 = 1; }); addEventListener('gesturechange', e => { e.preventDefault(); if (scene === 'play' && World.ready && e.scale > 0) World.zoom(pinch9 / e.scale, e.clientX, e.clientY); pinch9 = e.scale || 1; }); addEventListener('gestureend', e => e.preventDefault()); // the same in Safari
 addEventListener('blur', () => { held.clear(); grab = null; carry = null; ghost.style.display = 'none'; });
 addEventListener('resize', () => { UI.size(); World.size(); dirty = true; });
 
@@ -428,11 +443,12 @@ function step() {
   }
   walk(); back9(); World.update(STEP); if (frame9 && !moving9()) { const k = frame9; frame9 = null; if (state.place === k && planning()) room(k, true); } if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? Math.max(state.sim.tension / tune.tension_max, Sim.wars(state.sim).length ? 0.72 : 0) : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
 }
-let last, acc = 0, slow = 0, frames = 0;
+let last, acc = 0, slow = 0, frames = 0, eased9 = -1; // eased9: how many times the picture has been made lighter; a slow computer starts one step below where it ended the last time, so it does not stutter again, and a fast one that had a bad day gets everything back
 function tick() {
   const now = clock.now(), dt = now - last; acc += Math.min(dt, 0.25); last = now; // a stall never fast-forwards the game
   while (acc >= STEP) { step(); acc -= STEP; } drawFrame();
-  if (World.ready && !CHEAP && dt < 0.25 && ++frames > 60) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && frames % 60 === 0) World.lighter(); }
+  if (World.ready && !CHEAP && dt < 0.25 && ++frames > 60) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.03 && frames % 60 === 0 && World.lighter()) setOpt('light', ++eased9); }
+  if (World.ready && !CHEAP && eased9 < 0) { eased9 = 0; const n = Math.min(4, +opt.light || 0) - 1; while (eased9 < n && World.lighter()) eased9++; if ((+opt.light || 0) !== eased9) setOpt('light', eased9); }
 }
 function drawFrame() { if (dirty) { dirty = false; if (scene === 'play' && state.sim.phase === 'plan' && state.place && UI.talking(state)) { const h = state.sim.hailed = state.sim.hailed || {}, m = PLACES[state.place][2]; h[m] = h[m] || state.sim.turn; } /* the month they first received you */ if (scene === 'play' || scene === 'intro') { World.sync({ crises: state.show || state.sim.crises, accords: state.show && state.flags || state.sim.accords }); World.season(state.sim.turn); } else if (scene === 'title') { World.sync({ crises: FRONT }); World.season(3); } UI.render(state, scene); World.setShift(scene === 'title' ? -0.12 : scene === 'play' && state.res && state.sim.phase === 'plan' ? 0.085 : scene === 'play' ? document.querySelector('.mt:not(.sm)') ? -0.085 : 0.012 : 0, scene !== 'play'); } UI.follow(state, scene); if (due()) World.draw(scene); }
 // The map is drawn again only as often as it shows: always while the view moves, less when it rests, and hardly at all behind a page or a room. It keeps a laptop cool

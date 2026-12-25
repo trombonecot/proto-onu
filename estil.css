@@ -1241,3 +1241,18 @@ img[src$="/n_refugees.jpg"]{object-position:50% 0!important}img[src$="/n_mexico.
 /* a budget that neither wins nor loses is not good news: no green (416) */
 #top .rec em.eq9{color:var(--k3)}
 .ey9{font-style:normal;color:var(--k3);font-weight:600}
+/* the report on the last page is read at arm’s length: larger (420) */
+#modal .fp-last .lp-e p{font-size:22px;line-height:1.42;margin-bottom:14px}
+/* what the pointer is over, seen in its other places (422) */
+[data-eco]{transition:box-shadow .15s,filter .15s}
+.fi[data-eco],.et[data-eco],#agents [data-eco]{box-shadow:0 0 0 2px var(--u2),0 0 18px var(--u2)!important}
+.fi[data-eco]{filter:brightness(1.25);z-index:9}.ci[data-eco]{color:#fff;opacity:1!important;filter:drop-shadow(0 0 5px var(--u2)) drop-shadow(0 0 2px var(--u2))}.nd[data-eco] .orb{box-shadow:0 0 0 3px var(--u2),0 0 18px var(--u2)}
+#left [data-eco]{background:linear-gradient(90deg,rgba(47,141,224,.34),rgba(47,141,224,.08))!important;box-shadow:-16px 0 0 rgba(47,141,224,.34)}
+#left .mt-lk{color:var(--b4)}
+#left .doors .mt-n{margin-right:0}
+/* the plan they have, at the head of a talk: its name on a line of its own (427) */
+.conv .scheme b{display:block;margin-bottom:3px}.conv .scheme em{margin:0}.conv .scheme{text-wrap:pretty}
+.talk .amb .ea em{margin-right:0}
+/* no text of the game ends with one short word alone on its last line (428) */
+#ui{text-wrap:pretty}
+#modal .ta-tri .r .ta-of{margin-top:6px}

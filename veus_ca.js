@@ -373,7 +373,7 @@ CATALA.AGAIN = (({ el, El, de, a, vb, g }) => {
     CU: ['Quesada diu a la premsa que el text li agrada.', 'L’Havana respon que és al teu costat.'],
     PE: ['Belmonte troba un precedent que dona suport al text.', 'Lima accepta els arguments jurídics.'],
     BE: ['El baró ha parlat amb el ministre, i el ministre hi està d’acord.', 'Brussel·les diu que podria votar a favor del text.'],
-    YU: ['Dragović diu que Belgrad ara és més a prop del sí.', 'Belgrad agraeix que li hagis demanat l’opinió.'],
+    YU: ['Dragović diu que Belgrad ara és més a prop del sí.', 'Belgrad agraeix que li hagis demanat l’opinió.'],
     IR: ['Nouri t’assegura que Teheran veu bé el text.', 'Teheran envia una resposta amable, i això és un bon senyal.'],
     AU: ['Tolliver diu que a Canberra el text li sembla just.', 'Aquesta vegada Canberra no seguirà Londres a cegues.'],
     CO: ['Restrepo convenç el seu ministre per telèfon.', 'Bogotà està disposada a donar suport al text en públic.'],
@@ -512,3 +512,8 @@ Object.entries({
   FR: 'París ha dit que no. Jo li dic gràcies. Són dos despatxos diferents.',
   CN: 'El meu govern volia algú altre. Jo m’hauria estimat més que es quedés.',
 }).forEach(([m, x]) => { CATALA.FAREWELL[m][2] = x; });
+// les proves nuclears i les crisis plegades tornen cada pocs mesos: no sempre s'expliquen igual
+{ const N = CATALA.AGAIN.news, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('arms', () => 'Washington i Moscou proven bombes noves, i cadascú diu que respon a l’altre. Puja la tensió mundial.', () => 'La pluja porta més cendra de les proves nuclears. Ni els Estats Units ni la Unió Soviètica no diuen quan pararan. Puja la tensió mundial.', () => 'Els sismògrafs de mig món noten una altra prova nuclear. Puja la tensió mundial.');
+  more('arms_held', () => 'Aquest mes no hi ha proves nuclears. A Nova York, els Estats Units i la Unió Soviètica han trobat una data que els va bé a tots dos: més tard.', () => 'Washington i Moscou deixen les bombes al magatzem uns mesos més. Ho han parlat a l’ONU.');
+  more('tension', () => 'Més d’una crisi és a un pas de la guerra, i les capitals ho comenten. Puja la tensió mundial.', () => 'Hi ha tropes a punt en més d’un lloc alhora. Puja la tensió mundial.'); }

@@ -636,3 +636,8 @@ for (const [m, l] of Object.entries({
   IQ: ['', ['Per què va deixar l’exèrcit?', 'Em van donar una ordre, i la vaig demanar per escrit. Aquella nit vaig començar a estudiar dret.']],
   PH: ['', ['No en parla mai, de Bataan.', 'A casa, sí. Posem un plat de més a la taula. Els meus fills no pregunten per a qui és.']],
 })) CATALA.TEXT.friend9[m] = (CATALA.TEXT.friend9[m] || []).concat(l);
+// què fa cada botó de les barres, i amb quina tecla
+CATALA.TEXT.tip9 = {
+  key: k => `Tecla ${k}.`, powers: ['Els onze que voten: com et van i què volen.', 'P'], agenda: ['El que ja té data, mes a mes.', 'C'], record: ['Tot el que ha passat fins ara.', 'L'], opts: ['Opcions, manual, partides desades i sortida.', 'O'],
+  agencies: ['Les agències de l’ONU: el que tens i el que pots pagar.', 'G'], maps: ['Pinta el mapa segons els vots o els amics.', 'F'], open: ['El text que votarà el Consell, i qui hi està d’acord.', 'R'], idle: ['Et porta a algú que encara pot actuar.', 'E'], end: ['Acaba el mes. Després actuen els altres.', 'E'],
+};

@@ -2,7 +2,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION. Sound made in the browser: a slow night score and the noises of an office.
 const Sound = (() => {
   let ac, out, music, next = 0, bar = 0, buf; const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  function start(a, o) { if (ac) return; ac = a; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.003; lim.release.value = 0.18; lim.connect(o); out = ac.createGain(); out.connect(lim); music = ac.createGain(); music.connect(lim); music.lim9 = lim; levels(lv[0], lv[1]); buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = buf.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823 - 1; } next = ac.currentTime + 0.2; }
+  // another window in front of this one: the sound stops, and goes on from the same note when you come back
+  function hush() { if (ac && ac.state !== 'closed') (document.hidden ? ac.suspend() : ac.resume()).catch(() => 0); }
+  function start(a, o) { if (ac) return; ac = a; document.addEventListener('visibilitychange', hush); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = 0.003; lim.release.value = 0.18; lim.connect(o); out = ac.createGain(); out.connect(lim); music = ac.createGain(); music.connect(lim); music.lim9 = lim; levels(lv[0], lv[1]); buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = buf.getChannelData(0); let s = 1; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823 - 1; } next = ac.currentTime + 0.2; }
   // the level of each part of the mix, and the small noises that need to be brought up to be heard over the score
   const MUSIC = 1.6, EFFECTS = 1.7, BOOST = { draw: 3.4, applause: 3, paper: 2.4, telex: 2.6, pick: 1.8, abstain: 2, call: 1.8, ring: 1.6, place: 1.4, yes: 1.4, no: 1.3, door: 0.8, disaster: 0.6, toll: 0.65 };
   // how loud the music and the effects are, each from 0 to 1
