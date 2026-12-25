@@ -88,7 +88,7 @@ const World = (() => {
    vec3 c=al*llum;vec3 pol=pc.a>0.?pc.rgb:vec3(0.);c=c*mix(vec3(1.),pol*2.4+.35,pc.a*.55)+pol*pc.a*.05;
    if(vm>.004){vec4 v=texture2D(tV,wu);float g=dot(c,vec3(.3,.55,.15));vec3 w=mix(vec3(g*.62,g*.68,g*.8),v.rgb*(.13+g*2.6),v.a*.6);c=mix(c,w,vm);}
    c+=vec3(.95,.86,.66)*F.r*(.11+vm*.12);c=mix(c,vec3(.02,.06,.11),F.g*.7);
-   float nit=.55+.45*fb(vP.xz*3.);c+=vec3(1.,.58,.22)*F.b*F.b*2.3*nit+vec3(1.,.9,.7)*pow(F.b,5.)*1.3;
+   float nit=(.55+.45*fb(vP.xz*3.))*mix(.62,1.,smoothstep(40.,95.,dist))*(1.-.68*smoothstep(-20.,-9.,vP.z)*smoothstep(-20.,-12.,vP.x)*smoothstep(56.,46.,vP.x))*(1.-.5*smoothstep(62.,70.,vP.x)*smoothstep(96.,88.,vP.x)*smoothstep(-46.,-38.,vP.z));c+=vec3(1.,.58,.22)*F.b*F.b*2.3*nit+vec3(1.,.9,.7)*pow(F.b,5.)*1.9*nit; // fewer lamps in tropical Africa and India in 1956, and softer ones from close up
    vec2 s1=mat2(.8,.6,-.6,.8)*vP.xz,s2=mat2(.47,-.88,.88,.47)*vP.xz; // the sea looks at the noise from two angles, so that no grid shows
    float w1=.5+(fb(s1*5.+3.+t*.25)+fb(s2*3.1+7.-t*.13)-1.)*.72,w2=.5+(fb(s2*5.+19.-t*.2)+fb(s1*3.3+41.+t*.11)-1.)*.72;vec3 sn=normalize(vec3((w1-.5)*.16,1.,(w2-.5)*.16));float sp=pow(max(dot(reflect(-L,sn),V),0.),38.);
    vec3 mar=mix(vec3(.018,.062,.098),vec3(.004,.014,.03),smoothstep(.08,.75,hd.g));mar+=vec3(.05,.12,.16)*pow(clamp(co*1.9,0.,1.),2.2)*.55;mar+=vec3(.5,.65,.85)*sp*.5+vec3(.02,.035,.05)*(.5+(fb(s1*.83)+fb(s2*.37+9.)-1.)*.8);

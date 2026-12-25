@@ -1211,3 +1211,18 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 
 /* the last page keeps its size whatever tab is open (389) */
 .fp-last .tb0{min-height:316px}.end .fp-last .tb0 ol{columns:3;column-gap:26px}.end .fp-last .tb0 ol li{font-size:17px;line-height:1.3;padding:4px 0 7px}
+
+/* names of countries read over lights and mountains (391) */
+.pa,.pa.sm9{color:#e6eaedcc;text-shadow:0 0 3px #04080ce6,0 0 9px #04080cd9,0 1px 1px #04080c}
+.ci.mute9:not(:hover):not(.sel)>span{visibility:hidden}
+#lab.pick .ci.far:not(:hover) em{display:none}#lab.pick .ci.far:not(:hover){opacity:.5}#lab.pick .ci.far .flg{filter:saturate(.35)}
+/* from far away every crisis name chooses its own side (392) */
+#c-nicosia.far9{translate:none}
+.st-c.w b,.po .vv b.f9{color:var(--g1)}
+/* after a defeat the page already carries its causes: the last part is lower (394) */
+.end.lost .fp-last .tb0{min-height:205px}
+.fp-lead>div>.fp-more:last-child{margin-bottom:auto}
+
+/* the line that says who voted no keeps an even space between its words (398) */
+.fp-page .fp-lead>div>p.fp-more{text-align:left;text-indent:0;margin-top:0}
+

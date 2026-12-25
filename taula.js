@@ -138,11 +138,11 @@ if (typeof module !== 'undefined') module.exports = {};
 // the front page of an agreement: by what was written on its first point (the last one, when the Court was asked), and the one of an agreement that breaks
 TEXT.signed9 = {
   suez: [['An international board will run the canal', 'Egypt accepts that pilots and tolls depend on a board of eight countries. In Cairo the newspaper stands closed early.'], ['Egypt and the users, together on the canal', 'Cairo will collect the tolls, and the countries that use the canal will see the accounts. The first tanker is already waiting at Port Said.'], ['The canal is Egypt’s', 'London and Paris sign without a speech. In Ismailia there is a flag on every lamp post, down to the water.'], ['The Court will say whose canal it is', 'Both sides leave the question to The Hague. In the meantime, ships go through.']],
-  budapest: [['An agreement in Hungary, with the army inside', 'Moscow signs without giving a date to leave. In Budapest the bakeries are open, and people buy for several days.'], ['The tanks leave Budapest', 'The columns set off before dawn for the barracks in the country. A woman is sweeping up the glass outside the Corvin cinema.'], ['The Soviet army leaves Hungary', 'The trains go east with their covers down. Nobody shouts at the station. Nobody quite believes it.'], ['The Court will say whether the army can stay', 'Moscow agrees to it without recognising the Court. The lawyers say that they have never seen such a thing.']],
+  budapest: [['An agreement in Hungary, with the army inside', 'Moscow signs without giving a date to leave. The bakeries are open, and people buy for several days.'], ['The tanks leave Budapest', 'The columns set off before dawn for the barracks in the country. A woman is sweeping up the glass outside the Corvin cinema.'], ['The Soviet army leaves Hungary', 'The trains go east with their covers down. Nobody shouts at the station. Nobody quite believes it.'], ['The Court will say whether the army can stay', 'Moscow agrees to it without recognising the Court. The lawyers say that they have never seen such a thing.']],
   algiers: [['France signs without saying Algeria', 'The text speaks of the French departments. The rebels sign it with a footnote, which Paris says that it has not seen.'], ['An agreement on Algeria, in Rome', 'Two delegations that did not officially know each other have signed the same paper. They left by different doors.'], ['Paris writes “the Algerian nation”', 'It is the first time that a French minister signs those words. In Algiers the lights went out in one quarter, and came on in another.'], ['The Court will say what Algeria is', 'Neither Paris nor the rebels wanted to write the name. Some judges in The Hague will do it.']],
   nicosia: [['Cyprus remains British', 'London keeps the island and promises it a government of its own. In Nicosia the Greek shops have not opened.'], ['Cyprus will be independent', 'Three governments give it up on the same day. The island has no anthem yet, and nobody has thought about the flag.'], ['Cyprus joins Greece', 'The bells of Athens rang all afternoon. In the Turkish quarter of Nicosia people had supper with the door locked.'], ['The Court will decide the future of Cyprus', 'London, Athens and Ankara will wait for the judges. In the port of Famagusta the oranges are waiting too.']],
-  damascus: [['An agreement on Syria, with the Turks at the border', 'The divisions do not move, but their engines are off. Damascus says that it will hear them all the same.'], ['The tanks go back fifty kilometres', 'What is left at the Syrian border is the tracks, and a cotton field to pick. The farmers were back before the diplomats.'], ['The Turkish army goes back to barracks', 'Ankara says that the exercises have ended as planned. In Aleppo nobody remembers a plan.'], ['The Court will say where the Turkish army can be', 'Washington and Moscow have signed it in Geneva. Damascus heard about it on the radio.']],
-  jakarta: [['New Guinea remains Dutch', 'Jakarta signs, and says that it will ask again. In Hollandia there was a concert in the square.'], ['The United Nations will run New Guinea', 'It is the first time that the organisation governs a country. It is sending an administrator, six doctors and two typewriters.'], ['New Guinea becomes part of Indonesia', 'The Dutch flag will come down in Hollandia at dawn. In the villages of the interior nobody knows yet.'], ['The Court will say whose New Guinea is', 'Both sides are sending the same maps to The Hague, in different colours.']],
+  damascus: [['An agreement on Syria, with the Turks at the border', 'The divisions do not move, but their engines are off. The Syrians say that they hear them all the same.'], ['The tanks go back fifty kilometres', 'What is left at the Syrian border is the tracks, and a cotton field to pick. The farmers were back before the diplomats.'], ['The Turkish army goes back to barracks', 'Ankara says that the exercises have ended as planned. In Aleppo nobody remembers a plan.'], ['The Court will say where the Turkish army can be', 'Washington and Moscow have signed it in Geneva. Damascus heard about it on the radio.']],
+  jakarta: [['New Guinea remains Dutch', 'Indonesia signs, and says that it will ask again. In Hollandia there was a concert in the square.'], ['The United Nations will run New Guinea', 'It is the first time that the organisation governs a country. It is sending an administrator, six doctors and two typewriters.'], ['New Guinea becomes part of Indonesia', 'The Dutch flag will come down in Hollandia at dawn. In the villages of the interior nobody knows yet.'], ['The Court will say whose New Guinea is', 'Both sides are sending the same maps to The Hague, in different colours.']],
 };
 TEXT.broke9 = {
   suez: ['The canal agreement breaks', 'There are soldiers on the bank again, and the ships are waiting outside.'], budapest: ['The tanks are back in Budapest', 'They came in at night, by the same streets.'], algiers: ['Shots again in Algeria', 'A farm was burned near Constantine, and the next day a village.'],
@@ -411,7 +411,7 @@ TEXT.second = {
     algiers: ['Shutters down in Algiers', 'For eight days no shop has opened in the Casbah. Soldiers pull the shutters off with lorries, and Paris will veto any criticism.'],
     nicosia: ['Paint and curfew in Cyprus', 'Every night a word appears on the walls, and every morning soldiers make the neighbours scrub it off. The Greeks write union; the Turks, partition.'],
     damascus: ['Syria hands out rifles', 'Damascus gives rifles to civilians and digs trenches. Across the border is the Turkish army. Washington stands behind it, and Moscow threatens it.'],
-    jakarta: ['Another no from The Hague', 'Indonesia claims western New Guinea once more, and once more the Dutch refuse. In Jakarta the Dutch shops wake up covered in slogans.'],
+    jakarta: ['Another no from The Hague', 'Indonesia claims western New Guinea once more, and once more the Dutch refuse. The Dutch shops wake up covered in slogans.'],
   },
   ag: {
     untso: ['Unarmed, with binoculars', 'A dozen officers from six armies go up to the observation posts in Jerusalem. They have a telephone, a notebook and no weapons.'],
@@ -541,7 +541,7 @@ TEXT.missile9 = ['A missile that crosses oceans', 'Moscow says that it has teste
 TEXT.did9 = (n, what) => `${n} has already acted this month. ${what}.`; TEXT.act.done9 = 'Has already acted this month'; TEXT.doing.arrived9 = 'Has arrived'; TEXT.doing.done9 = 'Done';
 TEXT.news.arrived9 = x => `${x.A} is now in ${x.P}, and can act there next month.`;
 // the panel of matters in hand
-TEXT.side = { title: 'Matters in hand', less: 'Fold away', more: 'Open the panel', plot: 'You have been told this in private. If nobody goes to talk, it happens when the month ends.', good: 'You have been told this in private. It happens when the month ends, and it helps you.', need: 'Governments that want somebody from the United Nations there.', arms: d => `Planned for ${d}. World tension rises by 1, unless both are on warm terms with you.`, word: 'What you gave your word for. Breaking it costs you their trust.', deal: 'They weaken when somebody acts against them. At zero, the crisis is back.', signs: 'See the signatures', weak: l => `${l} in danger`, firm: 'They all hold', state: (n, hit) => hit ? 'Under attack' : n <= 1 ? 'Close to breaking' : n === 2 ? 'Fragile' : 'Holds' };
+TEXT.side = { title: 'Matters in hand', less: 'Fold away', more: 'Open the panel', plot: 'You have been told this in private. If nobody goes to talk, it happens when the month ends.', good: 'You have been told this in private. It happens when the month ends, and it helps you.', need: 'Governments that want somebody from the United Nations there.', arms: d => `Planned for ${d}. World tension rises by 1, unless both are on warm terms with you.`, word: 'What you gave your word for. Breaking it costs you their trust.', deal: 'They weaken when somebody acts against them. At zero, the crisis is back.', signs: 'See the signatures', weak: l => `Very weak: ${l}`, hit9: l => `Under attack: ${l}`, firm: 'They all hold', state: (n, hit) => hit ? 'Under attack' : n <= 1 ? 'Close to breaking' : n === 2 ? 'Fragile' : 'Holds' };
 
 TEXT.creds.years9 = '$1s';
 TEXT.stake9 = 'If it works';
@@ -595,3 +595,45 @@ Object.assign(TEXT.chamber, { lawA9: (n, e) => `Resolution ${n} (ES-${e})` });
 
 // what everybody knows about each crisis: it goes under a front page when this month there are only rumours
 TEXT.front.known9 = { suez: 'Nearly all the oil of Western Europe passes through the canal.', budapest: 'In October a march of students became a revolt. The Soviet army came in to put the old order back.', algiers: 'A million Europeans live in Algeria and call it home. Paris says that Algeria is France.', nicosia: 'Most of the islanders are Greek, and many want to join Greece. The Turks of the island are afraid of that.', damascus: 'Syria has bought arms in Moscow. Turkey, with Washington behind it, has its army on the border.', jakarta: 'Indonesia has been independent since 1949, but the Dutch have kept the west of New Guinea.' };
+
+// who pays late, or sends more: the second and the third time it is told another way
+TEXT.swing.more9 = {
+  late: {
+    US: ['A senator from Indiana wants every desk in this building counted before he votes the money. Washington pays next month.', 'The cheque from Washington is signed, but the vote on it is after the recess. It comes next month.'],
+    SU: ['Moscow has sent back the bill, with two sums underlined in red. The money comes next month.', 'The Soviet bank says it cannot find the transfer. It will look for it next month.'],
+    UK: ['London is counting its dollars before it buys oil. The United Nations will be paid next month.', 'The Treasury writes that the payment is “in hand”. That means next month.'],
+    FR: ['Paris has a new minister of finance, the third this year. He will read the file next month.', 'The war in Algeria has emptied the drawer from which you are paid. Paris asks for one more month.'],
+    CN: ['Taipei asks for a month. It encloses last year’s receipt, as proof of good faith.', 'A typhoon has crossed the island. Taipei will pay next month, and nobody has the heart to insist.'],
+    rest: ['The harvest is late in eleven countries, and so is the money. It comes next month.', 'Seven small countries write to apologize, each on its best paper. They will pay next month.'],
+  },
+  extra: {
+    US: ['A church in Ohio has raised money for the refugees, and Washington has doubled it.', 'The White House rounds its share up. The note says only: “For the winter.”'],
+    SU: ['Moscow pays early, and adds something. The ambassador asks you to mention it.', 'The Soviet share arrives with more than was owed. Nobody at the bank has seen that before.'],
+    UK: ['A radio appeal in Britain has gone better than expected. London adds it to its share.', 'London pays in full and a little over, with a note in the Chancellor’s own hand.'],
+    FR: ['Paris pays what it owes and adds something for the schools. The letter is very well written.', 'The French parliament votes you more than you asked for, at two in the morning.'],
+    CN: ['Taipei sends more than its share, in person: the delegate brings the cheque to the thirty-eighth floor.', 'The cheque from Taipei is larger this month. The delegate would like a photograph.'],
+    rest: ['Ceylon sends tea, to be sold. With what others add, it is more than their share.', 'Schools in nine small countries have held a collection. Some of it comes in stamps.'],
+  },
+};
+
+// the Council, or the Assembly, decides the same about the same place a second time: another headline, another scene
+TEXT.front.twice9 = {
+  pass: [c => `Second text on ${c} adopted`, {
+    suez: n => `${n} votes in favour, on a text that asks again. A shipping clerk in Port Said has pinned both side by side.`,
+    budapest: n => `${n} votes in favour. Vienna radio reads the text into Hungary twice, slowly, for those who copy it down.`,
+    algiers: n => `${n} votes in favour. This time the French delegate did not ask for the floor.`,
+    nicosia: n => `${n} votes in favour. In Nicosia a school asks the pupils to underline what has changed since the first.`,
+    damascus: n => `${n} votes in favour. On the border both armies received it by the same courier.`,
+    jakarta: n => `${n} votes in favour. The translation into Indonesian was ready before the vote was over.` }],
+  veto: [c => `Text on ${c} vetoed again`, {
+    suez: n => `${n} votes, and one hand is enough again. The gallery left without waiting for the speeches.`,
+    budapest: n => `${n} votes, and one hand is enough again. Nobody in the gallery shouted this time.`,
+    algiers: n => `${n} votes, and one hand is enough again. A delegate asked for the same speech to be read, to save time.`,
+    nicosia: n => `${n} votes, and one hand is enough again. The news reached the island after the curfew.`,
+    damascus: n => `${n} votes, and one hand is enough again. The Syrian delegate thanked those who voted, by name.`,
+    jakarta: n => `${n} votes, and one hand is enough again. In Jakarta the radio gave the result between two songs.` }],
+};
+TEXT.front.thrice9 = {
+  pass: [c => `Third text on ${c} adopted`, n => `${n} votes in favour. The clerk of the chamber no longer asks how the title is spelt.`],
+  veto: [c => `Third veto on ${c}`, n => `${n} votes, and one hand against. The visitors’ gallery was half empty.`],
+};

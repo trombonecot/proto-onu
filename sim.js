@@ -228,7 +228,8 @@ const Sim = (() => {
   function swing(s) {
     const lucky = roll(s) < tune.swing, p = PAYERS[Math.floor(roll(s) * PAYERS.length)], x = roll(s); if (!lucky) return null;
     const r = p === 'rest' ? (s.legit >= 7 ? 1 : s.legit <= 4 ? -1 : 0) : s.rel[p]; if (r <= tune.withhold_at) return null;
-    return { p, how: x < 0.5 + r * 0.3 ? 'extra' : 'late' }; // friends send extra, the rest pay late
+    const how = x < 0.5 + r * 0.3 ? 'extra' : 'late', k = p + how, n = (s.swung = s.swung || {})[k] || 0; s.swung[k] = n + 1;
+    return { p, how, n }; // friends send extra, the rest pay late; n: how many times before, so that the news is told another way
   }
   const about = t => ['trade', 'negotiate', 'promise', 'press', 'votes'].includes(t); // talks are always about one resolution
   // one case a month: once somebody has argued their point in a capital, they cannot start again with another

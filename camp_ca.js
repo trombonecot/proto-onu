@@ -41,7 +41,7 @@ Object.assign(CATALA.TEXT.dilemmas, {
 });
 // les dues nits que venen una vegada com a molt
 Object.assign(CATALA.TEXT.dilemmas, {
-  phone: ['Les tres de la matinada', 'El telèfon no és Moscou ni Washington. És un oficial que no hauria de trucar. Diu que els bombarders són a la pista, i que les tripulacions esmorzen.', ['Desperta els dos governs, per la mateixa línia', 'Llegeix per la ràdio el que ha dit']],
+  phone: ['Les tres de la matinada', 'No és ni Moscou ni Washington. Truca un oficial que no ho hauria de fer. Diu que els bombarders són a la pista, i que les tripulacions esmorzen.', ['Desperta els dos governs, per la mateixa línia', 'Llegeix per la ràdio el que ha dit']],
   e_phone: ['Una carta de recomanació', 'Un oficial ha perdut la feina per haver fet servir un telèfon. En busca una en una escola, i et demana que n’escriguis dues ratlles.', ['Escriu què va fer', 'Escriu que és puntual']],
   resign: ['Una carta sense data', 'La teva dimissió és al calaix des del primer dia. Aquest matí un diari en publica una que no has escrit tu. Està ben escrita.', ['Posa la data a la teva, i porta-la a l’Assemblea', 'Estripa-la, i ensenya els comptes']],
 });
