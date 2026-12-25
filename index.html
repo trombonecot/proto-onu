@@ -140,7 +140,7 @@ const ACT = {
   noted(k) { state.known = state.known.concat(k); known(k); state.noted = state.sim.turn; sfx('pick'); },
   // the resolution opens on request, and leaves the map alone the rest of the time
   open() { if (!planning()) return; if (state.place) restore(); Object.assign(state, { res: !state.res, place: null, sel: null, line: null, tasking: false }); sfx('paper'); },
-  text(k) { if (!planning()) return; Object.assign(state, { place: null, sel: null, reply: null }); restore(); if (state.sim.draft.crisis !== k) ACT.crisis(k); state.res = true; sfx('paper'); },
+  text(k) { if (!planning()) return; Object.assign(state, { place: null, sel: null, reply: null }); restore(); if (state.sim.draft.crisis !== k) ACT.crisis(k); state.res = true; show9(k); sfx('paper'); },
   // what the talk is about: text:suez, trade:suez, answer:, bond:, or nothing to choose again
   matter(v) { if (!planning() || state.reply) return; const [t, k] = v.split(':'), s9 = state.sim; if (['bond', 'stop', 'answer'].includes(t) && !(t === 'stop' && Sim.canStay(s9, k)) && state.sel && UI.talking(state)) { if (t === 'bond' && !Sim.warmer(s9, PLACES[state.place][2])) return sfx('no'); state.matter = t; state.focus = 0; return ACT.task(t === 'bond' ? 'court' : t === 'stop' ? 'stop:' + k : 'answer'); } state.matter = t || null; if (k) state.about = k; state.arguing = false; state.focus = 0; sfx(t ? 'pick' : 'paper'); },
   ledger() { state.ledger = !state.ledger; sfx('paper'); },
@@ -185,6 +185,7 @@ const ACT = {
   // the notebook, and what some agencies let you do from New York
   part(v) { state.part9 = +v; dirty = true; },
   notes() { state.part9 = 0; if (state.reply || state.board) return; const on = state.powers !== 'notes'; if (scene === 'over' || scene === 'results') { state.still = true; } else if (planning() && state.place) restore(); if (planning()) Object.assign(state, { place: null, sel: null, line: null, res: false, ledger: false, tasking: false }); state.powers = on ? 'notes' : false; sfx('paper'); },
+  fallen() { if (scene === 'over' && !state.fallen) { state.fallen = true; state.focus = -1; sfx('paper'); dirty = true; } },
   line9(i) { const s = state.sim; if (scene !== 'play' || !Sim.writeLast(s, +i)) return; state.focus = -1; sfx('stamp'); if (!Sim.unwritten(s)) return finish(); save(); dirty = true; },
   pact(k) { if (state.sim.phase !== 'brief' || !Sim.pactPick(state.sim, k)) return sfx('no'); state.focus = 0; save(); sfx('stamp'); },
   side(k) { state.side = k || ''; state.sideAt = state.t; if (opt.side === 'small') setOpt('side', 'full'); sfx('paper'); },
@@ -207,7 +208,7 @@ const ACT = {
   tbup() { const s = state.sim; if (!planning() || !state.board) return; if (s.table.used && !state.leaving) { state.leaving = true; return sfx('no'); } const fresh = !s.table.used; Sim.giveUp(s); state.leaving = false; if (fresh) { state.board = false; home9(); trips(); } sfx('door'); save(); },
   tbback() { sfx('paper'); if (state.sim.table && state.sim.table.done) rise9(); else { state.board = false; home9(); } },
   recall(a) { if (!planning()) return; Sim.recall(state.sim, a); if (!Object.values(state.sim.agents).some(g => g.job)) state.nag = null; sfx('paper'); trips(); save(); },
-  crisis(k) { const s = state.sim; if (!planning() || s.draft.crisis === k) return; Sim.newDraft(s, k); state.line = null; state.seat = null; sfx('paper'); },
+  crisis(k) { const s = state.sim; if (!planning() || s.draft.crisis === k) return; Sim.newDraft(s, k); state.line = null; state.seat = null; if (state.res) show9(k); sfx('paper'); },
   line(l) { if (!planning()) return; state.line = state.line === l ? null : l; sfx('paper'); },
   option(o) { if (!planning() || !state.line) return; Sim.setClause(state.sim, state.line, o); state.line = null; state.seat = null; sfx('paper'); save(); },
   // change one line of the text in front of the ambassador who asks for it
@@ -257,8 +258,13 @@ function home9() { if (far9) for (const k of ['tx', 'tz', 'td']) if (k in far9) 
 let back = null; // where the map was before a tree opened
 function restore() { if (back) { World.view.tx = back[0]; World.view.tz = back[1]; back = null; } }
 // the action tree needs room around the place it opens on
-let frame9 = null; // a place opened while the camera was still coming down: it is framed again when the camera arrives
-function room(k) { if (!World.ready) return; frame9 = Math.abs(World.view.d - World.view.td) > 0.6 ? k : null; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 370), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(414, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } }
+let frame9 = null; // a place opened while the camera was still on its way: it is framed again when the camera arrives
+const moving9 = () => { const v = World.view; return Math.abs(v.d - v.td) > 0.6 || Math.hypot(v.x - v.tx, v.z - v.tz) > 0.8; };
+function room(k, last) { if (!World.ready) return; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 370), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(414, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } frame9 = !last && moving9() ? k : null; }
+// the place that a draft is about is on the map, beside the draft; with the draft closed the map goes back to where it was
+let from9 = null;
+function back9() { if (!from9 || state && state.res) return; if (state && scene === 'play' && !state.play && !state.place && !state.sel && !state.view9) Object.assign(World.view, from9); from9 = null; }
+function show9(k) { if (!World.ready || !PLACES[k]) return; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]); if (p[0] < 120 * z || p[0] > innerWidth - 620 * z || p[1] < 190 * z || p[1] > innerHeight - 170 * z || p[2] > 1) { from9 = from9 || { tx: World.view.tx, tz: World.view.tz, td: World.view.td }; World.fly(PLACES[k][0], PLACES[k][1], Math.min(World.view.td, 100)); } }
 // bring an agent into view when they are off the screen
 function seek(a) { if (!World.ready) return; const k = state.sim.agents[a].at, p = World.project(PLACES[k][0], PLACES[k][1]); if (p[0] < 40 || p[0] > innerWidth - 60 || p[1] < 140 * UI.zoom || p[1] > innerHeight - 200 * UI.zoom || p[2] > 1) { back = null; World.fly(PLACES[k][0] + (PLACES[k][3] === 'am' || k === 'newyork' ? -8 : -6), PLACES[k][1] - 3, 105); }
   else { const edge = (document.getElementById('left').offsetHeight ? 790 : 500) * UI.zoom; if (p[0] < edge && p[1] > 300 * UI.zoom) { back = null; World.nudge(p[0], p[1], edge + 90 * UI.zoom, p[1]); } } } // the file on the desk must not cover them
@@ -289,7 +295,7 @@ function rise9() { const s = state.sim, a = s.table && s.table.a; state.board = 
 function begin() { state.sim.phase = 'plan'; save(); sfx('paper'); }
 function advance() {
   const p = state.play; if (p.draw && !p.shown) reveal(); const x = p.items[++p.i]; p.t = 0; p.draw = 0; p.shown = false; dirty = true; if (!x) { state.play = null; state.show = null; World.land(); if (!p.now) return afterWorld(); state.hud = null; state.flags = null; if (state.sim.over) return finish(); if (state.view9) for (const k of ['tx', 'tz', 'td']) World.view[k] = state.view9[k]; state.view9 = null; return; }
-  p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (x.key === 'lost' || x.key === 'solved' ? 5.6 : x.key === 'close' ? Math.min(6, 2.6 + x.rows.length * 0.5) : x.good || x.bad ? p.now ? 4.8 : 3.1 : p.now ? 3.6 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
+  p.draw = x.task && x.p < 1 && x.r !== undefined ? tune.draw : 0; p.wait = (['lost', 'solved', 'war_over', 'accord'].includes(x.key) ? 14 : x.key === 'close' ? Math.min(6, 2.6 + x.rows.length * 0.5) : x.good || x.bad ? p.now ? 4.8 : 3.1 : p.now ? 3.6 : 2.4) + p.draw; const k = x.crisis, at = k || x.place;
   if (at) World.fly(PLACES[at][0], PLACES[at][1], k ? 62 : 84); if (p.draw) sfx('draw'); else reveal();
 }
 // the small things that end every month (money, agencies, experience) come together on one slip, not one by one
@@ -305,9 +311,10 @@ function reveal() {
 function afterWorld() { const s = state.sim; if (s.over) return finish(); if (s.vote || Sim.nextItem(s)) { s.phase = 'council'; state.council = roll_(s); sfx('gavel'); } else month(); }
 function month() { const s = state.sim; Sim.next(s); state.council = null; if (s.phase === 'done') { if (!Sim.unwritten(s)) return finish(); state.focus = -1; save(); sfx('paper'); dirty = true; return; } state.seat = null; EU(); save(); trail.add(s); events.push(['turn', s.turn]); sfx(s.dilemma === 'phone' ? 'ring' : 'telex'); } // every month opens with the newspaper, also the quiet ones
 function finish() { const s = state.sim; store.set(null); { const had = goals(), now = Sim.goals(s); goals(now); state.won = now.filter(k => !had.includes(k)); } { const v = Sim.verdict(s); terms({ turn: Math.min(s.turn, tune.turns), over: s.over, rank: s.over ? 0 : v.rank, total: s.over ? 0 : v.total, hard: s.hard || 0, solved: Object.values(s.crises).filter(c => c.state === 'solved').length }); }
-  scene = s.over ? 'over' : 'results'; events.push([scene, s.over || Sim.verdict(s).rank]); sfx(s.over ? 'disaster' : 'solved'); World.fly(20, 18, 225); dirty = true; }
+  scene = s.over ? 'over' : 'results'; state.fallen = false; events.push([scene, s.over || Sim.verdict(s).rank]); sfx(s.over ? 'disaster' : 'solved'); World.fly(20, 18, 225); dirty = true; }
 // The one thing Enter does in each phase
 function primary() {
+  if (scene === 'over' && !state.fallen) return act('fallen');
   if (scene === 'play' && planning() && state.powers === 'agencies') { const e = document.querySelector('.agx .sel [data-act=fund]:not([disabled])'); if (e) act('fund', e.dataset.val); return; }
   if ((scene === 'over' || scene === 'results') && state.powers) return act('powers');
   if (state.powers === 'opts') return act('opts'); if (scene === 'play' && state.play) return act('next'); if (scene === 'title' && state.powers === 'scens' && !OPEN.includes(state.scen)) return; if (scene === 'title') return act(state.powers === 'scens' ? 'start' : state.powers ? 'powers' : state.saved ? 'resume' : 'scens'); if (scene === 'intro') return act('shot'); if (scene === 'team') return act(state.team.length === 5 ? 'ready' : 'suggest'); if (scene === 'over' || scene === 'results') return act(scene === 'over' && trail.from(state.sim) ? 'rewind' : 'again'); if (scene !== 'play') return; const s = state.sim; if (Sim.unwritten(s)) return state.focus < 0 ? undefined : act('line9', state.focus); if (state.reply) return act('done'); if (state.powers) return act('powers'); if (state.board && s.table) { const B = s.table; return act(B.done ? 'tbback' : Sim.agreed(s) ? 'tbsign' : 'tbput'); } if (state.dossier) return act('who'); if (planning() && state.place && !state.sel && s.crises[state.place]) return act('inspect', state.place);
@@ -416,7 +423,7 @@ function step() {
       if (q.t > w) { q.t = 0; if (!at) { q.step = 'done'; sfx(state.sim.vote.asm.pass ? 'solved' : 'bad'); if (state.sim.vote.asm.pass) sfx('applause'); } else { if (q.shown % 2 === 0 || at.v === 'n') sfx({ y: 'yes', n: 'no', a: 'abstain' }[at.v]); q.shown++; } dirty = true; }
     }
   }
-  walk(); World.update(STEP); if (frame9 && Math.abs(World.view.d - World.view.td) <= 0.6) { const k = frame9; frame9 = null; if (state.place === k && planning()) room(k); } if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? Math.max(state.sim.tension / tune.tension_max, Sim.wars(state.sim).length ? 0.72 : 0) : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
+  walk(); back9(); World.update(STEP); if (frame9 && !moving9()) { const k = frame9; frame9 = null; if (state.place === k && planning()) room(k, true); } if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? Math.max(state.sim.tension / tune.tension_max, Sim.wars(state.sim).length ? 0.72 : 0) : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
 }
 let last, acc = 0, slow = 0, frames = 0;
 function tick() {

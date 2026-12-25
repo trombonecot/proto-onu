@@ -100,7 +100,7 @@ Object.assign(TEXT.dilemmas, {
 });
 // ---- the notebook: what somebody who wants to fix the world writes down at night. One entry a month
 TEXT.accords.cheque9 = 'Pay from New York';
-TEXT.notes9 = { echo: { signed: d => `You signed it in ${d}`, said: d => `You answered in ${d}` }, title: 'Notebook', all: 'The whole notebook',
+TEXT.notes9 = { back: 'Earlier months', next: 'Later months', echo: { signed: d => `You signed it in ${d}`, said: d => `You answered in ${d}` }, title: 'Notebook', all: 'The whole notebook',
   first: ['The office is on the thirty-eighth floor. At night you see the lights of four boroughs, and none of the places that the telegrams come from.'],
   accord: { suez: ['The canal will open. On Monday they would not greet each other. On Thursday one lit the other\u2019s cigarette. I must remember that it was possible.'], budapest: ['I have signed for people who were not in the room. I hope that I heard them well.'], algiers: ['Nobody will write about Rome. Two men who do not exist for each other have agreed on a date.'], nicosia: ['Three signatures, for an island that you can cross in a morning.'], damascus: ['They have signed about Syria, without Syria. It has stopped a war. Both things are true.'], jakarta: ['Two men born in the same city, on the two sides of a war. One of them borrowed the other\u2019s pen.'] },
   sold: ['There was an empty chair in Vienna, and I behaved as if it were only a chair.'],

@@ -792,7 +792,7 @@ body[data-tall="1"] #top{opacity:0}.rcm .rc s.un9{background:repeating-linear-gr
 .lok9{opacity:1!important}.ball.lok9 b,.opt.lok9 b{color:var(--k6)!important}.ball.lok9 .orb{border-style:dashed!important;opacity:.65}.nd9{color:var(--b1)!important;font-weight:600}.tree .ball.lok9 b{color:var(--k9)!important}.tree .nd9,.ta .lok9 small{color:var(--b4)!important}.opt.lok9{border-style:dashed!important;background:none!important}.ta-p .lok9 small{display:block;font:500 15px Bar;color:var(--k6)!important}.ta-p button.lok9{color:var(--k6);text-align:left}.ta-o h4 .lok9{color:var(--k6)!important}
 .pop .nd9{color:var(--b4)!important}.pop .opt.lok9 b{color:var(--k7)!important}
 .qd-m{background-color:var(--p1)!important}.fp-tray .qd-m p{font:italic 400 21px/1.36 Press;margin:8px 0 4px;color:var(--k2)}.qd-m .link{margin-top:6px}.qd-e{color:var(--b1)!important}
-.sheet.qd-b{width:820px;background:var(--p1);color:var(--k2);padding:34px 48px 40px}.qd-b h1{color:var(--k1)}.qd-b ol{list-style:none;margin:20px 0 0;padding:0}.qd-b:has(.qd-2){width:1180px}.qd-b ol.qd-2{columns:2;column-gap:52px}.qd-tabs{display:flex;gap:36px;margin:14px 0 0}.qd-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:6px 0 8px;font:600 19px Bar;color:var(--b1);text-align:left}.qd-tabs button em{display:block;font:400 15px Bar;color:var(--k6)}.qd-tabs .on{color:var(--k1);border-color:var(--u1)}.qd-b li{break-inside:avoid;padding:0 0 16px;margin-bottom:14px;border-bottom:1px solid #0b0c0d26}.qd-b li b{font:600 15px Bar;color:var(--k6)}.qd-b li p{font:italic 400 19px/1.36 News;margin-top:4px}
+
 .desp.qd-a>.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.desp.qd-a::after{background:linear-gradient(90deg,#0b0c0df2 0,#0b0c0dd9 55%,#0b0c0d8c 100%)}.qd-i{position:absolute;z-index:3;left:120px;top:0;bottom:0;width:860px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.qd-i h4{font:600 19px Bar;color:var(--b4)}.qd-i h1{font:400 74px/1.05 News;color:#fff;margin:6px 0 22px}.qd-s{font:italic 400 28px/1.36 News;color:var(--k9);text-wrap:pretty}.qd-i .big{min-width:240px}
 .qd-l .ask{display:flex;justify-content:space-between;align-items:center;min-height:0;padding:7px 0}.qd-p{display:flex;gap:4px}.qd-p i{width:16px;height:7px;box-shadow:inset 0 0 0 1px var(--k6)}.qd-p i.o{background:var(--k9);box-shadow:none}.qd-p.hit i.o{background:var(--ts)}.qd-c{display:block;margin:-2px 0 8px 52px;font-size:17px}.qd-k{margin:0 60px 0 auto;align-self:center}
 .fp-tray .qd-m .link{color:var(--b1)}.desp.qd-a>.foto{border:0;box-shadow:none;outline:0;margin:0}
@@ -805,7 +805,7 @@ body[data-tall="1"] #top{opacity:0}.rcm .rc s.un9{background:repeating-linear-gr
 
 /* a letter from a representative: the photograph beside the title */
 .qd-f{float:right;width:64px;height:78px;margin:0 0 6px 16px;overflow:hidden}.qd-f>*{display:block;width:100%!important;height:100%!important;object-fit:cover;object-position:50% 12%}.qd-w::after{content:'';display:block;clear:both}
-.qd-b li>.qd-from{font-style:normal;font-size:19px;color:var(--k4);border-left:2px solid var(--p3);padding-left:14px;margin:10px 0 4px}.qd-b li>.qd-from>b{display:block;font:600 15px Bar;color:var(--k6);margin:0 0 2px}
+
 
 /* the last page: those who are no longer in the team, one line each */
 .fp-crew .gn9{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #0b0c0d26;font:400 15px Bar;color:var(--k4);opacity:1}.fp-crew .gn9>:first-child{width:34px!important;height:40px!important;flex:none;overflow:hidden}.fp-crew .gn9 b{font-weight:600;color:var(--k1)}
@@ -972,9 +972,9 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 .rcm .rr:has(.rf0){height:52px}.rcm .rn:has(.rf0){display:flex;align-items:center;gap:12px}.rf0{flex:none;width:60px;height:40px;overflow:hidden;background:#0b0c0d}.rf0 .foto{width:100%;height:100%;border:0;box-shadow:none;filter:grayscale(1) contrast(1.05)}.rcm .rr:has(.rf0) .rc s{max-height:none;left:24%;right:24%;-webkit-mask:repeating-linear-gradient(0deg,#000 0 10px,transparent 10px 13px);mask:repeating-linear-gradient(0deg,#000 0 10px,transparent 10px 13px)}.rcm .rr.sm .rc s{left:24%;right:24%}
 .qd-i h4{color:var(--p3)}
 /* the notebook: a photograph and a few lines for each month */
-.sheet.qd-b{width:1000px;box-sizing:border-box}.qd-b ol.nq0{columns:1;list-style:none;padding:0;margin:0}.nq0>li{display:grid;grid-template-columns:168px 1fr;gap:26px;align-items:center;padding:14px 0;border-top:1px solid #0b0c0d2e;border-bottom:0;break-inside:auto}.nq0>li:first-child{border-top:0}.nq0 figure{margin:0;height:100px;overflow:hidden;background:#0b0c0d}.nq0 .foto{width:100%;height:100%;border:0;box-shadow:none;filter:grayscale(1) contrast(1.05)}.nq0 li p{font-size:22px;line-height:1.34;margin:4px 0 0}.nq0 .qd-from{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;margin-top:9px;font-size:19px}.nq0 .qd-from .face{width:34px;height:41px}.nq0 .qd-from b{display:block}
-.sheet.qd-b{padding-bottom:18px;overflow-y:auto;scrollbar-width:thin}.nq0>li{margin:0;padding:10px 0}.nq0 figure{height:92px}.nq0 .qd-from{border:0!important;padding:0!important}.qd-b ol.nq0{margin-top:10px}
-.nq0:has(.qd-from)>li{padding:7px 0}.nq0:has(.qd-from) figure{height:80px}.nq0:has(.qd-from) li p{font-size:20px;line-height:1.28;margin-top:2px}.nq0:has(.qd-from) .qd-from{font-size:17px!important;margin-top:5px!important}.sheet.qd-b:has(.qd-from){width:1160px;padding-top:20px}
+
+
+
 /* the General Assembly: quiet colours, sure votes filled in and probable ones only outlined */
 .ga{--g5:#9ccfae;--g4:#6fae88;--r4:#d98a86;--r3:#b04a48}
 .ga .dk.y,.ga .dk.m-y{background:#4f9a72d9;box-shadow:inset 0 0 0 1px #9ccfae}.ga .dk.n,.ga .dk.m-n{background:#a03e3dd9;box-shadow:inset 0 0 0 1px #d98a86}
@@ -1043,3 +1043,43 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 .fp-page .fp-lead:has(.fp-tr):not(:has(.fp-fronts,.fp-more)) .foto{aspect-ratio:1.85}
 /* a plan that helps is not drawn as a threat */
 .doors .mt-r:has(.up):not(:has(.dn)) .face{box-shadow:0 0 0 1px var(--g3)}
+/* the line under the name of a pillar can be read on the blue of the chosen tab too */
+.tb9.on em{color:#fff!important}
+/* what cannot be clicked in the calendar has a frame of its own, without the white of a button */
+.tl9 div.it9{box-shadow:inset 0 0 0 1px #0b0c0d29}
+/* a war that breaks out, is prevented or ends: a scene of its own over everything */
+#mark:has(.big9){top:0;bottom:0;display:block;z-index:40;pointer-events:auto}.big9{animation:big0 .7s both}.big9>.foto{animation:big1 16s both linear;transform-origin:62% 45%}
+@keyframes big0{from{opacity:0}}@keyframes big1{to{transform:scale(1.07)}}
+.desp.qd-a.big9.b::before{background:linear-gradient(180deg,#7a3a2e8c,#3a2c2e99)}
+.big9 .qd-i h1{margin-bottom:18px}.big9 .qd-s{font-style:normal;max-width:760px;margin:0}
+.big9 .qd-e{display:flex;gap:26px;margin:26px 0 0;font:600 21px/1.2 Bar}.big9 .qd-e i{font-style:normal}.big9 .qd-e .up{color:var(--g4,#7fd8a0)}.big9 .qd-e .dn{color:var(--r4,#ff9a97)}
+.big9 .qd-h{font:500 19px/1.3 Bar;color:var(--k8);margin:14px 0 0}.big9 .gold.big{margin-top:36px;min-width:240px}
+.desp.big9 .qd-e i{position:static;inset:auto;width:auto;height:auto;filter:none;background:none;opacity:1;color:var(--ef)}.big9 .qd-e .up{--ef:#86dca6}.big9 .qd-e .dn{--ef:#ff9d99}
+.desp.qd-a.big9.g>.foto{filter:grayscale(1) brightness(1.34) contrast(1.02)}.desp.qd-a.big9.g::before{background:linear-gradient(180deg,#5d86a899,#8a7a5c8c)}
+.desp.qd-a.big9::after{background:linear-gradient(90deg,#0b0c0deb 0,#0b0c0db0 42%,#0b0c0d14 88%)}
+@media (prefers-reduced-motion:reduce){.big9,.big9>.foto{animation:none}}
+.desp.qd-a.big9.g>.foto{filter:grayscale(1) contrast(.84) brightness(.86)}.desp.qd-a.big9.g::before{background:linear-gradient(180deg,#4f7396b3,#a88350a6 78%)}
+/* the night on which everything is lost */
+.fl9 .qd-s+.qd-s{margin-top:16px;color:var(--k9)}.desp.qd-a.fl9.b::before{background:linear-gradient(180deg,#3d4a5cb3,#5a3a30a6)}
+/* an agreement in the panel: its state goes under its name, in one line */
+.mt-d{grid-template-columns:1fr 78px;gap:2px 12px;padding:7px 0 8px}.mt-d em,.mt-d em.am{grid-column:1;grid-row:2;display:block;padding:0;background:none;box-shadow:none}.mt-d .qd-p{grid-column:2;grid-row:1/3}
+/* the record: the bars of one crisis do not touch those of the next */
+.rcm .rr:has(.rf0) .rc s{transform:scaleY(.78);transform-origin:50% 100%;bottom:6px}
+/* an open map menu makes room for the action tree */
+[data-tree="1"] .legend{opacity:0;pointer-events:none}[data-tree="1"] .legend *{pointer-events:none}.legend{transition:opacity .2s}[data-tree="1"] #tools .modes button.on{background:none;color:var(--p2)}
+.tree .info,.tree .info *{text-wrap:balance}
+/* somebody arrives somewhere: a small card, with their face */
+.cap.wd9.ar99{width:max-content;min-width:480px;max-width:760px}.wd9.ar99 .wf9 .face{width:62px;height:75px;object-fit:cover}
+/* the opening speaks with the same letter as every other scene */
+.in-l h1{font:400 50px/1.16 News;letter-spacing:0;max-width:900px;text-shadow:0 2px 18px #000c}.in-l p{font:600 19px/1.2 Bar;color:var(--p3)}
+.in-t:has(.in-f) .in-l{width:620px}
+.in-t .in-f .face{margin-left:auto;margin-right:auto}
+/* the record: a strip of photographs, one for each month */
+.rcm .rr.fm9{height:66px;border-top:0;margin-bottom:4px}.rr.fm9 .rc{border-left:1px solid #ffffff14;padding:5px 3px;box-sizing:border-box;background:#14181b}.rr.fm9 .rc.nw{box-shadow:inset 0 0 0 3px var(--u1)}.fmp{display:block;width:100%;height:100%;overflow:hidden}.fmp .foto{width:100%;height:100%;border:0;box-shadow:none;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+/* the notebook, open at the last months: two ruled pages, photographs stuck on them, and pages that turn */
+.sheet.nb9{width:1360px;box-sizing:border-box;padding:0;min-height:700px;display:flex;flex-direction:column;color:var(--k2);background:linear-gradient(90deg,transparent calc(50% - 46px),#2a241826 calc(50% - 8px),#2a241859 50%,#2a241826 calc(50% + 8px),transparent calc(50% + 46px)),repeating-linear-gradient(#0000 0 35px,#4a6a8a2b 35px 36px) 0 24px,#e4dfd1;box-shadow:0 0 0 1px #0b0c0d40,8px 10px 0 -3px #c9c3b2,-8px 10px 0 -3px #c9c3b2,0 30px 70px #000a}
+.nb-h{display:flex;justify-content:space-between;align-items:center;padding:26px 44px 0 60px}.nb9 .nb-h h1{font:italic 400 36px/1 News;color:var(--k1);margin:0}
+.nb-p{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:88px;padding:18px 60px 22px}.nb-p ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:26px}.nb-p li{display:grid;grid-template-columns:172px 1fr;gap:26px;align-items:start}
+.nb-p figure{margin:6px 0 0;padding:7px;height:104px;box-sizing:content-box;background:#f4f2ea;box-shadow:0 2px 7px #0000004d;transform:rotate(-1.4deg)}.nb-p li:nth-child(2n) figure{transform:rotate(1.1deg)}.nb-p ol+ol li:nth-child(2n+1) figure{transform:rotate(.8deg)}.nb-p figure .foto{width:100%;height:100%;border:0;box-shadow:none;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.nb-p b{font:600 17px/1.2 Bar;color:var(--k5)}.nb-p p{font:italic 400 22px/1.32 News;margin:4px 0 0;text-wrap:pretty}.nb-p .nb-w{display:grid;grid-template-columns:38px 1fr;gap:12px;font:400 19px/1.28 News;margin-top:11px;padding:9px 12px;background:#f4f2eacc;box-shadow:0 1px 3px #00000033}.nb-w .face{width:38px;height:46px}.nb-w b{display:block;margin-bottom:2px}
+.nb-n{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 48px 20px;font:500 17px Bar;color:var(--k4)}.nb-n span{min-width:300px;text-align:center}.nb-t{width:44px;height:36px;border:0;background:none;display:grid;place-items:center}.nb-t u{width:11px;height:11px;border:solid var(--b1);border-width:3px 3px 0 0;transform:rotate(45deg)}.nb-t u.lf9{transform:rotate(-135deg)}.nb-t:disabled{opacity:.25}.nb-t:not(:disabled):hover{background:#1f78c826}
