@@ -223,7 +223,7 @@ window.CONFIG = {
   calendar_most: { value: 3, min: 1, max: 6, step: 1, label: 'Requests from the world open at once, at most' },
   // --- how hard: each value is added once in a harsh game, and taken away once in a calm one
   hard_chance: { value: 0.07, min: 0, max: 0.2, step: 0.01 }, // chance of success of everything you try
-  hard_budget: { value: 15, min: 0, max: 40, step: 5 },       // $ million less on the first day
+  hard_budget: { value: 10, min: 0, max: 40, step: 5 },       // $ million less on the first day
   hard_tension: { value: 1, min: 0, max: 3, step: 1 },
   hard_plots: { value: 0.25, min: 0, max: 0.5, step: 0.05 },  // chance of a plan of the powers
   // --- the oath: what you swear on the first morning

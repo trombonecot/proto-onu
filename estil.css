@@ -1236,3 +1236,8 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 #modal .ta-tri .r .ta-c p{display:flex;font-size:15px;line-height:1.15;margin-top:3px}#modal .ta-tri .r .ta-q,#modal .ta-tri .r .ta-c>div{min-width:0}
 /* photographs with people: however wide the cut, the heads stay in (409) */
 img[src$="/n_refugees.jpg"]{object-position:50% 0!important}img[src$="/n_mexico.jpg"]{object-position:50% 0!important}img[src$="/ag_unef.jpg"]{object-position:50% 4%!important}img[src$="/l_helmets.jpg"]{object-position:50% 4%!important}img[src$="/algiers_3.jpg"]{object-position:50% 4%!important}img[src$="/damascus_3.jpg"]{object-position:50% 8%!important}img[src$="/l_photos.jpg"]{object-position:50% 8%!important}img[src$="/w7.jpg"]{object-position:50% 8%!important}img[src$="/ag_ecosoc.jpg"]{object-position:50% 8%!important}img[src$="/l_olympics.jpg"]{object-position:50% 10%!important}img[src$="/budapest_3.jpg"]{object-position:50% 10%!important}img[src$="/n_flu.jpg"]{object-position:50% 10%!important}img[src$="/ag_chr.jpg"]{object-position:50% 12%!important}img[src$="/ag_who.jpg"]{object-position:50% 12%!important}img[src$="/l_film.jpg"]{object-position:50% 20%!important}img[src$="/l_children.jpg"]{object-position:50% 25%!important}
+/* the name of an agreement just signed, above its table: the table marks the place (412) */
+.ci.up9>svg{display:none}
+/* a budget that neither wins nor loses is not good news: no green (416) */
+#top .rec em.eq9{color:var(--k3)}
+.ey9{font-style:normal;color:var(--k3);font-weight:600}
