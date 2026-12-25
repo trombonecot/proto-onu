@@ -357,7 +357,7 @@ const Sim = (() => {
   }
   // somebody leaves for good, and three people wait for a call
   function part(s, a, how) {
-    const g = s.agents[a]; if (!g) return; s.gone = (s.gone || []).concat({ a, how, turn: s.turn, at: g.at, lvl: g.lvl }); delete s.agents[a]; if (how === 'died') s.fell = a;
+    const g = s.agents[a]; if (!g) return; s.gone = (s.gone || []).concat({ a, how, turn: s.turn, at: g.at, lvl: g.lvl, since: g.since || 1 }); delete s.agents[a]; if (how === 'died') s.fell = a;
     const pool = Object.keys(AGENTS).filter(x => x !== 'hammarskjold' && !s.agents[x] && !s.gone.some(y => y.a === x)), out = [], take = l => { if (l.length) { const x = l[Math.floor(roll(s) * l.length)]; out.push(x); pool.splice(pool.indexOf(x), 1); } };
     take(pool.filter(x => AGENTS[x].home === AGENTS[a].home)); while (out.length < 3 && pool.length) take(pool); s.cands = out.length ? out : null;
   }

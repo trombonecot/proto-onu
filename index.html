@@ -257,7 +257,8 @@ function home9() { if (far9) for (const k of ['tx', 'tz', 'td']) if (k in far9) 
 let back = null; // where the map was before a tree opened
 function restore() { if (back) { World.view.tx = back[0]; World.view.tz = back[1]; back = null; } }
 // the action tree needs room around the place it opens on
-function room(k) { if (!World.ready) return; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 370), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(414, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } }
+let frame9 = null; // a place opened while the camera was still coming down: it is framed again when the camera arrives
+function room(k) { if (!World.ready) return; frame9 = Math.abs(World.view.d - World.view.td) > 0.6 ? k : null; const z = UI.zoom, p = World.project(PLACES[k][0], PLACES[k][1]), W = innerWidth / z + (state.res ? 0 : 370), H = innerHeight / z, x = p[0] / z, y = p[1] / z, nx = Math.max(300, Math.min(W - 900, x)), ny = Math.max(414, Math.min(H - 370, y)); if (nx !== x || ny !== y) { if (!back) back = [World.view.tx, World.view.tz]; World.nudge(p[0], p[1], nx * z, ny * z); } }
 // bring an agent into view when they are off the screen
 function seek(a) { if (!World.ready) return; const k = state.sim.agents[a].at, p = World.project(PLACES[k][0], PLACES[k][1]); if (p[0] < 40 || p[0] > innerWidth - 60 || p[1] < 140 * UI.zoom || p[1] > innerHeight - 200 * UI.zoom || p[2] > 1) { back = null; World.fly(PLACES[k][0] + (PLACES[k][3] === 'am' || k === 'newyork' ? -8 : -6), PLACES[k][1] - 3, 105); }
   else { const edge = (document.getElementById('left').offsetHeight ? 790 : 500) * UI.zoom; if (p[0] < edge && p[1] > 300 * UI.zoom) { back = null; World.nudge(p[0], p[1], edge + 90 * UI.zoom, p[1]); } } } // the file on the desk must not cover them
@@ -415,7 +416,7 @@ function step() {
       if (q.t > w) { q.t = 0; if (!at) { q.step = 'done'; sfx(state.sim.vote.asm.pass ? 'solved' : 'bad'); if (state.sim.vote.asm.pass) sfx('applause'); } else { if (q.shown % 2 === 0 || at.v === 'n') sfx({ y: 'yes', n: 'no', a: 'abstain' }[at.v]); q.shown++; } dirty = true; }
     }
   }
-  walk(); World.update(STEP); if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? Math.max(state.sim.tension / tune.tension_max, Sim.wars(state.sim).length ? 0.72 : 0) : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
+  walk(); World.update(STEP); if (frame9 && Math.abs(World.view.d - World.view.td) <= 0.6) { const k = frame9; frame9 = null; if (state.place === k && planning()) room(k); } if (audio && !muted) { const c = scene === 'play' && state.sim.phase === 'council' && state.council, w = c ? c.asm && c.asm.step !== 'done' ? 'hall' : c.told ? 'map' : 'council' : scene === 'over' || scene === 'results' ? 'end' : scene === 'intro' || scene === 'team' || scene === 'play' && UI.talking(state) ? 'room' : 'map'; Sound.scene(w); Sound.update(state.sim ? Math.max(state.sim.tension / tune.tension_max, Sim.wars(state.sim).length ? 0.72 : 0) : 0.3, w, c && c.asm && state.sim.vote.asm ? c.asm.shown / state.sim.vote.asm.list.length : 0); }
 }
 let last, acc = 0, slow = 0, frames = 0;
 function tick() {

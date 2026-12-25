@@ -116,11 +116,11 @@ const AGENTS = {
 };
 // the opening, shot by shot: where the camera looks, how high it starts and ends, how it drifts, for how long, and what lies on the screen
 const SHOTS = [
-  { at: [-73.9, 40.2], d: [92, 38], move: [0.5, -0.3], secs: 7.5, sound: 'ring' },
-  { at: [31, 31.6], d: [60, 38], move: [0.7, 0.2], secs: 7.5, pic: 'suez', sound: 'plane' },
-  { at: [18.4, 47.2], d: [54, 36], move: [0.5, 0.2], secs: 8, pic: 'budapest', sound: 'telex' },
-  { at: [-22, 26], d: [130, 190], move: [0, 0], secs: 7.5, five: true, sound: 'stamp' },
-  { at: [-73.9, 40.2], d: [62, 35], move: [0.3, 0.1], secs: 6.5, sound: 'ring' },
+  { at: [-73.9, 40.2], d: [92, 38], move: [0.5, -0.3], secs: 7.5, pic: 'arxiu/quiet', sound: 'ring' },
+  { at: [31, 31.6], d: [60, 38], move: [0.7, 0.2], secs: 7.5, pic: 'arxiu/suez_3', sound: 'plane' },
+  { at: [18.4, 47.2], d: [54, 36], move: [0.5, 0.2], secs: 8, pic: 'fotos/budapest', sound: 'telex' },
+  { at: [-22, 26], d: [130, 190], move: [0, 0], secs: 7.5, pic: 'sales/council', five: true, sound: 'stamp' },
+  { at: [-73.9, 40.2], d: [62, 35], move: [0.3, 0.1], secs: 6.5, pic: 'arxiu/ag_field', sound: 'ring' },
 ];
 const HOMES = ['am', 'eu', 'me', 'af', 'as']; // the parts of the world, from left to right on the board
 const TEAM = ['hammarskjold', 'sandvik', 'iriarte', 'lacasse', 'haddad']; // a balanced one, for a quick start

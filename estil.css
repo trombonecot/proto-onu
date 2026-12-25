@@ -966,3 +966,52 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 /* the same screen as before: it does not come in again */
 #modal.same9 :is(.sheet,.desp,.conv,.ta){animation:none}
 .ta:not(.ta-tri) .ta-tb>section{align-content:start;padding-top:70px;box-sizing:border-box}
+/* the file of a crisis: what each side wants, in sight */
+.sheet.fil9 .ctx9 .wd0{display:block;margin:0}.wd0 dt{font:600 19px/1.2 Bar;color:var(--k1);margin:12px 0 2px}.wd0 dt:first-child{margin-top:8px}.wd0 dd{margin:0;font:400 19px/1.3 News;color:var(--k3);text-wrap:pretty}
+/* the record: a photograph for each crisis, and its level in steps, as on the map */
+.rcm .rr:has(.rf0){height:52px}.rcm .rn:has(.rf0){display:flex;align-items:center;gap:12px}.rf0{flex:none;width:60px;height:40px;overflow:hidden;background:#0b0c0d}.rf0 .foto{width:100%;height:100%;border:0;box-shadow:none;filter:grayscale(1) contrast(1.05)}.rcm .rr:has(.rf0) .rc s{max-height:none;left:24%;right:24%;-webkit-mask:repeating-linear-gradient(0deg,#000 0 10px,transparent 10px 13px);mask:repeating-linear-gradient(0deg,#000 0 10px,transparent 10px 13px)}.rcm .rr.sm .rc s{left:24%;right:24%}
+.qd-i h4{color:var(--p3)}
+/* the notebook: a photograph and a few lines for each month */
+.sheet.qd-b{width:1000px;box-sizing:border-box}.qd-b ol.nq0{columns:1;list-style:none;padding:0;margin:0}.nq0>li{display:grid;grid-template-columns:168px 1fr;gap:26px;align-items:center;padding:14px 0;border-top:1px solid #0b0c0d2e;border-bottom:0;break-inside:auto}.nq0>li:first-child{border-top:0}.nq0 figure{margin:0;height:100px;overflow:hidden;background:#0b0c0d}.nq0 .foto{width:100%;height:100%;border:0;box-shadow:none;filter:grayscale(1) contrast(1.05)}.nq0 li p{font-size:22px;line-height:1.34;margin:4px 0 0}.nq0 .qd-from{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;margin-top:9px;font-size:19px}.nq0 .qd-from .face{width:34px;height:41px}.nq0 .qd-from b{display:block}
+.sheet.qd-b{padding-bottom:18px;overflow-y:auto;scrollbar-width:thin}.nq0>li{margin:0;padding:10px 0}.nq0 figure{height:92px}.nq0 .qd-from{border:0!important;padding:0!important}.qd-b ol.nq0{margin-top:10px}
+.nq0:has(.qd-from)>li{padding:7px 0}.nq0:has(.qd-from) figure{height:80px}.nq0:has(.qd-from) li p{font-size:20px;line-height:1.28;margin-top:2px}.nq0:has(.qd-from) .qd-from{font-size:17px!important;margin-top:5px!important}.sheet.qd-b:has(.qd-from){width:1160px;padding-top:20px}
+/* the General Assembly: quiet colours, sure votes filled in and probable ones only outlined */
+.ga{--g5:#9ccfae;--g4:#6fae88;--r4:#d98a86;--r3:#b04a48}
+.ga .dk.y,.ga .dk.m-y{background:#4f9a72d9;box-shadow:inset 0 0 0 1px #9ccfae}.ga .dk.n,.ga .dk.m-n{background:#a03e3dd9;box-shadow:inset 0 0 0 1px #d98a86}
+.ga .dk.m-u.ly9{background:#4f9a7226;box-shadow:inset 0 0 0 2px #6fae88b3}.ga .dk.m-u.ln9{background:#a03e3d26;box-shadow:inset 0 0 0 2px #c06a67b3}
+.ga .ky0{display:flex;justify-content:center;gap:30px;margin:26px 0 0;font:500 17px/1 Bar;color:#d3dade}.ky0 span{display:flex;align-items:center;gap:10px}.ga .ky0 .dk{position:static;translate:none;width:34px;height:17px;pointer-events:none}
+.tg0{position:absolute;translate:-50% calc(-100% - 7px);z-index:4;background:#fff;color:#0b0c0d;font:600 17px/1 Bar;padding:5px 9px 6px;white-space:nowrap;pointer-events:none}
+.ga .scale{background:#ffffff1f}.ga .scale .sc.y{background:#5fa37d}.ga .scale .sc.n{background:#a84543;margin-left:auto}.ga .scale .sc{transition:width .25s}.ga{--ve:#d98a86}.ga .nums .y b{color:var(--g5)}
+/* the Security Council: the room has light, and the votes the same quiet colours as in the Assembly */
+.cc{--g5:#9ccfae;--g4:#6fae88;--r4:#d98a86;--r3:#b04a48;--ve:#c96f6b}
+.cc .pic9{filter:grayscale(.25) contrast(1) brightness(1.75)}.arena.cc.won .pic9{filter:grayscale(.2) brightness(1.95)}.arena.cc.lost .pic9{filter:grayscale(.6) brightness(1.05)}
+.cc .dim{background:radial-gradient(330px 250px at 1120px 610px,#0b0c0dc4 0,#0b0c0d80 60%,#0b0c0d00 100%),linear-gradient(90deg,#0b0c0dcc 0 420px,#0b0c0d80 600px,#0b0c0d00 800px),linear-gradient(270deg,#0b0c0dd9 0 540px,#0b0c0da0 660px,#0b0c0d00 820px),linear-gradient(180deg,#0b0c0dcc 0 170px,#0b0c0d00 340px),linear-gradient(0deg,#0b0c0dd9 0 170px,#0b0c0d00 330px)}
+.cc .tab .mb>span:last-child{background:#0b0c0dd9;padding:3px 7px 4px;text-shadow:none;margin-top:3px}.cc .side .hint{font-weight:500;color:#d3dade}
+.cc .tab .mb>span:last-child{white-space:nowrap;width:max-content;align-self:center;justify-self:center}
+/* the opening: an archive photograph on the right that comes closer slowly, and melts into the map */
+.in-w{position:absolute;right:0;top:86px;bottom:86px;width:66%;margin:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent 0,#000 46%);mask:linear-gradient(90deg,transparent 0,#000 46%);animation:in 1.6s .2s both}
+.in-w img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.06) brightness(.86);animation:inz var(--s) linear both}
+@keyframes inz{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+.in-l{width:780px}.in-l h1{font-size:44px;line-height:1.18}.in-l p{color:#d3dade}
+.in-f{left:auto;right:110px;top:auto;bottom:128px;gap:16px}.in-f .face,.in-t .in-f .face{width:76px;height:92px}.in-f b{font-size:17px;margin-top:8px}.in-f .flg{margin-right:6px}
+.in-t:has(.in-f) .in-w img{filter:grayscale(.25) brightness(1.5)}
+.in-f{gap:0}.in-f span{width:128px}.in-w{-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 52%);mask-image:linear-gradient(90deg,transparent 4%,#000 52%)}.in-w::after{content:"";position:absolute;inset:auto 0 0;height:300px;background:linear-gradient(0deg,#0b0c0dcc,#0b0c0d00)}
+/* the offices: evening blue in the window, and the warm light of the lamps */
+.room9:has(.of9){isolation:isolate}.room9:has(.of9)::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;background:radial-gradient(250px 420px at 30.2% 34%,#c08a50a6 30%,#c08a5000 100%),radial-gradient(250px 420px at 70.8% 34%,#c08a50a6 30%,#c08a5000 100%),radial-gradient(300px 190px at 7% 68%,#c08a5099,#c08a5000 100%),linear-gradient(180deg,#34587f8c,#2a425c8c)}.room9:has(.of9)::after{z-index:2}
+/* somebody leaves: first who it was, and then who comes */
+.sheet.hir9{width:1440px;padding:0 36px 30px 0;display:grid;grid-template-columns:330px 1fr;grid-template-rows:auto 1fr;column-gap:36px}
+.bye0{grid-row:1/3;background:#14181b;color:#e3e6e8;padding:36px 32px;display:flex;flex-direction:column}.bye0 .face{width:112px;height:134px;border:1px solid #ffffff40;filter:grayscale(1)}.mor0 .bye0 .face{border:0;box-shadow:0 0 0 4px #14181b,0 0 0 5px #ffffff80}
+.bye0 h1{font:600 36px/1.08 Bar!important;color:#fff!important;margin:22px 0 10px}.bye0>p{font:400 21px/1.35 News;color:#d3dade}
+.bye0 dl{margin:24px 0 0;border-top:1px solid #ffffff2e}.bye0 dt{font:500 17px Bar;color:#a9b2b8!important;margin-top:13px}.bye0 dd{margin:2px 0 0;font:600 19px Bar;color:#fff}
+.bye0 blockquote{margin:auto 0 0;padding-top:20px;font:italic 400 21px/1.38 News;color:#fff}.bye0 blockquote b{display:block;font:500 17px/1.25 Bar;color:#a9b2b8;margin-bottom:7px}
+.hq0{font:600 28px/1.1 Bar;color:var(--k1);margin:36px 0 0;padding-bottom:14px;border-bottom:1px solid #0b0c0d38}
+.hir9 .hg9 section{padding:0 20px}.hir9 .hg9 section:first-child{padding-left:0}.hir9 .hg9 section:last-child{padding-right:0}
+.sheet.hir9{padding-bottom:0}.hir9 .hg9{margin-bottom:30px}.sheet .bye0 dl{display:block}.sheet .bye0 dt{width:auto}.sheet .bye0 dd{font-size:19px;white-space:nowrap}
+/* the end: the hall in its own colours, darker after a defeat, and buttons as wide as the column */
+.desp.fin{filter:brightness(1.15)}.desp.fin::after{background:linear-gradient(0deg,#0b0c0dd9,#0b0c0d80 60%,#0b0c0dcc)}.desp.fin.lost{filter:grayscale(.75) brightness(.9)}
+.e2 .bts{display:flex;gap:10px;width:100%;box-sizing:border-box}.e2 .bts button{flex:1 1 auto;padding-left:14px;padding-right:14px;margin:0;white-space:nowrap}
+/* a member asks for the floor in the Council: two cards that can be chosen */
+.cc .side .te-q{display:grid;gap:10px;border:0;padding:0;margin-top:16px}.cc .side .te-q .opt{position:relative;display:block;width:100%;box-sizing:border-box;text-align:left;background:#f4f6f7;border:0;border-left:4px solid var(--b2);padding:13px 38px 14px 16px;color:var(--k2)}
+.cc .side .te-q .opt b{display:block;font:600 21px/1.2 Bar;color:var(--k1)}.cc .side .te-q .opt::after{content:"";position:absolute;right:17px;top:50%;width:9px;height:9px;border:solid var(--b2);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.cc .side .te-q .opt:is(:hover,:focus-visible,.foc){background:#fff;box-shadow:0 0 0 3px var(--b2)}.cc .side .te-q .opt strong{display:block;margin-top:2px;font-size:19px}
+.e2 .bts button{padding-left:8px;padding-right:8px;font-size:19px;min-width:0}
