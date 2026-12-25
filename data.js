@@ -150,6 +150,7 @@ const HOUSES = { geneva: ['unhcr', 'who', 'ece', 'ilc'], rome: ['fao'], paris: [
 const ORDERS = ['hold', 'push', 'protect']; // what a mission is told to do
 // which of the offices of tools3d/despatxos.py each ambassador receives you in
 // What each ambassador sees from the window (assets/sales/v_*.jpg); without a view of their own, that of the room
+const SKY = { cairo: .78, danube: .66, lima: .68, moscow: .66, se: .8, syd: .68, tropic: .78, uk: .95 }; // how much each photograph is darkened, so that every window has the same light
 const VIEW = { US: 'us', AU: 'syd', UK: 'uk', FR: 'fr', SE: 'se', BE: 'se', YU: 'danube', PE: 'lima', CO: 'lima', IR: 'cairo', IQ: 'cairo' };
 const OFFICE = { US: 'washington', UK: 'london', AU: 'london', FR: 'paris', BE: 'north', SE: 'north', SU: 'moscow', YU: 'moscow', CU: 'tropic', PE: 'tropic', CO: 'tropic', PH: 'tropic', CN: 'tropic', IR: 'east', IQ: 'east' };
 // the treaty that you write yourself: the pillar it adds to, and the seven countries it needs

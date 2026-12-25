@@ -832,7 +832,7 @@ body[data-tall="1"] #top{opacity:0}.rcm .rc s.un9{background:repeating-linear-gr
 .lp9 i{position:static;filter:none}.lp9 article{min-height:560px}
 .lp-r .vs .up{color:var(--g1)!important}
 /* what the budget has just gained or lost: beside the figure, not over the line of the month */
-#top .recs .rec:first-child .chg{left:116px;top:25px;bottom:auto;min-width:0;padding:2px 4px;background:none!important}
+#top .recs .rec:first-child .chg{left:128px;top:-3px;bottom:auto;min-width:0;padding:2px 4px;background:none!important}
 .pc-l .on9{font:500 15px/1.2 Bar;color:var(--g4);white-space:nowrap}.pc-l.in9{margin-top:0;padding-top:0}
 .nt9 .lp-r{flex:none;max-width:760px;width:100%;margin-top:34px}.nt9 .lp-r .up{color:var(--g1)!important}.nt9 h4{color:var(--k8)}.lp-r .vs i{position:static;filter:none;font-style:normal;margin-right:12px}.nt9 .lp-r i,.lp9 .vs i{position:static;filter:none}
 .lp-r .vs .dn{color:var(--r2)!important}
@@ -1015,3 +1015,31 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 .cc .side .te-q .opt b{display:block;font:600 21px/1.2 Bar;color:var(--k1)}.cc .side .te-q .opt::after{content:"";position:absolute;right:17px;top:50%;width:9px;height:9px;border:solid var(--b2);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
 .cc .side .te-q .opt:is(:hover,:focus-visible,.foc){background:#fff;box-shadow:0 0 0 3px var(--b2)}.cc .side .te-q .opt strong{display:block;margin-top:2px;font-size:19px}
 .e2 .bts button{padding-left:8px;padding-right:8px;font-size:19px;min-width:0}
+/* the scenes told over a photograph: night light, and answers that look like answers */
+.desp.qd-a{isolation:isolate}.desp.qd-a>.foto{filter:grayscale(1) brightness(1.12) contrast(1.05)}.desp.qd-a::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:color;background:linear-gradient(180deg,#34587f99,#2a425c99)}.desp.qd-a::after{z-index:2;background:linear-gradient(90deg,#0b0c0df2 0,#0b0c0dbf 48%,#0b0c0d33 100%)}
+.desp.qd-a:has(.nt9)::before{background:radial-gradient(560px 460px at 66% 38%,#c98a48b3 20%,#c98a4800 100%),linear-gradient(180deg,#34587f99,#2a425c99)}
+.qd-i h4{margin-bottom:8px}.qd-a .lp-r button{position:relative;border-left-color:var(--b2);padding-right:48px}.qd-a .lp-r button::after{content:"";position:absolute;right:22px;top:50%;width:10px;height:10px;border:solid var(--b2);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.qd-q .qd-u{color:#d3dade}
+.desp.qd-a>.foto{filter:grayscale(1) brightness(.5) contrast(1.15)}.desp.qd-a::after{background:linear-gradient(90deg,#0b0c0de0 0,#0b0c0d99 48%,#0b0c0d00 100%)}.qd-i .qd-s{color:#e3e6e8}.lp-r h4,.qd-i .lp-r+*{color:#d3dade}
+/* the promise of the first month */
+.oa0 b{font:italic 400 26px/1.2 News!important;min-height:63px}.oa0 p{font:500 19px/1.3 Bar!important;color:var(--k3)!important}.oa0 em .up{display:block;position:static;filter:none;font:500 17px/1.3 Bar;color:var(--g1);margin-bottom:5px}.oa0 button{min-height:0!important}
+.qd-a .oa0 em .up{color:var(--g1)!important}
+/* the five places of the team, filled as they are chosen */
+.fv0{display:flex;gap:7px;flex:none}.fv0 i{display:block;width:46px;height:55px;box-sizing:border-box;border:1px dashed #ffffff59}.fv0 i:has(.face){border:0;box-shadow:0 0 0 2px var(--b2)}.fv0 .face{width:100%;height:100%;object-fit:cover;display:block}.fv0 .nw .face{animation:in .35s both}
+/* the menu during play: what can be done on the left, the settings on the right */
+.sheet.mn0{width:1060px;display:grid;grid-template-columns:290px 1fr;gap:0 44px}.mn0>.ht{grid-column:1/3}.mn0 nav{display:flex;flex-direction:column;gap:10px;padding:20px 34px 0 0;border-right:1px solid #0b0c0d38}.mn0 nav button{width:100%;padding:14px 18px;text-align:left;font-size:19px}.mn0 nav .gold{margin-bottom:6px}.mn0 nav p{font:400 17px/1.35 Bar;color:var(--so);margin-top:8px}.mn0 .st0{padding-top:6px;min-height:430px}.mn0 .st0 .ln2{grid-template-columns:150px 1fr}.mn0 .st0 .ln2:first-child{border-top:0!important}
+/* the votes that a line of the text would change, by their new vote */
+.pop .vs .gp0{display:flex;gap:8px;align-items:flex-start;margin-top:6px;color:var(--p3)}.gp0 .vs1{width:18px;height:18px;flex:none;margin-top:1px}.gp0 span{flex:1;font-size:16px;line-height:1.25}
+.bn9 .pv0 .vs1{animation:mkw .2s both;width:24px;height:24px;right:-5px;top:41px}.bn9.n6 .pv0 .vs1{top:33px}.bn9 .pv0 span{color:var(--iv)}
+/* several things explained at once: a light on each */
+#spot.many{box-shadow:none;background:#0b0c0d55;transition:none}
+/* while the first table is explained, the card lies alone over the foot of the table */
+#ui:has(#coach.step.lw9) :is(.ta-hd,.ta-a){visibility:hidden}
+/* the same light in every window, and no line of a card ending in a single word */
+.room9 .vw9{filter:grayscale(1) brightness(calc(var(--sky,1)*1.2)) contrast(1.04)}
+.conv :is(p,em,span,small),.sheet :is(p,em,span,small),.fp-desk p,#coach p,.pop em,.ta p{text-wrap:pretty}
+/* a short piece of news: the photograph takes the room that the words leave */
+.fp-lead:has(.fp-tr):not(:has(.fp-fronts,.fp-more)){grid-template-columns:2.05fr 1fr}.fp-lead:has(.fp-tr):not(:has(.fp-fronts,.fp-more))>div>p:not(.fp-fx){font-size:23px;line-height:1.3;text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.fp-page .fp-lead:has(.fp-tr):not(:has(.fp-fronts,.fp-more)) .foto{aspect-ratio:1.85}
+/* a plan that helps is not drawn as a threat */
+.doors .mt-r:has(.up):not(:has(.dn)) .face{box-shadow:0 0 0 1px var(--g3)}
