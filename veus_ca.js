@@ -477,3 +477,25 @@ CATALA.CAPTIONS = {
   suez_2: 'Port Said després del bombardeig.', suez_3: 'Portaavions britànics davant de Suez.', jakarta_2: 'Un creuer holandès surt a la mar.', jakarta_3: 'Passatgers vinguts d’Indonèsia.', jakarta_4: 'La costa oest de Nova Guinea.', budapest_2: 'Hongaresos que deixen el país a peu.', algiers_2: 'Un carrer d’Alger.', algiers_3: 'Un soldat francès a Algèria.', nicosia_2: 'Soldats britànics a Xipre.', nicosia_3: 'Una marxa a Xipre.', budapest_3: 'Refugiats hongaresos en un tren.', damascus_2: 'Voluntaris a Síria.', damascus_3: 'Un oficial egipci entrena voluntaris a Síria.',
 };
 CATALA.VIEWS = { Paris: 'París', London: 'Londres', Stockholm: 'Estocolm', Cairo: 'El Caire', Moscow: 'Moscou', Havana: 'L’Havana' };
+CATALA.AGAIN.news.patrolled = [x => `${x.A} surt cada nit amb els jeeps blancs ${GRAM.a(x.C)}. En alguns pobles deixen el llum encès.`, x => `${GRAM.a(x.C).replace(/^./, z => z.toUpperCase())}, les patrulles surten amb els fars encesos. Ho ha demanat ${x.A}.`];
+CATALA.AGAIN.news.fail_patrol = [x => `${GRAM.a(x.C).replace(/^./, z => z.toUpperCase())}, la patrulla arriba quan ja s’ha acabat tot. ${x.A} apunta l’hora.`];
+// més maneres de dir el que més es repeteix
+{ const N = CATALA.AGAIN.news, { a, de, el, cap } = GRAM, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('learned', x => `Els ministres ja pregunten per ${x.A}. Hi ha alguna cosa nova per aprendre.`, x => `${x.A} ha omplert una segona llibreta, i pot aprendre alguna cosa nova.`, x => `${x.A} ja no necessita intèrpret als passadissos, i pot aprendre alguna cosa nova.`);
+  more('fail_funds', x => `${cap(a(x.P))} ensenyen a ${x.A} el pressupost, línia per línia. No n’hi ha cap per a nosaltres.`, x => `El ministeri d’Hisenda, ${a(x.P)}, regala a ${x.A} un calendari per a l’any que ve. De diners, res.`);
+  more('courted', x => `${x.A} escolta una òpera sencera ${a(x.P)}, al costat del ministre. Millora la relació amb ${el(x.M)}.`, x => `${x.A} perd tres partides d’escacs ${a(x.P)}, l’última expressament. Millora la relació amb ${el(x.M)}.`);
+  more('prepared', x => `${x.A} mesura a peu una pista d’aterratge ${a(x.C)}. Servirà per a una missió.`);
+  more('votes_ok', x => `${x.A} canvia un adjectiu amb dues delegacions. El text sobre ${TEXT.topic[x.topic]} hi surt guanyant.`);
+  more('fail_votes', x => `${x.A} s’espera dues hores davant d’un despatx on no hi ha ningú.`);
+  more('fail_prepare', x => `L’únic terreny pla que ${x.A} troba ${a(x.C)} ja està minat.`, x => `${cap(a(x.C))} ofereixen a ${x.A} una caserna sense teulada, i després retiren l’oferta.`);
+  more('fail_verify', x => `${cap(a(x.C))} ensenyen a ${x.A} un hospital que van pintar la nit abans. No es pot confirmar res.`, x => `${cap(a(x.C))}, als testimonis els han dit que no parlin amb ${x.A}.`);
+  more('fail_relief', x => `Els camions s’esperen tot el mes per un segell, a l’entrada ${de(x.C)}. ${x.A} ha dormit en un.`, x => `${cap(a(x.C))} deixen passar ${x.A}, però els camions no.`);
+  more('withhold', x => `No ha arribat el xec ${de(x.M)}. No arribarà fins que no millori la relació.`, x => `Aquest mes no ha arribat res ${de(x.M)}. L’ambaixador parla d’un problema del banc, i després parla de tu.`);
+  more('arrears', x => `Arriben els ${x.n} M$ que es devien, sense cap nota. Són ${x.m === 'rest' ? 'dels països petits' : de(x.M)}.`);
+  more('address', x => `${x.A} parla onze minuts davant de l’Assemblea General. No surt ningú de la sala.`);
+  more('fail_address', x => `${x.A} parla a l’Assemblea a la una. A aquella hora gairebé totes les delegacions són a dinar.`);
+  more('fail_answer', x => `Les caixes són en un magatzem de la duana, ${a(x.P)}. ${x.A} les ha vistes per la finestra.`); }
+// els plans que no han servit de res, dits d'altres maneres
+{ const N = CATALA.AGAIN.news, { El, el, vb } = GRAM, T = CATALA.TEXT, first = x => GRAM.fill(T.plots[x.id][2], x.to ? T.members[x.to] : ''), more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('plot_stopped', ...[[' Ha calgut una setmana de sopars.', ' A la carretera hi havia cascos blaus.'], [' Ningú no admetrà que hi havia un pla.', ' Ningú no travessa amb cotxe un campament de l’ONU.'], [' N’hi ha hagut prou amb una conversa, i no ha estat curta.', ' La missió hi havia aparcat els camions de través.']].map(([talk, mission]) => x => first(x) + (x.by === 'mission' ? mission : talk)));
+}

@@ -516,9 +516,10 @@ const AGAIN = {
     dues: [x => `$${x.n} million comes in from the members, and $${x.up} million goes out on staff and missions.`],
   },
 };
-const again = (x, l) => { const g = Object.keys(state.sim.agents), t = x.turn || state.sim.turn; return l[(t + Math.max(0, g.indexOf(x.a)) * 2 + (state.sim.oath || '').length) % l.length]; };
-const voiceNews = (x, k) => again(x, [VOICES[x.m][k]].concat(AGAIN[k][x.m] || []));
-const fieldNews = (x, k) => again(x, [FIELD[k][x.crisis]].concat((AGAIN.field[k] || {})[x.crisis] || []))(x);
+// each wording comes out once before any of them comes back; w counts the times that this piece of news has been given, wc the times for this place
+const again = (x, l, n = x.w) => { if (n !== undefined) return l[(n + (state.sim.seed || 0) % 7) % l.length]; const g = Object.keys(state.sim.agents), t = x.turn || state.sim.turn; return l[(t + Math.max(0, g.indexOf(x.a)) * 2 + (state.sim.oath || '').length) % l.length]; };
+const voiceNews = (x, k) => again(x, [VOICES[x.m][k]].concat(AGAIN[k][x.m] || []), x.wc);
+const fieldNews = (x, k) => again(x, [FIELD[k][x.crisis]].concat((AGAIN.field[k] || {})[x.crisis] || []), x.wc)(x);
 
 // the last word of the five powers: what they say of you when it is over
 // and what they say when it ends badly
@@ -540,3 +541,25 @@ const FAREWELL = {
   FR: ['You always came to listen to us. France thanks you.', 'You did not understand France, and we will not miss you.'],
   CN: ['You always found time for us. My government is grateful.', 'You never asked for our opinion. We are sorry about that.'],
 };
+AGAIN.news.patrolled = [x => `${x.A} goes out every night with the white jeeps in ${x.C}. In some villages they leave the light on.`, x => `In ${x.C} the patrols go out with the headlights on. It was ${x.A} who asked for it.`];
+AGAIN.news.fail_patrol = [x => `In ${x.C} the patrol arrives when it is all over. ${x.A} writes down the time.`];
+// more ways to say what is said most often
+{ const N = AGAIN.news, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('learned', x => `The ministers have begun to ask for ${x.A} by name. There is something new to learn.`, x => `${x.A} has filled a second notebook, and can learn something new.`, x => `${x.A} no longer needs an interpreter in the corridors, and can learn something new.`);
+  more('fail_funds', x => `In ${x.P} they show ${x.A} the budget, line by line. There is no line for us.`, x => `The treasury in ${x.P} gives ${x.A} a calendar for the new year. No money.`);
+  more('courted', x => `${x.A} sits through a whole opera in ${x.P}, next to the minister. Relations with ${x.M} improve.`, x => `${x.A} loses three games of chess in ${x.P}, the last one on purpose. Relations with ${x.M} improve.`);
+  more('prepared', x => `${x.A} measures an airstrip in ${x.C} on foot. It will do for a mission.`);
+  more('votes_ok', x => `${x.A} changes one adjective with two delegations. The text on ${TEXT.topic[x.topic]} gains by it.`);
+  more('fail_votes', x => `${x.A} waits for two hours outside an office where there is nobody.`);
+  more('fail_prepare', x => `The only flat ground that ${x.A} finds in ${x.C} is already mined.`, x => `In ${x.C} they offer ${x.A} a barracks without a roof, and then they withdraw the offer.`);
+  more('fail_verify', x => `They show ${x.A} a hospital in ${x.C} that was painted the night before. Nothing can be confirmed.`, x => `The witnesses in ${x.C} have been told not to speak to ${x.A}.`);
+  more('fail_relief', x => `The trucks for ${x.C} wait all month for a stamp. ${x.A} has slept in one of them.`, x => `They let ${x.A} into ${x.C}, but not the trucks.`);
+  more('withhold', x => `The cheque from ${x.M} has not come. It will not come until relations improve.`, x => `Nothing from ${x.M} this month. The ambassador speaks of a problem at the bank, and then of you.`);
+  more('arrears', x => `The $${x.n} million owed by ${x.m === 'rest' ? 'the small countries' : x.M} arrives, with no covering note.`);
+  more('address', x => `${x.A} speaks for eleven minutes before the General Assembly. Nobody leaves the room.`);
+  more('fail_address', x => `${x.A} speaks to the Assembly at one o’clock. At that hour most of the delegations are at lunch.`);
+  more('fail_answer', x => `The boxes are in a customs shed in ${x.P}. ${x.A} has seen them through the window.`); }
+// the plans that came to nothing, told in other ways
+{ const N = AGAIN.news, first = x => TEXT.plots[x.id][2].replace(/\{M\}/g, x.to ? TEXT.members[x.to] : ''), more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
+  more('plot_stopped', ...[[' A week of dinners did it.', ' There were blue helmets on the road.'], [' Nobody will admit that there was a plan.', ' Nobody drives through a UN camp.'], [' It took one conversation, and it was not a short one.', ' The mission had parked its lorries across the way.']].map(([talk, mission]) => x => first(x) + (x.by === 'mission' ? mission : talk)));
+}

@@ -37,7 +37,7 @@
   licence: {id: "attribution required, see the source"}
   date: 2026-12-23
   ships: true
-# cares.js: 35 invented people, nobody's real face. Bodies, skins, clothes and hairstyles are MakeHuman's (MPFB system assets, CC0);
+# cares.js: 41 invented people, nobody's real face. Bodies, skins, clothes and hairstyles are MakeHuman's (MPFB system assets, CC0);
 #   the bones of each one are in tools3d/ossos.py, the pictures are taken by tools3d/cares.py and tinted by tools3d/munta_cares.py.
 - path: assets/cares.js
   origin: cc0
@@ -837,6 +837,54 @@
 - path: assets/estudi.m4a
   origin: ai
   tool: "a trombone synthesised in numpy (tools3d/estudi/so.py); no recording used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/korea.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/suez.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/congo.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/cuba.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/iran.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/kuwait.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/rwanda.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
+  model: claude-opus-5-6
+  date: 2026-12-24
+  ships: true
+- path: assets/escenaris/libya.jpg
+  origin: ai
+  tool: "a picture of the game's own map (world.js), cropped; no outside image used"
   model: claude-opus-5-6
   date: 2026-12-24
   ships: true

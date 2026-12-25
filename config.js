@@ -17,6 +17,7 @@ window.CONFIG = {
   start_budget: { value: 40, min: 0, max: 150, step: 5 },     // $ million
   start_legitimacy: { value: 6, min: 1, max: 10, step: 1 },   // 0 to 10; at 0 the game is lost
   start_tension: { value: 4, min: 1, max: 9, step: 1 },       // at tension_max the game is lost
+  tension_floor: { value: 2, min: 0, max: 5, step: 1 },     // the cold war does not end in fifteen months: world tension never goes below this
   tension_max: { value: 10, min: 6, max: 12, step: 1 },
   start_favours: { value: 0, min: 0, max: 2, step: 1 },       // in Latin America. A favour belongs to a region and is spent there
   // --- money, in $ million, every month. Each payer sends its dues times its relation with you (sim.js, due)
@@ -30,7 +31,8 @@ window.CONFIG = {
   withhold_at: { value: -2, min: -3, max: 0, step: 1 },       // relation at which a power stops paying, and starts to owe
   swing: { value: 0.6, min: 0, max: 1, step: 0.05 },          // chance a month that somebody pays late or sends extra
   rel_fade: { value: 4, min: 1, max: 12, step: 1 },           // months without news before a relation moves a step to neutral
-  running: { value: 12, min: 0, max: 30, step: 1 },           // staff and offices, every month
+  funds_tired: { value: 2, min: 1, max: 4, step: 1 },          // donors get tired: the second envoy who asks in a month brings this many times less, and the third again
+  running: { value: 7, min: 0, max: 30, step: 1 },           // staff and offices, every month
   wage: { value: 2, min: 0, max: 5, step: 1 },                // more for each level your people have learned
   broke_months: { value: 3, min: 1, max: 6, step: 1 },        // months in a row without money before the UN closes
   upkeep_share: { value: 0.25, min: 0, max: 1, step: 0.05 },  // a mission costs this share of its price every month
@@ -53,6 +55,51 @@ window.CONFIG = {
   chance_foe: { value: 0.15, min: 0, max: 0.5, step: 0.05 },       // taken off in a hostile capital
   chance_friend: { value: 0.1, min: 0, max: 0.5, step: 0.05 },     // added in a friendly one
   chance_ear: { value: 0.16, min: 0, max: 0.4, step: 0.02 },       // the argument they want to hear adds this; the one they hate takes it off
+  // --- the long run, and the table
+  back_months: { value: 3, min: 1, max: 6, step: 1 },              // after a defeat, how many months earlier you may take the game up again
+  night_from: { value: 8, min: 5, max: 12, step: 1 },             // world tension that makes the telephone ring at three in the morning, once in a game
+  resign_from: { value: 2, min: 0, max: 5, step: 1 },             // legitimacy that brings the letter of resignation to the desk, once in a game
+  missile_tension: { value: 2, min: 0, max: 5, step: 1 },         // world tension that the first missile between continents brings
+  missile_at: { value: 11, min: 3, max: 16, step: 1 },            // the month it is tested: August 1957
+  last_worth: { value: 1, min: 0, max: 4, step: 1 },              // points of its pillar for each sentence of the last page
+  pact_from: { value: 7, min: 2, max: 12, step: 1 },              // the month that asks you which treaty you would write yourself
+  pact_need: { value: 5, min: 1, max: 7, step: 1 },               // signatures that bring it into force, out of the seven countries it names
+  pact_worth: { value: 12, min: 0, max: 24, step: 1 },            // points of its pillar when it comes into force with no conditions
+  pact_cut: { value: 2, min: 0, max: 5, step: 1 },                // points less for each condition that you accepted
+  pact_max: { value: 2, min: 0, max: 7, step: 1 },                // conditions that the text can bear
+  pact_hard: { value: 0.15, min: 0, max: 0.4, step: 0.05 },        // how much harder it is to get a signature with no conditions
+  table_base: { value: 2, min: 1, max: 6, step: 1 },              // rounds at the table, plus one for each point of mediation
+  table_ask: { value: -1, min: -2, max: 2, step: 1 }, // points each side asks for, on top of the level of the crisis
+  table_new: { value: 1, min: 0, max: 3, step: 1 }, // points more while the crisis is recent
+  table_ripe: { value: 2, min: 0, max: 6, step: 1 }, // months that a crisis counts as recent
+  table_max: { value: 8, min: 3, max: 12, step: 1 },
+  table_secret: { value: 3, min: 0, max: 6, step: 1 },            // more rounds where showing a text costs two
+  table_rest: { value: 2, min: 1, max: 6, step: 1 },              // months before they sit down again after getting up
+  table_money: { value: 10, min: 5, max: 40, step: 5 },           // million dollars offered to one side
+  table_money_worth: { value: 1, min: 1, max: 3, step: 1 },       // what it is worth to them, in points
+  table_blue: { value: 15, min: 5, max: 60, step: 5 },            // UN soldiers to watch over the agreement: one point for everybody
+  table_favour: { value: 2, min: 1, max: 4, step: 1 },            // a favour called in for one side
+  text_floor: { value: 1, min: 0, max: 3, step: 1 },              // a text or a mission calms a crisis down to this level; only an agreement ends it
+  solid_max: { value: 4, min: 2, max: 6, step: 1 },               // how solid an agreement can be
+  sold_rights: { value: 2, min: 0, max: 5, step: 1 },             // human rights lost when those who are not at the table are sold
+  break_after: { value: 5, min: 2, max: 12, step: 1 },            // months that an agreement is left alone after it is signed
+  break_chance: { value: 0.2, min: 0, max: 1, step: 0.05 },       // after that, the chance each month that a power goes for one of them
+  broken_level: { value: 2, min: 1, max: 4, step: 1 },            // the level at which a broken agreement brings the crisis back
+  reps: { value: 2, min: 0, max: 5, step: 1 },                    // envoys that may stay as your representatives
+  rep_half: { value: 0.5, min: 0, max: 1, step: 0.1 },             // a representative answers the requests of the region at this part of the price
+  rep_keeps: { value: 15, min: 0, max: 60, step: 5 },             // and never leaves you with less than these million dollars
+  rep_pays: { value: 3, min: 0, max: 10, step: 1 },               // million dollars a month that a region pays when somebody of yours lives there
+  rep_firm: { value: 2, min: 1, max: 9, step: 1 },                // every so many months, the weakest agreement of the region gets firmer
+  rep_hold: { value: 3, min: 1, max: 4, step: 1 },                // a representative holds the crises of the region up to this level
+  toll: { value: 2, min: 0, max: 10, step: 1 },                   // million dollars a month while the canal is closed
+  cheque_more: { value: 5, min: 0, max: 20, step: 5 },            // UNICEF answers a request for this much more
+  verb_rest: { value: 3, min: 1, max: 9, step: 1 },               // months between two uses of the things UNEF and UN Radio let you do
+  amend_from: { value: 6, min: 1, max: 15, step: 1 },             // the month from which a member can ask, before the vote, for one line to be changed
+  amend_step: { value: 1, min: 0, max: 3, step: 1 },              // steps that the member who asked comes closer if you say yes, or goes away if you say no
+  patrol_power: { value: 3, min: 0, max: 8, step: 1 },            // what a patrol that goes well adds to the mission's strength that month
+  echo_from: { value: 2, min: 1, max: 6, step: 1 },               // months before what you signed comes back, at the least
+  echo_span: { value: 3, min: 1, max: 6, step: 1 },
+  late_post: { value: 3, min: 0, max: 6, step: 1 },               // letters that arrive after the last month, shown at the end
   crit: { value: 0.05, min: 0, max: 0.2, step: 0.01 },             // the first slice of every throw: a great success, always the same size
   crit_money: { value: 5, min: 0, max: 20, step: 1 },              // what a great success brings when raising money
   death_war: { value: 0.3, min: 0, max: 1, step: 0.01 },          // when a job goes badly wrong in a war, the chance that the envoy dies
@@ -68,7 +115,7 @@ window.CONFIG = {
   banker: { value: 4, min: 0, max: 12, step: 1 },                  // extra $ million raised by a banker
   // --- votes
   votes_needed: { value: 7, min: 5, max: 9, step: 1 },        // of 11, the Charter rule until 1965
-  office_cost: { value: 25, min: 0, max: 80, step: 5 },      // million dollars to open a UN office in a region
+  office_cost: { value: 10, min: 0, max: 80, step: 5 },      // million dollars to open a UN office in a region
   // --- the arms race: from this month, every time the Council meets there are new nuclear tests
   arms_from: { value: 9, min: 1, max: 15, step: 1 },
   arms_calm: { value: 1, min: -3, max: 3, step: 1 },          // both Washington and Moscow must be at least this friendly to hold them back
@@ -77,7 +124,7 @@ window.CONFIG = {
   ag_months_1: { value: 1, min: 1, max: 6, step: 1 }, ag_months_2: { value: 2, min: 1, max: 6, step: 1 }, ag_months_3: { value: 2, min: 1, max: 8, step: 1 }, ag_months_4: { value: 3, min: 1, max: 8, step: 1 },
   ag_gain: { value: 1, min: 0, max: 4, step: 1 },             // what the first of each branch adds to its pillar
   ag_every: { value: 3, min: 1, max: 6, step: 1 },            // every how many months
-  office_keep: { value: 2, min: 0, max: 10, step: 1 },       // million dollars a month to keep it open
+  office_keep: { value: 0, min: 0, max: 10, step: 1 },       // million dollars a month to keep it open
   thrift: { value: 2, min: 0, max: 6, step: 1 }, // millions a month that an economist among your envoys saves
   office_chance: { value: 0.1, min: 0, max: 0.3, step: 0.01 }, // how much better everybody works in that region
   assembly_rest: { value: 8, min: 1, max: 15, step: 1 },      // months before the General Assembly can be called again
@@ -130,6 +177,8 @@ window.CONFIG = {
   mission_max: { value: 6, min: 3, max: 9, step: 1 },         // the most strength a mission can have
   reinforce_share: { value: 0.5, min: 0.1, max: 1, step: 0.1 }, // one more strength costs this share of the price
   leave_legitimacy: { value: 1, min: 0, max: 3, step: 1 },    // lost when a mission leaves a crisis at level 3 or 4
+  own_from: { value: 3, min: 2, max: 15, step: 1 },          // from this month your envoys also write to you themselves, after the letter of the month
+  own_every: { value: 4, min: 1, max: 15, step: 1 },         // months between two of those letters
   dilemma_chance: { value: 0.6, min: 0, max: 1, step: 0.05 }, // chance of a hard letter in a month that has none
   disaster_legitimacy: { value: 2, min: 0, max: 4, step: 1 },
   war_steps: { value: 2, min: 1, max: 6, step: 1 },          // talks that work before the fighting stops, after a disaster
@@ -201,9 +250,10 @@ window.CONFIG = {
   ag_school: { value: 1, min: 0, max: 4, step: 1 },            // experience from every job
   ag_range: { value: 2500, min: 0, max: 9000, step: 100 },     // km more that an envoy covers and still acts this month
   // --- the verdict: the four pillars added up, plus twice the lowest one
-  verdict_2: { value: 30, min: 5, max: 50, step: 1 },
-  verdict_3: { value: 64, min: 10, max: 76, step: 1 },
-  verdict_4: { value: 111, min: 15, max: 140, step: 1 },
+  verdict_2: { value: 60, min: 5, max: 110, step: 1 },         // points for each rating: Necessary
+  verdict_3: { value: 118, min: 10, max: 170, step: 1 },       // Indispensable
+  verdict_4: { value: 172, min: 15, max: 240, step: 1 },       // A lasting authority
+  verdict_war: { value: 2, min: 1, max: 4, step: 1 },          // the best rating with a war still open at the end
   // --- the goals that are kept from one game to the next
   goal_even: { value: 12, min: 5, max: 60, step: 1 },        // the four pillars, at the least
   goal_agencies: { value: 9, min: 1, max: 24, step: 1 },    // agencies at work

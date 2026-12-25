@@ -111,7 +111,12 @@ const World = (() => {
     const tA = texture(img.h); tA.minFilter = tA.magFilter = THREE.NearestFilter; tA.generateMipmaps = false;
     const m = new THREE.ShaderMaterial({ transparent: !!fine, uniforms: { ...shared, fine: { value: fine }, tA: { value: tA }, tN: { value: texture(img.n) }, tH: { value: texture(img.d) }, tT: { value: texture(tex.land) }, tP: { value: texture(tex.pol, true) }, tF: { value: texture(tex.line) }, tC: { value: texture(tex.coast) } }, vertexShader: VERT, fragmentShader: FRAG });
     if (fine) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
-    const o = new THREE.Mesh(geo, m); o.renderOrder = fine ? 1 : 0; o.frustumCulled = false; return o;
+    const o = new THREE.Mesh(geo, m); o.renderOrder = fine ? 1 : 0; o.frustumCulled = false; reliefs.push(o); return o;
+  }
+  // the same relief with one point out of every `step`: the points stay, only the list of triangles is shorter
+  const reliefs = [];
+  function thin(step) {
+    for (const { geometry: g } of reliefs) { const { widthSegments: w, heightSegments: h } = g.parameters, ix = [], at = (i, n) => Math.min(i, n); for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) { const x1 = at(x + step, w), y1 = at(y + step, h), a = y * (w + 1) + x, b = y1 * (w + 1) + x, c = y1 * (w + 1) + x1, d = y * (w + 1) + x1; ix.push(a, b, d, b, c, d); } g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1)); }
   }
 
   // ---- figures: each kind with its own outline
@@ -204,12 +209,30 @@ const World = (() => {
     jakarta: [[107.6, -4.9, 2.2], [109.4, -5.2, 2.5], [108.6, -3.8, 2.1], [111, -4.6, 2.6], [110.2, -3.2, 2.3]],
   };
   const POSTS = { suez: [[34.3, 30.7]], budapest: [[15.3, 45.5]], algiers: [[0.4, 33.2]], nicosia: [[33.5, 35.1, 0.78]], damascus: [[38.8, 34.9]], jakarta: [[109.2, -7.2, 0.78]] }; // one camp for each crisis, clear of the troops: [lon, lat, size]
+  // where an agreement was signed the flags of those who signed it stay up: [lon, lat, size]. Firm, they fly; weak, they hang
+  const SIGNED = { suez: [30.3, 30.0], budapest: [21, 46.3], algiers: [4.3, 34.4], nicosia: [32.72, 34.95, 0.72], damascus: [37.7, 32.5], jakarta: [107.4, -7.2, 0.86, 0.95] };
+  const NATION = { uk: 'UK', us: 'US', su: 'SU', fr: 'FR', eg: 'EG', hu: 'HU', fln: 'DZ', gr: 'GR', tr: 'TR', nl: 'NL', id: 'ID' }, pacts = {};
+  const cloths = {}; // one texture for each flag, drawn from its picture
+  function cloth(m) {
+    if (cloths[m]) return cloths[m]; const c = canvasOf(192, 128), x = c.getContext('2d'); x.fillStyle = '#b9bdc0'; x.fillRect(0, 0, 192, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const i = new Image(); i.onload = () => { x.drawImage(i, 0, 0, 192, 128); t.needsUpdate = true; }; i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="192" height="128" viewBox="0 0 30 20">${FLAGS[m]}</svg>`); return cloths[m] = t;
+  }
+  function hoist(k) { // the poles in a half circle, on a round of pale stone, with the table between them
+    const g = new THREE.Group(), stone = steel('#4b463b', { metalness: 0, roughness: 1 }), pave = steel('#6a6455', { metalness: 0, roughness: 1 }), pale = steel('#aeb3b6', { metalness: 0.1 }), wood = steel('#5d4632', { metalness: 0 }), S = TABLES[k].sides, c = new THREE.Group(), flags = [];
+    c.add(cyl(0.72, 0.8, 0.05, 30, 0, 0.025, 0, stone), cyl(0.58, 0.6, 0.03, 30, 0, 0.065, 0, pave), box(0.5, 0.03, 0.24, 0, 0.3, 0.22, wood)); for (const x of [-0.2, 0.2]) c.add(box(0.04, 0.2, 0.2, x, 0.2, 0.22, wood)); c.add(box(0.12, 0.012, 0.15, 0, 0.322, 0.22, lamp('#e8e2cf', 0.7)));
+    S.forEach((q, i) => { const x = S.length > 2 ? (i - 1) * 0.74 - 0.2 : (i - 0.5) * 0.98 - 0.24, z = S.length > 2 && i === 1 ? -0.42 : -0.2, h = S.length > 2 && i === 1 ? 2.05 : 1.6; c.add(cyl(0.014, 0.022, h, 8, x, 0.1 + h / 2, z, pale)); const b = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), pale); b.position.set(x, 0.12 + h, z); c.add(b);
+      const t = cloth(NATION[q]), f = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.52, 12, 4), new THREE.MeshStandardMaterial({ map: t, side: 2, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.16 })); f.position.set(x + 0.016, 0.1 + h - 0.28, z); f.userData.seed = i * 1.9; flags.push(f); });
+    g.add(shade(2.2, 2.2), fuse(c), ...flags); return { o: g, flags, on: 0, goal: 0, firm: 1, to: 1 };
+  }
+  function fly9(p) { // the cloth: s runs along it, and it falls towards the pole when there is little wind
+    for (const f of p.flags) { const a = f.geometry.attributes.position, fall = (1 - p.firm) * 1.28, w = 0.78; for (let i = 0; i < a.count; i++) { const col = i % 13, row = Math.floor(i / 13), s = col / 12, bend = fall * Math.min(1, s * 3.2), d = s * w, y0 = 0.26 - row * 0.13, wave = Math.sin(s * 6.5 - time * (2.2 + p.firm * 2.4) + f.userData.seed) * (0.02 + 0.05 * p.firm) * Math.min(1, s * 2.5); a.setXYZ(i, d * Math.cos(bend), y0 - d * Math.sin(bend) * (0.75 + 0.1 * row / 4), wave + (1 - p.firm) * 0.05 * Math.sin(s * 9 + row * 0.7)); } a.needsUpdate = true; f.geometry.computeVertexNormals(); }
+  }
   const troops = {}; // crisis id: {units: [{o, on}], posts}
   const ground = (lo, la) => { if (!relief) return 0; const v = P(lo, la), a = AREAS.europe, x = Math.floor((v.x - a.lo0) / a.w * relief.width), y = Math.floor((v.z - a.z0) / a.h * relief.height); if (x < 0 || y < 0 || x >= relief.width || y >= relief.height) return 0; const i = (y * relief.width + x) * 4; return Math.pow((relief.data[i] * 256 + relief.data[i + 1]) / 65535, 0.8) * 3.6; };
   // level ground under every camp and roadblock, so that no hill comes up through the tents
   function level() {
     const a = AREAS.europe, D = relief.data, W = relief.width, H = relief.height, sx = W / a.w, sy = H / a.h, R = 1.15, E = 1.9;
-    for (const l of [SPOTS, POSTS]) for (const k in l) if (k !== 'nicosia') for (const q of l[k]) {
+    for (const l of [SPOTS, POSTS, SIGNED]) for (const k in l) if (k !== 'nicosia') for (const q of l === SIGNED ? [l[k]] : l[k]) {
       if (l === SPOTS && (q[3] || CRISES[k].unit) === 'fleet') continue; const v = P(q[0], q[1]), cx = (v.x - a.lo0) * sx, cy = (v.z - a.z0) * sy; if (cx < 0 || cy < 0 || cx >= W || cy >= H) continue;
       const all = []; const each = f => { for (let y = Math.max(0, Math.floor(cy - E * sy)); y < Math.min(H, cy + E * sy); y++) for (let x = Math.max(0, Math.floor(cx - E * sx)); x < Math.min(W, cx + E * sx); x++) { const d = Math.hypot((x - cx) / sx, (y - cy) / sy); if (d < E) f((y * W + x) * 4, d); } };
       each((i, d) => { if (d < R) all.push(D[i] * 256 + D[i + 1]); }); all.sort((x, y) => x - y); const top = all[Math.floor(all.length * 0.93)] || 0;
@@ -233,7 +256,7 @@ const World = (() => {
     ask = canvasOf(cheap ? 1536 : 4096, 0); ask.height = Math.round(ask.width * a.h / a.w); U.tV.value = texture(ask, true);
     const W1 = cheap ? 2048 : 4096, W2 = cheap ? 1200 : 3263, wt = await paint(MON, a, W1, W1 / 4096 * 0.5), et = await paint(MAPA, AREAS.europe, W2, W2 / 3263);
     sc.add(mesh('world', wt, { n: nw, h: hw, d: dw }, cheap ? 300 : 1000, 0, U)); await breathe(); sc.add(mesh('europe', et, { n, h: rc, d }, cheap ? 200 : 900, 1, U));
-    for (const k in SPOTS) { const u = SPOTS[k].map(([lo, la, r, kind = CRISES[k].unit, z9 = 1]) => { const o = build(kind); o.position.copy(P(lo, la, kind === 'fleet' ? 0.05 : ground(lo, la) + 0.03)); o.rotation.y = r; o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, base: o.position.clone(), seed: o.position.x * 3, sea: kind === 'fleet', near: k === 'suez', z9 }; }), p = POSTS[k].map(([lo, la, k9 = 1.08]) => { const o = build('post'); o.position.copy(P(lo, la, ground(lo, la) + 0.03)); o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, k: k9 }; }); troops[k] = { units: u, posts: p }; }
+    for (const k in SPOTS) { const u = SPOTS[k].map(([lo, la, r, kind = CRISES[k].unit, z9 = 1]) => { const o = build(kind); o.position.copy(P(lo, la, kind === 'fleet' ? 0.05 : ground(lo, la) + 0.03)); o.rotation.y = r; o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, base: o.position.clone(), seed: o.position.x * 3, sea: kind === 'fleet', near: k === 'suez', z9 }; }), p = POSTS[k].map(([lo, la, k9 = 1.08]) => { const o = build('post'); o.position.copy(P(lo, la, ground(lo, la) + (k === 'jakarta' ? 0.9 : 0.03))); o.scale.setScalar(0.001); sc.add(o); return { o, on: 0, k: k9 }; }); troops[k] = { units: u, posts: p }; const [lo9, la9] = SIGNED[k], h9 = pacts[k] = hoist(k); h9.o.position.copy(P(lo9, la9, ground(lo9, la9) + 0.03 + (SIGNED[k][3] || 0))); h9.o.scale.setScalar(0.001); sc.add(h9.o); }
     sail(); ready = true; view.ver++;
   }
   // the map answers a question: each country that has something to say takes a colour, the rest goes grey. null: the land as it is
@@ -319,8 +342,9 @@ const World = (() => {
   }
   // what the rules say now: levels, pulses, missions
   function sync(s) {
+    for (const k in pacts) { const A = s && s.accords && s.accords[k]; pacts[k].goal = A ? 1 : 0; if (A) pacts[k].to = lim((A.solid - 1) / Math.max(1, tune.solid_max - 2), 0, 1); }
     { const c = s && s.crises.suez; openTo = !c || c.state === 'solved' || (c.state === 'open' && c.level < 3) || c.over ? 1 : 0; }
-    Object.keys(CRISES).forEach((k, i) => { const c = s && s.crises[k], live = c && c.state === 'open', war = c && c.state === 'lost' && c.war > 0, l = !c ? 0 : c.state === 'lost' ? c.over ? 1 : 5 : live ? (c.sure ? c.level : c.rep + 0.5) : 0, p = P(PLACES[k][0], PLACES[k][1]); Object.assign(crisis[i], { x: p.x, z: p.z, goal: l, w: war ? 2 : live && l >= 3.5 ? 1 : 0 }); if (war) burn(k, 1); else if (fires[k]) burn(k, 0); if (!troops[k]) return; troops[k].units.forEach((u, j) => u.goal = (live || war) && j < Math.max(1, Math.round(l) - (c.mission ? 1 : 0)) ? 1 : 0); troops[k].posts.forEach(u => u.goal = live && c.mission ? 1 : 0); });
+    Object.keys(CRISES).forEach((k, i) => { const c = s && s.crises[k], live = c && c.state === 'open', war = c && c.state === 'lost' && c.war > 0, l = !c ? 0 : c.state === 'lost' ? c.over ? 1 : 5 : live ? (c.sure ? c.level : c.rep + 0.5) : 0, p = P(PLACES[k][0], PLACES[k][1]); Object.assign(crisis[i], { x: p.x, z: p.z, goal: l, w: war ? 2 : live && l >= 3.5 ? 1 : 0 }); if (war) burn(k, 1); else if (fires[k]) burn(k, 0); if (!troops[k]) return; troops[k].units.forEach((u, j) => u.goal = (live || war) && j < Math.max(1, Math.round(l) - (c.mission ? 1 : 0)) ? 1 : 0); troops[k].posts.forEach(u => u.goal = live && c.mission || s && s.accords && s.accords[k] && s.accords[k].blue ? 1 : 0); });
   }
   const curve = (a, b) => { const p = P(a[0], a[1], 0.25), q = P(b[0], b[1], 0.25), m = p.clone().lerp(q, 0.5); m.y += Math.min(26, 1.5 + p.distanceTo(q) * 0.22); return new THREE.QuadraticBezierCurve3(p, m, q); };
   // an arc per trip that is planned; the planes fly along them when the quarter ends
@@ -336,6 +360,7 @@ const World = (() => {
     crisis.forEach(c => c.value += (c.goal - c.value) * Math.min(1, dt * 1.6)); if (!ready) return; smoke(dt);
     { const v = U.vm; v.value += (asking - v.value) * Math.min(1, dt * 7); if (Math.abs(asking - v.value) < 0.003) v.value = asking; }
     for (const id in troops) { const T = troops[id], big = 1.6 * lim(view.d / 80, 0.62, 2); for (const u of T.units.concat(T.posts)) { u.on += ((u.goal || 0) - u.on) * Math.min(1, dt * 2.2); u.o.visible = u.on > 0.02; u.o.scale.setScalar(Math.max(0.001, u.on * big * (u.k || u.z9 || 1))); if (u.k && u.o.visible) u.o.getObjectByName('flag').rotation.y = Math.sin(time * 1.1 + u.k * 9) * 0.16; if (u.base && u.sea) { const l = crisis[0].value, f = u.near ? lim((l - 3) * 0.7, 0, 0.9) : 0; u.o.position.set(u.base.x + Math.sin(time * 0.35 + u.seed) * 0.12, 0.05 + Math.sin(time * 0.9 + u.seed) * 0.015, u.base.z + f); u.o.rotation.z = Math.sin(time * 0.8 + u.seed) * 0.04; } } }
+    for (const k in pacts) { const p = pacts[k]; p.on += (p.goal - p.on) * Math.min(1, dt * 1.6); p.o.visible = p.on > 0.02; if (!p.o.visible) continue; p.firm += (p.to - p.firm) * Math.min(1, dt * 0.9); p.o.scale.setScalar(p.on * 1.6 * lim(view.d / 80, 0.62, 2) * (SIGNED[k][2] || 1)); fly9(p); }
     voyage(dt);
     for (const p of planes) { p.t = Math.min(1, p.t + dt / p.secs); const e = p.t * p.t * (3 - 2 * p.t), a = p.c.getPoint(e), b = p.c.getPoint(Math.min(1, e + 0.01)); p.o.position.copy(a); if (e < 0.985) p.o.lookAt(a.clone().multiplyScalar(2).sub(b)); }
   }
@@ -344,7 +369,13 @@ const World = (() => {
     if (!ready) return; U.sn.value.set(snow[0], snow[1]); U.t.value = time; U.dist.value = view.d; crisis.forEach((c, i) => U.cr.value[i].set(c.x, c.z, c.value, c.w || 0));
     if (ec) ec.render(); else re.render(sc, cam);
   }
-  function lighter() { const r = re && re.getPixelRatio(); if (!r || cheap || r <= 0.75) return false; re.setPixelRatio(Math.max(0.75, r - 0.25)); size(); return true; } // slow computer: fewer pixels
+  // slow computer: first a relief with fewer triangles, which can hardly be seen, then no more pixels than the screen has, then fewer, and at last no glow
+  let less = 0;
+  function lighter() {
+    const r = re && re.getPixelRatio(); if (!r || cheap || !ready || less > 3) return false;
+    less++; if (less === 1) thin(2); else if (less === 2 && r > 1) { re.setPixelRatio(1); size(); } else if (less <= 3) { less = 3; re.setPixelRatio(0.75); size(); } else bloom.enabled = false;
+    return true;
+  }
   const figureAt = i => { const v = figures[i].o.position.clone(); v.y = -0.75; v.project(figCam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   return { hover, centre, landAt, landOf, colour, init, size, update, draw, sync, season, trips, launch, land, fly, pan, move, nudge, zoom, project, lighter, figureAt, view, setShift(v, now) { shiftTo = v; if (now && cam) { shift = v; place(); } }, get ready() { return ready; }, get kinds() { return figures.map(f => f.kind); } };
 })();

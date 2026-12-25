@@ -125,7 +125,7 @@ const SHOTS = [
 const HOMES = ['am', 'eu', 'me', 'af', 'as']; // the parts of the world, from left to right on the board
 const TEAM = ['hammarskjold', 'sandvik', 'iriarte', 'lacasse', 'haddad']; // a balanced one, for a quick start
 // the skill each job asks for; answering a request goes by its kind
-const NEEDSKILL = { trade: 'talk', stop: 'talk', calm: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', truce: 'mediate', corridor: 'field', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
+const NEEDSKILL = { pact: 'talk', trade: 'talk', stop: 'talk', calm: 'talk', negotiate: 'talk', promise: 'talk', court: 'talk', support: 'talk', press: 'politics', votes: 'politics', address: 'politics', funds: 'politics', money: 'politics', mediate: 'mediate', truce: 'mediate', guard: 'field', patrol: 'field', corridor: 'field', verify: 'field', prepare: 'field', troops: 'field', relief: 'aid' };
 const KINDSKILL = { aid: 'aid', talks: 'talk', rights: 'politics' };
 const PILLARS = ['peace', 'rights', 'justice', 'common'];
 // The month each of these happens: 1 is October 1956
@@ -152,8 +152,10 @@ const ORDERS = ['hold', 'push', 'protect']; // what a mission is told to do
 // What each ambassador sees from the window (assets/sales/v_*.jpg); without a view of their own, that of the room
 const VIEW = { US: 'us', AU: 'syd', UK: 'uk', FR: 'fr', SE: 'se', BE: 'se', YU: 'danube', PE: 'lima', CO: 'lima', IR: 'cairo', IQ: 'cairo' };
 const OFFICE = { US: 'washington', UK: 'london', AU: 'london', FR: 'paris', BE: 'north', SE: 'north', SU: 'moscow', YU: 'moscow', CU: 'tropic', PE: 'tropic', CO: 'tropic', PH: 'tropic', CN: 'tropic', IR: 'east', IQ: 'east' };
+// the treaty that you write yourself: the pillar it adds to, and the seven countries it needs
+const TREATIES = { tests: ['peace', ['US', 'SU', 'UK', 'FR', 'SE', 'AU', 'CU']], papers: ['rights', ['US', 'SU', 'UK', 'FR', 'SE', 'AU', 'IQ']], sea: ['justice', ['US', 'SU', 'UK', 'CO', 'PH', 'CU', 'SE']] };
 // who writes the letter of the month, or what is in the photograph clipped to it
-const LETTER_FROM = { money: 'US', algiers: 'FR', hungary: 'SU', leak: 'UK', loyalty: 'US', togo: 'FR', radio: 'US', defector: 'SU', oman: 'UK', peking: 'CN' };
+const LETTER_FROM = { money2: 'SU', algiers2: 'FR', hungary2: 'SU', money: 'US', algiers: 'FR', hungary: 'SU', leak: 'UK', loyalty: 'US', togo: 'FR', radio: 'US', defector: 'SU', oman: 'UK', peking: 'CN' };
 const WHEN = { seats: 4, dilemmas: { 5: 'money', 8: 'algiers', 10: 'hungary', 13: 'canal' } };
 // What the rest of the world asks of you. from: the month it arrives; months: how long it waits; give and miss: what
 // answering or ignoring it does; thanks: Council members who will remember it when they vote.
@@ -186,4 +188,93 @@ const QUIET = { FR: 'algiers', UK: 'nicosia', SU: 'budapest', US: 'damascus' };
 // the goals that stay from one game to the next, from the easiest to the hardest. sim.js says when each one is reached
 const GOALS = ['oath', 'clean', 'calm', 'again', 'word', 'whole', 'hall', 'agencies', 'all', 'poles', 'even', 'harsh'];
 
-if (typeof module !== 'undefined') module.exports = { GOALS, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, HOMES, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, LEADS, ORDERS, PLOTS, OATHS, OATH_PILLAR, AGENCIES };
+// The scenarios of the whole game, in order of date. Only the open ones can be played
+const SCENARIOS = ['korea', 'suez', 'congo', 'cuba', 'iran', 'kuwait', 'rwanda', 'libya'], OPEN = ['suez'];
+
+// The table: an envoy sits the two sides down (three in Cyprus) and the player writes the agreement with them. Four points, three wordings each:
+// 0 and 2 are what each side would write, 1 is the middle. want: the wording each side prefers. How much each point matters to them is hidden,
+// and it changes from one game to the next. gives: what each wording does for you. at: where they agree to meet, which is not always where the fire is.
+// rule: the one thing that only happens there. backs: the power behind each side, and the region whose favour moves it.
+const TABLES = {
+  suez: { at: 'suez', rule: '', sides: ['uk', 'eg'], want: { uk: [0, 0, 0, 0], eg: [2, 2, 2, 2] }, backs: { uk: ['UK', 'west'], eg: ['SU', 'asia'] },
+    gives: [[{ common: 1, justice: -1 }, { common: 1 }, { justice: 1 }], [{ justice: -2 }, { justice: 1 }, { justice: 2 }], [{ rights: -1 }, { budget: -15, common: 1 }, { justice: 1 }], [{ peace: 1 }, { justice: 1 }, { peace: -1 }]] },
+  budapest: { at: 'vienna', rule: 'absent', absent: 'hu', sides: ['su', 'hu'], want: { su: [0, 0, 0, 0], hu: [2, 2, 2, 2] }, backs: { su: ['SU', 'east'], hu: ['US', 'west'] },
+    gives: [[{ rights: -1 }, { peace: 1 }, { justice: 2 }], [{ justice: -1 }, { justice: 1 }, { rights: 2 }], [{ rights: -1 }, { rights: 1 }, { rights: 2 }], [{ legit: -1 }, {}, { justice: 1 }]] },
+  algiers: { at: 'rome', rule: 'secret', sides: ['fr', 'fln'], want: { fr: [0, 0, 0, 0], fln: [2, 2, 2, 2] }, backs: { fr: ['FR', 'west'], fln: ['SU', 'asia'] },
+    gives: [[{ justice: -1 }, {}, { justice: 2 }], [{ rights: -1 }, { rights: 1 }, { rights: 2 }], [{}, { peace: 1 }, {}], [{ justice: -1 }, { common: 1 }, { justice: 1 }]] },
+  nicosia: { at: 'nicosia', ask: 1, rule: 'three', sides: ['uk', 'gr', 'tr'], want: { uk: [0, 0, 1, 1], gr: [2, 2, 2, 2], tr: [1, 1, 0, 0] }, backs: { uk: ['UK', 'west'], gr: ['US', 'west'], tr: ['US', 'asia'] },
+    gives: [[{ justice: -1 }, { common: 2 }, { justice: 1 }], [{}, { peace: 1 }, { justice: 1 }], [{ rights: 1, common: -1 }, { rights: 1 }, { common: 1 }], [{ justice: -1 }, { peace: 1 }, { justice: 1 }]] },
+  damascus: { at: 'geneva', rule: 'even', sides: ['us', 'su'], want: { us: [0, 0, 0, 0], su: [2, 2, 2, 2] }, backs: { us: ['US', 'west'], su: ['SU', 'east'] },
+    gives: [[{ justice: -1 }, { peace: 1 }, { justice: 1 }], [{ peace: 1 }, { justice: 1 }, { peace: -1 }], [{}, { tension: -1 }, { justice: 1 }], [{ justice: -1 }, { justice: 1 }, { common: 1 }]] },
+  jakarta: { at: 'jakarta', rule: 'clock', clock: 'id', sides: ['nl', 'id'], want: { nl: [0, 0, 0, 0], id: [2, 2, 2, 2] }, backs: { nl: ['US', 'west'], id: ['SU', 'asia'] },
+    gives: [[{ common: -1 }, { common: 1 }, { justice: 1 }], [{ justice: 1 }, { common: 1 }, { justice: -1 }], [{ rights: 1 }, {}, { rights: -2 }], [{ justice: 2 }, { rights: 1 }, { justice: -2 }]] },
+};
+// What was signed comes back months later as a letter: [point, wording, letter]. And so do some answers to old letters: letter: [after the first answer, after the second]
+const ECHOES = {
+  suez: [[1, 0, 'e_suez_stay'], [3, 0, 'e_suez_ship'], [0, 2, 'e_suez_toll'], [2, 2, 'e_suez_bill'], [0, 0, 'e_suez_board']],
+  budapest: [[3, 0, 'e_hu_silence'], [1, 0, 'e_hu_trial'], [2, 2, 'e_hu_border'], [0, 2, 'e_hu_tanks'], [0, 0, 'e_hu_strike']],
+  algiers: [[1, 2, 'e_al_free'], [3, 2, 'e_al_vote'], [3, 0, 'e_al_french'], [0, 2, 'e_al_name']],
+  nicosia: [[0, 2, 'e_cy_union'], [3, 2, 'e_cy_bishop'], [2, 0, 'e_cy_wall'], [0, 1, 'e_cy_flag']],
+  damascus: [[0, 0, 'e_sy_border'], [1, 2, 'e_sy_guns'], [3, 0, 'e_sy_polls']],
+  jakarta: [[2, 2, 'e_ng_ships'], [3, 2, 'e_ng_papua'], [0, 2, 'e_ng_flag']],
+};
+// The agencies are what opens new things to do: without the agency, no envoy can do the job. from: the act in which the job exists
+const UNLOCK = { relief: ['unhcr'], corridor: ['unhcr'], prepare: ['untso'], calm: ['trustee'], office: ['unta'], guard: ['untso'] };
+const CAME = { patrol: 'line', prepare: 'hold', relief: 'bring', corridor: 'out' }; // the jobs in a crisis from which an envoy comes back with something to say (TEXT.came)
+// and lines of a resolution that the Council can only ask for once the agency exists
+const TEXT_LOCK = { observers: 'untso', keepers: 'field', takeover: 'unef', b: 'trustee' };
+const ECHO_AFTER = { phone: [null, 'e_phone'], hungary: ['e_l_witness', 'e_l_leak'], defector: ['e_l_book', 'e_l_returned'], togo: ['e_l_togo', null], helmets: [null, 'e_l_helmets'], film: ['e_l_film', null], palace: ['e_l_palace', null] };
+
+// the last page of the report: three paragraphs, and what each of its two sentences is worth
+const LASTPAGE = {
+  good: { suez: ['common', 'rights'], budapest: ['justice', 'peace'], algiers: ['common', 'justice'], nicosia: ['rights', 'peace'], damascus: ['peace', 'justice'], jakarta: ['rights', 'common'], pact: ['common', 'justice'], none: ['justice', 'common'] },
+  bad: { died: ['rights', 'peace'], war: ['justice', 'common'], broken: ['justice', 'peace'], missed: ['justice', 'rights'], veto: ['justice', 'common'], none: ['rights', 'common'] },
+  next: { stay: ['common', 'peace'], leave: ['rights', 'peace'] },
+};
+// the letters that already existed before the game kept a list of the ones that have been read: whoever played then may know them
+const EARLY_POST = ['togo', 'helmets', 'radio', 'canadians', 'children', 'defector', 'petition', 'film', 'charter', 'pugwash', 'oman', 'peking', 'olympics', 'photos', 'leak', 'loyalty', 'plane', 'staff', 'tests', 'palace', 'satellite'];
+if (typeof module !== 'undefined') module.exports = { CAME, EARLY_POST, LASTPAGE, UNLOCK, TEXT_LOCK, TABLES, ECHOES, ECHO_AFTER, SCENARIOS, OPEN, GOALS, PLACES, P5, COUNCIL_56, COUNCIL_57, SEAT, SLOTS, OPTIONS, DOWN, ROLES, CRISES, BLOCS, AGENTS, PILLARS, QUIET, WHEN, NEEDS, SKILLS, TEAM, HOMES, NEEDSKILL, KINDSKILL, APPEALS, EARS, SPEECH, LEADS, ORDERS, PLOTS, OATHS, OATH_PILLAR, AGENCIES };
+
+// the second chapter of each envoy's own letter: what each of the two answers brings
+const SECOND = {
+  q_hammarskjold_0: [[['xp','hammarskjold',3]],[['common',1]]],
+  q_hammarskjold_1: [[['rel','SU',1]],[['xp','hammarskjold',3]]],
+  q_sandvik_0: [[['rights',2],['legit',-1]],[['xp','sandvik',4]]],
+  q_sandvik_1: [[['rights',2]],[['budget',10]]],
+  q_iriarte_0: [[['budget',-5],['common',2]],[['favours',1,'latin']]],
+  q_iriarte_1: [[['xp','iriarte',4]],[['legit',1],['common',-1]]],
+  q_lacasse_0: [[['peace',2],['rel','SU',-1]],[['rel','SU',1],['xp','lacasse',3]]],
+  q_lacasse_1: [[['rel','SU',1]],[['xp','lacasse',3]]],
+  q_haddad_0: [[['justice',2],['legit',-1]],[['legit',1],['rights',-1]]],
+  q_haddad_1: [[['rights',2],['legit',-1]],[['xp','haddad',4]]],
+  q_okoro_0: [[['budget',-5],['justice',2]],[['xp','okoro',4]]],
+  q_okoro_1: [[['justice',2],['rel','US',-1]],[['rel','US',1],['rights',-1]]],
+  q_raman_0: [[['budget',-5],['rights',2]],[['common',2]]],
+  q_raman_1: [[['budget',-5],['rights',2]],[['common',1],['legit',1]]],
+  q_byrne_0: [[['legit',1]],[['justice',1],['rights',1],['rel','UK',-1]]],
+  q_byrne_1: [[['rights',2]],[['xp','byrne',3],['legit',-1]]],
+  q_kowalska_0: [[['legit',1],['rel','US',-1]],[['budget',-5],['xp','kowalska',3]]],
+  q_kowalska_1: [[['xp','kowalska',4]],[['legit',1]]],
+  q_varela_0: [[['justice',2],['rel','US',-1]],[['common',2],['rights',-1]]],
+  q_varela_1: [[['rights',2],['rel','US',-1]],[['legit',1],['rights',-1]]],
+  q_fahmy_0: [[['peace',2],['rel','UK',-1]],[['budget',-10],['peace',2],['rights',1]]],
+  q_fahmy_1: [[['budget',-10],['rights',2]],[['common',1],['rights',-1]]],
+  q_azari_0: [[['budget',-5],['justice',2]],[['common',1],['justice',-1]]],
+  q_azari_1: [[['xp','azari',4]],[['legit',1]]],
+  q_aydin_0: [[['rights',2],['legit',-1]],[['xp','aydin',3]]],
+  q_aydin_1: [[['rights',2],['legit',-1]],[['legit',1],['rights',-2]]],
+  q_tekle_0: [[['xp','tekle',4]],[['budget',-10],['rights',2]]],
+  q_tekle_1: [[['budget',-5],['rights',2]],[['xp','tekle',4]]],
+  q_mensah_0: [[['common',2],['rel','UK',-1]],[['rel','UK',1]]],
+  q_mensah_1: [[['common',2],['rel','UK',-1]],[['xp','mensah',4]]],
+  q_cooper_0: [[['rights',1],['budget',5]],[['justice',2],['rel','US',-1]]],
+  q_cooper_1: [[['rights',2],['rel','US',-1]],[['xp','cooper',4]]],
+  q_khin_0: [[['common',2],['rel','US',-1]],[['rel','CN',1]]],
+  q_khin_1: [[['common',1],['rel','CN',-1]],[['rel','CN',1],['legit',-1]]],
+  q_morita_0: [[['justice',2],['common',-1]],[['common',2]]],
+  q_morita_1: [[['justice',2],['common',-1]],[['budget',10],['legit',-1]]],
+  q_rahayu_0: [[['budget',-5],['rights',2]],[['common',2]]],
+  q_rahayu_1: [[['budget',-5],['rights',2]],[['common',1],['rel','FR',-1]]],
+  q_hayes_0: [[['budget',-10],['justice',2],['legit',1]],[['budget',5],['justice',-1]]],
+  q_hayes_1: [[['legit',1]],[['common',1],['rel','US',1]]],
+};
