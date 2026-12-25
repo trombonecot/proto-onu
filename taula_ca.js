@@ -43,7 +43,7 @@
     },
   };
   Object.assign(X.tasks, {
-    table: ['Seure a negociar', (x, m, p) => { const k = Sim.tableAt(state.sim, p, x); return k ? `${TEXT.topic[k]}. ${TEXT.table.have(Sim.rounds(state.sim, x, k).n)}. Només un acord acaba una crisi.` : ''; }],
+    table: ['Seure a negociar', (x, m, p) => { const k = Sim.tableAt(state.sim, p, x); return k ? `${p === k ? '' : `${TEXT.topic[k]}. `}Només un acord acaba una crisi.` : ''; }],
     guard: ['Vetllar per l’acord', () => 'Si funciona, l’acord és un punt més ferm, i aquest mes no el trenca ningú.'],
     rep: ['Representant teu', ''],
     office: ['Quedar-s’hi de representant', (x, m, p) => `Aguanta la regió i en fa més ferms els acords. ${tune.office_cost} M$, i la regió en paga ${tune.rep_pays} al mes.`],
@@ -360,6 +360,7 @@ CATALA.TEXT.last9 = {
     died: [n => `${n} no va tornar.`, 'L’informe té una columna per a les pèrdues. No hi cap.', 'Algú va agafar l’avió següent i va acabar la feina. No ho vaig haver de demanar.'],
     war: [c => `Hi va haver una guerra a ${c}.`, 'El telegrama que ens n’avisava s’imprimeix sencer, amb la data.', 'Vaig llegir el telegrama que ens n’avisava, i el vaig deixar per a dilluns. En aquesta pàgina hi ha el meu nom.'],
     broken: [c => `L’acord sobre ${c} es va trencar.`, 'La pàgina de les signatures s’imprimeix aquí, perquè es puguin tornar a llegir.', 'Un acord es pot signar dues vegades. Les cadires encara hi són.'],
+    mended: [c => `L’acord sobre ${c} es va trencar, i es va tornar a signar.`, 'Les dues pàgines de signatures s’imprimeixen juntes. Només han canviat les dates.', 'La segona vegada tothom va arribar abans d’hora.'],
     missed: [c => `Ens van demanar ajuda des de ${c}, i no hi va anar ningú.`, 'La seva carta té data. Aquesta pàgina també.', 'Era qüestió d’un avió. Demano un avió a l’Assemblea.'],
     veto: [c => `El text sobre ${c} va ser vetat.`, 'La Carta dona el dret de fer-ho. A mi em dona el d’escriure-ho.', 'El pròxim tindrà una línia menys i un vot més.'],
     none: ['Enguany ha tornat a casa tothom que vam enviar.', 'Ho escric aquí perquè no sortirà a cap diari.', 'Va ser bona feina. També va ser sort, i el pressupost no hi hauria de comptar.'],
@@ -499,6 +500,7 @@ CATALA.TEXT.second.last9 = {
     died: [n => `Hi vaig enviar ${n}, i no ho havia d’haver fet.`, 'He escrit a la família. És l’única pàgina de l’any que he escrit a mà.', 'Allà hi ha una carretera que era tallada, i ara és oberta. Porta aquest nom.'],
     war: [c => `No vam aturar a temps la guerra ${GRAM.de(c)}.`, 'He demanat que els morts de totes dues bandes es comptin a la mateixa columna.', 'A totes les capitals havien llegit el mateix informe. L’any que ve l’hauríem de llegir plegats.'],
     broken: [c => `El que vam signar sobre ${c} no va durar.`, 'Qui ho va trencar surt a la pàgina quatre. Va costar una setmana de discussions que hi quedés el nom.', 'Vam vigilar el text, i no el carrer. La pròxima vegada, el carrer.'],
+    mended: [c => `Sobre ${c} vam signar dues vegades.`, 'També s’hi imprimeix el primer text, amb la línia que va fallar subratllada.', 'Una signatura només és el primer dia. Ho vaig aprendre amb aquesta.'],
     missed: [c => `La petició ${GRAM.de(c)} encara era a la meva taula quan ja era tard.`, 'Portava tots els segells. N’esperàvem un altre.', 'Se’n van sortir sense nosaltres. M’ho diuen sense retrets, i això és pitjor.'],
     veto: [c => `Una sola mà va aturar el text sobre ${c}.`, 'El text és a l’annex, perquè es pugui veure què es va rebutjar.', 'Qui va alçar aquella mà ha trucat després. Hem començat un altre esborrany.'],
     none: ['Cap avió nostre no va tornar amb un seient buit.', 'En sé tots els noms, i aquesta nit els he dit en veu alta.', 'Ens van deixar guardes, conductors i un metge gent que no en tenia prou.'],
@@ -522,4 +524,10 @@ CATALA.TEXT.missile9 = ['Un míssil que travessa oceans', 'Moscou diu que n’ha
 // una ordre es compleix a l’instant, i l’enviat queda ocupat fins que passa el mes
 CATALA.TEXT.did9 = (n, what) => `${n} ja ha actuat aquest mes. ${what}.`; CATALA.TEXT.act.done9 = 'Aquest mes ja ha actuat'; CATALA.TEXT.doing.arrived9 = 'Ja hi ha arribat'; CATALA.TEXT.doing.done9 = 'Fet';
 CATALA.TEXT.news.arrived9 = x => `${x.A} ja és ${GRAM.a(x.P)}, i hi podrà actuar el mes que ve.`;
-CATALA.TEXT.side = { title: 'Assumptes oberts', less: 'Plega el panell', more: 'Obre el panell', plot: 'T’ho han dit en privat. Si no hi va ningú a parlar, passarà a final de mes.', good: 'T’ho han dit en privat. Passarà a final de mes, i et va a favor.', need: 'Governs que volen algú de les Nacions Unides allà.', word: 'Hi vas donar la paraula. Si no la compleixes, perds la seva confiança.', deal: 'S’afebleixen quan algú hi va en contra. Si arriben a zero, torna la crisi.', signs: 'Mira les signatures', weak: l => `En perill: ${l}`, firm: 'Tots aguanten', state: (n, hit) => hit ? 'L’ataquen' : n <= 1 ? 'A punt de trencar-se' : n === 2 ? 'Fràgil' : 'Aguanta' };
+CATALA.TEXT.side = { title: 'Assumptes oberts', less: 'Plega el panell', more: 'Obre el panell', plot: 'T’ho han dit en privat. Si no hi va ningú a parlar, passarà a final de mes.', good: 'T’ho han dit en privat. Passarà a final de mes, i et va a favor.', need: 'Governs que volen algú de les Nacions Unides allà.', arms: d => `Previstes per ${GRAM.al(d)}. La tensió mundial pujarà 1, si no tens una relació cordial amb tots dos.`, word: 'Hi vas donar la paraula. Si no la compleixes, perds la seva confiança.', deal: 'S’afebleixen quan algú hi va en contra. Si arriben a zero, torna la crisi.', signs: 'Mira les signatures', weak: l => `En perill: ${l}`, firm: 'Tots aguanten', state: (n, hit) => hit ? 'L’ataquen' : n <= 1 ? 'A punt de trencar-se' : n === 2 ? 'Fràgil' : 'Aguanta' };
+
+CATALA.TEXT.creds.years9 = 'anys $1';
+CATALA.TEXT.stake9 = 'Si surt bé';
+CATALA.TEXT.last9.un = ['Nacions Unides', 'Assemblea General', 'Distribució general'];
+CATALA.TEXT.pact.title9 = 'Tractat obert a la signatura';
+CATALA.TEXT.table.gave9 = 'El que aporta';

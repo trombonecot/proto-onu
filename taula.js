@@ -42,7 +42,7 @@ TEXT.table = {
   },
 };
 Object.assign(TEXT.tasks, {
-  table: ['Sit down to negotiate', (x, m, p) => { const k = Sim.tableAt(state.sim, p, x); return k ? `${TEXT.topic[k]}. ${TEXT.table.have(Sim.rounds(state.sim, x, k).n)}. Only an agreement ends a crisis.` : ''; }],
+  table: ['Sit down to negotiate', (x, m, p) => { const k = Sim.tableAt(state.sim, p, x); return k ? `${p === k ? '' : `${TEXT.topic[k]}. `}Only an agreement ends a crisis.` : ''; }],
   guard: ['Watch over the agreement', () => 'If it works, the agreement is one point firmer, and this month nobody breaks it.'],
   rep: ['Your representative', ''],
   office: ['Stay as your representative', (x, m, p) => `Holds the region and makes its agreements firmer. $${tune.office_cost} million, and the region pays $${tune.rep_pays} a month.`],
@@ -372,6 +372,7 @@ TEXT.last9 = {
     died: [n => `${n} did not come back.`, 'The report has a column for losses. It does not fit there.', 'Somebody took the next plane and finished the work. I did not have to ask.'],
     war: [c => `There was a war over ${c}.`, 'The telegram that warned us is printed in full, with its date.', 'I read the telegram that warned us, and I left it for Monday. It is my name on this page.'],
     broken: [c => `The agreement on ${c} was broken.`, 'The page with the signatures is printed here, so that they can be read again.', 'An agreement can be signed twice. The chairs are still there.'],
+    mended: [c => `The agreement on ${c} was broken, and signed again.`, 'The two pages of signatures are printed side by side. Only the dates have changed.', 'The second time, everybody arrived early.'],
     missed: [c => `${c} asked us for help, and nobody went.`, 'Their letter has a date. So has this page.', 'It was a matter of one aeroplane. I ask the Assembly for one aeroplane.'],
     veto: [c => `The text on ${c} was vetoed.`, 'The Charter gives the right to do it. It also gives me the right to write it down.', 'The next one will have a line less, and a vote more.'],
     none: ['This year everybody we sent came home.', 'I write it here because it will not be in any newspaper.', 'It was good work. It was also luck, and the budget should not count on it.'],
@@ -514,6 +515,7 @@ TEXT.second.last9 = {
     died: [n => `I sent ${n}, and I should not have.`, 'I have written to the family. It is the only page of the year that I wrote by hand.', 'There is a road there that was closed, and it is open. It has that name.'],
     war: [c => `We did not stop the war over ${c} in time.`, 'I have asked for the dead of both sides to be counted in the same column.', 'In every capital they had read the same report. Next year we should read it together.'],
     broken: [c => `What we signed on ${c} did not last.`, 'Whoever broke it is named on page four. It took a week of arguments to keep that name.', 'We guarded the text, and not the street. Next time, the street.'],
+    mended: [c => `We signed twice on ${c}.`, 'The first text is printed too, with the line that broke underlined.', 'A signature is only the first day. I had to learn it with this one.'],
     missed: [c => `The request from ${c} was still on my desk when it was too late.`, 'It had the right stamps. We were waiting for one more.', 'They managed without us. They tell me so without reproach, and that is worse.'],
     veto: [c => `One hand stopped the text on ${c}.`, 'The text is printed in the annex, so that people can see what was refused.', 'The hand that stopped it has telephoned since. We have started on another draft.'],
     none: ['No plane of ours came back with an empty seat.', 'I know the names of all of them, and I have said them aloud tonight.', 'We were lent guards, drivers and a doctor by people who did not have enough.'],
@@ -539,4 +541,10 @@ TEXT.missile9 = ['A missile that crosses oceans', 'Moscow says that it has teste
 TEXT.did9 = (n, what) => `${n} has already acted this month. ${what}.`; TEXT.act.done9 = 'Has already acted this month'; TEXT.doing.arrived9 = 'Has arrived'; TEXT.doing.done9 = 'Done';
 TEXT.news.arrived9 = x => `${x.A} is now in ${x.P}, and can act there next month.`;
 // the panel of matters in hand
-TEXT.side = { title: 'Matters in hand', less: 'Fold away', more: 'Open the panel', plot: 'You have been told this in private. If nobody goes to talk, it happens when the month ends.', good: 'You have been told this in private. It happens when the month ends, and it helps you.', need: 'Governments that want somebody from the United Nations there.', word: 'What you gave your word for. Breaking it costs you their trust.', deal: 'They weaken when somebody acts against them. At zero, the crisis is back.', signs: 'See the signatures', weak: l => `${l} in danger`, firm: 'They all hold', state: (n, hit) => hit ? 'Under attack' : n <= 1 ? 'Close to breaking' : n === 2 ? 'Fragile' : 'Holds' };
+TEXT.side = { title: 'Matters in hand', less: 'Fold away', more: 'Open the panel', plot: 'You have been told this in private. If nobody goes to talk, it happens when the month ends.', good: 'You have been told this in private. It happens when the month ends, and it helps you.', need: 'Governments that want somebody from the United Nations there.', arms: d => `Planned for ${d}. World tension rises by 1, unless both are on warm terms with you.`, word: 'What you gave your word for. Breaking it costs you their trust.', deal: 'They weaken when somebody acts against them. At zero, the crisis is back.', signs: 'See the signatures', weak: l => `${l} in danger`, firm: 'They all hold', state: (n, hit) => hit ? 'Under attack' : n <= 1 ? 'Close to breaking' : n === 2 ? 'Fragile' : 'Holds' };
+
+TEXT.creds.years9 = '$1s';
+TEXT.stake9 = 'If it works';
+TEXT.last9.un = ['United Nations', 'General Assembly', 'General distribution'];
+TEXT.pact.title9 = 'Treaty open for signature';
+TEXT.table.gave9 = 'What it brings';

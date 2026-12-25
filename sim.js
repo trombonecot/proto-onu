@@ -998,8 +998,8 @@ const Sim = (() => {
   // the last page of the report: one thing that worked, one that did not, and whoever comes after. All three happened in this game
   function lastPage(s) {
     const pick = l => l[(s.seed || 0) % l.length], good = Object.keys(s.accords).filter(k => LASTPAGE.good[k]); if (s.pact && s.pact.done) good.push('pact');
-    const dead = (s.gone || []).find(x => x.how === 'died'), war = Object.keys(s.crises).find(k => s.crises[k].state === 'lost' || s.crises[k].over), torn = s.broken[s.broken.length - 1], late = Object.keys(s.needs).filter(k => s.needs[k].state === 'missed').pop(), veto = s.history.filter(x => !x.pass && (x.vetoes || []).length).pop();
-    const bad = dead ? ['died', dead.a] : war ? ['war', war] : torn ? ['broken', torn.k] : late ? ['missed', NEEDS[late].at] : veto ? ['veto', veto.crisis] : ['none', null];
+    const dead = (s.gone || []).find(x => x.how === 'died'), war = Object.keys(s.crises).find(k => s.crises[k].state === 'lost' || s.crises[k].over), torn = s.broken.filter(x => s.crises[x.k].state !== 'solved').pop() || s.broken[s.broken.length - 1], late = Object.keys(s.needs).filter(k => s.needs[k].state === 'missed').pop(), veto = s.history.filter(x => !x.pass && (x.vetoes || []).length).pop();
+    const bad = dead ? ['died', dead.a] : war ? ['war', war] : torn ? [s.crises[torn.k].state === 'solved' ? 'mended' : 'broken', torn.k] : late ? ['missed', NEEDS[late].at] : veto ? ['veto', veto.crisis] : ['none', null];
     return [['good', good.length ? pick(good) : 'none', null], ['bad', ...bad], ['next', s.term && s.term.pass ? 'stay' : 'leave', null]];
   }
   const lastWorth = (s, n, i) => { const [a, b] = lastPage(s)[n]; return [[LASTPAGE[a][b][i], tune.last_worth]]; }, unwritten = s => s.phase === 'done' && !s.over && (s.last9 || []).length < 3;

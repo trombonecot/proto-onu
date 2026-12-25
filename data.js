@@ -229,7 +229,7 @@ const ECHO_AFTER = { phone: [null, 'e_phone'], hungary: ['e_l_witness', 'e_l_lea
 // the last page of the report: three paragraphs, and what each of its two sentences is worth
 const LASTPAGE = {
   good: { suez: ['common', 'rights'], budapest: ['justice', 'peace'], algiers: ['common', 'justice'], nicosia: ['rights', 'peace'], damascus: ['peace', 'justice'], jakarta: ['rights', 'common'], pact: ['common', 'justice'], none: ['justice', 'common'] },
-  bad: { died: ['rights', 'peace'], war: ['justice', 'common'], broken: ['justice', 'peace'], missed: ['justice', 'rights'], veto: ['justice', 'common'], none: ['rights', 'common'] },
+  bad: { died: ['rights', 'peace'], war: ['justice', 'common'], broken: ['justice', 'peace'], mended: ['justice', 'peace'], missed: ['justice', 'rights'], veto: ['justice', 'common'], none: ['rights', 'common'] },
   next: { stay: ['common', 'peace'], leave: ['rights', 'peace'] },
 };
 // the letters that already existed before the game kept a list of the ones that have been read: whoever played then may know them
