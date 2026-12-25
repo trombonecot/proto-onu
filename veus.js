@@ -497,6 +497,11 @@ const AGAIN = {
   news: {
     votes_ok: [x => `${x.A} speaks with eleven delegations. The text on ${TEXT.topic[x.topic]} has new supporters.`, x => `Two delegations tell ${x.A} that they have changed their minds on ${TEXT.topic[x.topic]}.`],
     fail_votes: [x => `${x.A} speaks with six delegations, and none of them wants to commit itself.`, x => `The delegations avoid ${x.A} this month.`],
+    raised_ny: [x => `${x.A} goes round the delegations with the list of unpaid dues. Three of them settle: $${x.n} million.`, x => `The foundations of Manhattan hear ${x.A} out, and give $${x.n} million.`, x => `The Fifth Committee, the one that holds the purse, hears ${x.A} and votes $${x.n} million more.`, x => `A concert at Carnegie Hall raises $${x.n} million for the United Nations. ${x.A} organised it.`],
+    fail_funds_ny: [x => `${x.A} goes round the delegations with the list of unpaid dues. They will all look into it.`, x => `The Fifth Committee, the one that holds the purse, puts off the request of ${x.A} until the next session.`, x => `The foundations of Manhattan hear ${x.A} out. Their money for this year is already promised.`],
+    raised_col: [x => `${x.A} calls the consuls in ${x.P} together, and their governments give $${x.n} million.`, x => `A radio appeal by ${x.A}, from ${x.P}, raises $${x.n} million.`, x => `${x.A} writes to twenty governments from ${x.P}. Four answer, with $${x.n} million.`],
+    fail_funds_col: [x => `The consuls in ${x.P} hear ${x.A} out. None of them has leave to promise money.`, x => `The radio appeal by ${x.A} from ${x.P} is badly heard, and no money comes.`],
+    raised_red: [x => `The government of ${x.P} gives $${x.n} million after a visit from ${x.A}.`, x => `${x.A} spends three nights in ${x.P} over one figure, and leaves with $${x.n} million.`, x => `The ministry in ${x.P} pays $${x.n} million, and asks ${x.A} to sign for it four times.`],
     raised: [x => `The government of ${x.P} gives $${x.n} million after a visit from ${x.A}.`, x => `${x.A} returns from ${x.P} with $${x.n} million for the United Nations.`, x => `A radio appeal by ${x.A} raises $${x.n} million in ${x.P}.`, x => `${x.A} meets the bankers of ${x.P}, and they give $${x.n} million.`, x => `A dinner in ${x.P} raises $${x.n} million for the United Nations. ${x.A} organised it.`],
     fail_funds: [x => `${x.P} tells ${x.A} that there is no money this year.`, x => `${x.A} asks for funds in ${x.P} and comes back without any.`],
     troops: [x => `${x.P} promises ${x.A} a battalion for the next mission.`, x => `The army of ${x.P} begins to train soldiers for the United Nations.`],
@@ -547,7 +552,7 @@ AGAIN.news.fail_patrol = [x => `In ${x.C} the patrol arrives when it is all over
 { const N = AGAIN.news, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
   more('learned', x => `The ministers have begun to ask for ${x.A} by name. There is something new to learn.`, x => `${x.A} has filled a second notebook, and can learn something new.`, x => `${x.A} no longer needs an interpreter in the corridors, and can learn something new.`);
   more('fail_funds', x => `In ${x.P} they show ${x.A} the budget, line by line. There is no line for us.`, x => `The treasury in ${x.P} gives ${x.A} a calendar for the new year. No money.`);
-  more('courted', x => `${x.A} sits through a whole opera in ${x.P}, next to the minister. Relations with ${x.M} improve.`, x => `${x.A} loses three games of chess in ${x.P}, the last one on purpose. Relations with ${x.M} improve.`);
+  more('courted', x => `${x.A} sits through a whole concert in ${x.P}, next to the minister. Relations with ${x.M} improve.`, x => `${x.A} loses three games of chess in ${x.P}, the last one on purpose. Relations with ${x.M} improve.`);
   more('prepared', x => `${x.A} measures an airstrip in ${x.C} on foot. It will do for a mission.`);
   more('votes_ok', x => `${x.A} changes one adjective with two delegations. The text on ${TEXT.topic[x.topic]} gains by it.`);
   more('fail_votes', x => `${x.A} waits for two hours outside an office where there is nobody.`);

@@ -114,7 +114,7 @@ const ACT = {
   suggest() { if (scene !== 'team') return; state.fresh = false; state.just = null; state.look = null; for (const a of TEAM.concat(Object.keys(AGENTS))) if (state.team.length < 5 && !state.team.includes(a)) state.team.push(a); sfx('place'); },
   ready() { if (scene !== 'team' || state.team.length !== 5) return; reset(null, Object.keys(AGENTS).filter(a => state.team.includes(a)), state.hard); if (state.sim.times === 1) heard(true); games(true); { const old = store.get(); if (old && old.turn > 1) slots.put(old, true); } store.set(null); scene = 'play'; EU(); sfx('stamp'); events.push(['start']); },
   learn(k) { if (planning() && state.sel && Sim.learn(state.sim, state.sel, k)) { sfx('good'); save(); } },
-  resume() { const s = store.get(); if (!s) return ACT.start(); reset(s); scene = 'play'; EU(); trips(); sfx('telex');
+  resume() { const s = store.get(); if (!s) return ACT.start(); reset(s); scene = 'play'; EU(); trips(); sfx('telex'); if (state.sim.phase === 'council') state.council = roll_(state.sim); // left in the Council: the room is set again
     if (!planning()) return; const T = s.table; if (T && T.used && !T.done) ACT.sit(T.a); }, // back to the table where you were
   again() { reset(); night(); },
   copy() { // the summary of the game goes to the clipboard, and nowhere else

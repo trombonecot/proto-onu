@@ -1226,3 +1226,13 @@ body[data-wait="1"] #top button:not([data-act="opts"]){pointer-events:none}
 /* the line that says who voted no keeps an even space between its words (398) */
 .fp-page .fp-lead>div>p.fp-more{text-align:left;text-indent:0;margin-top:0}
 
+/* blue is only for what can be clicked: the rule of a table, and when you signed what a letter is about, are plain words (400) */
+.ta header p b{color:#fff}.fp-note .qd-e{color:var(--k5)!important}
+/* the count of goals is not a button (402) */
+.gsh.sheet:not(.un9)>.ht .n9{color:#ffffffb0!important}
+/* the terms of an agreement are never cut in the middle of a word (405) */
+.fp-lead~.fp-terms,.fp-terms{hyphens:none!important;-webkit-hyphens:none!important}
+/* with three sides at the table, the two on the right say who they speak for, too (408) */
+#modal .ta-tri .r .ta-c p{display:flex;font-size:15px;line-height:1.15;margin-top:3px}#modal .ta-tri .r .ta-q,#modal .ta-tri .r .ta-c>div{min-width:0}
+/* photographs with people: however wide the cut, the heads stay in (409) */
+img[src$="/n_refugees.jpg"]{object-position:50% 0!important}img[src$="/n_mexico.jpg"]{object-position:50% 0!important}img[src$="/ag_unef.jpg"]{object-position:50% 4%!important}img[src$="/l_helmets.jpg"]{object-position:50% 4%!important}img[src$="/algiers_3.jpg"]{object-position:50% 4%!important}img[src$="/damascus_3.jpg"]{object-position:50% 8%!important}img[src$="/l_photos.jpg"]{object-position:50% 8%!important}img[src$="/w7.jpg"]{object-position:50% 8%!important}img[src$="/ag_ecosoc.jpg"]{object-position:50% 8%!important}img[src$="/l_olympics.jpg"]{object-position:50% 10%!important}img[src$="/budapest_3.jpg"]{object-position:50% 10%!important}img[src$="/n_flu.jpg"]{object-position:50% 10%!important}img[src$="/ag_chr.jpg"]{object-position:50% 12%!important}img[src$="/ag_who.jpg"]{object-position:50% 12%!important}img[src$="/l_film.jpg"]{object-position:50% 20%!important}img[src$="/l_children.jpg"]{object-position:50% 25%!important}

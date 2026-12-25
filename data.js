@@ -14,6 +14,9 @@ const PLACES = {
   vienna: [16.4, 48.2, '', 'eu'], tunis: [10.2, 36.8, '', 'me'], hongkong: [114.2, 22.3, '', 'as'], kualalumpur: [101.7, 3.1, '', 'as'], mexico: [-99.1, 19.4, '', 'am'], tegucigalpa: [-87.2, 14.1, '', 'am'],
   peking: [116.4, 39.9, '', 'as'], tokyo: [139.7, 35.7, '', 'as'], canberra: [149.1, -35.3, 'AU', 'as'],
 };
+// Places with nobody who could lend soldiers or a vote: colonies, countries at war or outside the United Nations (Switzerland is neutral, and not a member), and the month in which that changes (Ghana in March 1957, Malaya at the end of August)
+const COLONY = { algiers: 99, nicosia: 99, leopoldville: 99, hongkong: 99, suez: 99, budapest: 99, peking: 99, geneva: 99, accra: 6, kualalumpur: 12 };
+const RED = ['moscow', 'belgrade', 'peking']; // no bankers and no charity dinners here
 const P5 = ['US', 'SU', 'UK', 'FR', 'CN'];
 const COUNCIL_56 = ['CU', 'PE', 'BE', 'FR', 'UK', 'US', 'SU', 'CN', 'YU', 'IR', 'AU'];
 const COUNCIL_57 = ['CU', 'CO', 'SE', 'FR', 'UK', 'US', 'SU', 'CN', 'IQ', 'PH', 'AU']; // the seats change after the January vote

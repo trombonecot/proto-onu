@@ -157,13 +157,14 @@ const Sim = (() => {
   const missing = (s, t) => UNLOCK[t] && !set(s, UNLOCK[t][0]) ? UNLOCK[t][0] : null, barred = (s, a, to) => resting(s, a) || far(s, a, to) ? [] : local(s, a, to).filter(t => missing(s, t));
   function tasks(s, a, to) { if (resting(s, a)) return []; return far(s, a, to) ? ['travel'] : local(s, a, to).filter(t => !missing(s, t)).concat(s.agents[a].at === to ? ['wait'] : []); }
   function local(s, a, to) { return (tableAt(s, to, a) ? ['table'] : []).concat(needAt(s, to) ? ['answer'] : [], canGuard(s, to) ? ['guard'] : [], usual(s, a, to)); }
+  const ruled = (s, to) => s.turn < (COLONY[to] || 0); // nobody there can lend soldiers or speak for you yet
   function usual(s, a, to) {
     if (signs(s).includes(to) && !eased(s, to)) return ['calm'];
     const any = open(s).length > 0;
     if (to === 'newyork') return (any ? ['votes'] : []).concat('funds', !s.addressed ? ['address'] : []);
-    if (s.crises[to] && s.crises[to].state === 'open') return ['verify', s.crises[to].mission ? 'patrol' : 'prepare', 'relief']; if (atWar(s, to)) return s.crises[to].corridor ? ['relief'] : ['corridor', 'relief'];
+    if (s.crises[to] && s.crises[to].state === 'open') return ['verify', s.crises[to].mission ? 'patrol' : 'prepare', 'relief']; if (atWar(s, to)) return s.crises[to].corridor ? ['relief'] : ['corridor', 'relief']; if (s.crises[to]) return ['relief'].concat(!ruled(s, to) && canWin(s, a, to) ? ['support'] : [], canOpen(s, a, to) ? ['office'] : []); // after a crisis you bring help, you do not ask for money
     const m = PLACES[to][2], pact = m && s.seats.includes(m) && pactOpen(s, m) ? ['pact'] : []; if (m && s.seats.includes(m) && any) return pact.concat(s.promises.some(p => p.to === m) ? ['negotiate', 'press'] : ['negotiate', 'promise', 'press']).concat('court', presses(s, m).length ? ['stop'] : []);
-    return pact.concat(m && s.seats.includes(m) ? presses(s, m).length ? ['court', 'stop'] : ['court'] : ['troops']).concat('money', canWin(s, a, to) ? ['support'] : [], !(m && s.seats.includes(m)) && canOpen(s, a, to) ? ['office'] : []);
+    return pact.concat(m && s.seats.includes(m) ? presses(s, m).length ? ['court', 'stop'] : ['court'] : ruled(s, to) || s.troops >= tune.troops_max ? [] : ['troops']).concat(raises(a, s) > 0 ? ['money'] : [], !ruled(s, to) && canWin(s, a, to) ? ['support'] : [], !(m && s.seats.includes(m)) && canOpen(s, a, to) ? ['office'] : []);
   }
   // a UN office in a region: it costs money every month, and everybody works better there. One for each region, outside the capitals of the Council
   // a region owes you one favour or none: Latin America, the West, Asia and Africa, Eastern Europe; s.favours is how many regions do
@@ -280,7 +281,7 @@ const Sim = (() => {
   // --- what the powers are planning this month
   function scheme(s) {
     s.plots = []; if (s.turn < tune.plot_from) return; const n = (roll(s) < tune.plot_chance + (s.hard || 0) * tune.hard_plots ? 1 : 0) + (roll(s) < tune.plot_second + (s.hard || 0) * tune.hard_plots && s.turn >= tune.plot_two ? 1 : 0);
-    const frail = roll(s) < tune.break_chance ? breakable(s) : null; if (frail) s.plots.push({ id: 'x_' + frail[0], who: frail[1], kind: 'break', m: null, crisis: frail[0] });
+    const frail = roll(s) < (quiet(s) ? tune.quiet_break : tune.break_chance) ? breakable(s) : null; if (frail) s.plots.push({ id: 'x_' + frail[0], who: frail[1], kind: 'break', m: null, crisis: frail[0] });
     for (let i = s.plots.length; i < n; i++) {
       const bag = []; for (const id in PLOTS) {
         const [who, kind, x] = PLOTS[id], r = s.rel[who]; if (s.plots.some(q => q.who === who) || s.plotted[id] && s.plotted[id] + tune.plot_rest > s.turn) continue;
@@ -299,7 +300,7 @@ const Sim = (() => {
     const won = m => m && s.met[m] && s.met[m].turn === s.turn && s.met[m].ok;
     for (const q of s.plots) {
       const base = { m: q.who, id: q.id, to: q.m, crisis: q.crisis, place: q.crisis || SEAT[q.kind === 'lean' ? q.m : q.who] }, c = q.crisis && s.crises[q.crisis];
-      if (q.kind === 'help') { const g = PLOTS[q.id][2]; if (g.troops) s.troops = Math.min(3, s.troops + 1); else if (g.favours) owe(s, blocOf(q.who)); else gain(s, g, 'help', q.who); add('plot_help', { ...base, good: 1 }); continue; }
+      if (q.kind === 'help') { const g = PLOTS[q.id][2]; if (g.troops) s.troops = Math.min(tune.troops_max, s.troops + 1); else if (g.favours) owe(s, blocOf(q.who)); else gain(s, g, 'help', q.who); add('plot_help', { ...base, good: 1 }); continue; }
       if (q.kind === 'break') { const A = s.accords[q.crisis], rep = repGuards(s, q); if (!A) continue; if (rep || won(q.who) || A.kept === s.turn) { gain(s, { common: tune.plot_stopped }, 'stopped', q.who); add('break_stopped', { ...base, by: rep ? 'rep' : won(q.who) ? 'talk' : 'guard', good: 1 }); } else loosen(s, q.crisis, 1, add, q.who); continue; }
       if (c && c.state !== 'open') continue;
       if (won(q.who) || won(q.m) || c && c.mission) { gain(s, { common: tune.plot_stopped }, 'stopped', q.who); add('plot_stopped', { ...base, level: c ? c.level : undefined, by: c && c.mission && !won(q.who) ? 'mission' : 'talk', good: 1 }); continue; }
@@ -325,6 +326,8 @@ const Sim = (() => {
     past(s, x.m, 'broken'); if (isP5(x.m)) rel(s, x.m, -1); else remember(s, x.m, 'broken', -2, 3); s.brokeDeal = x.m;
   }
   const prepares = a => has(a, 'soldier') ? tune.prepare_soldier : tune.prepare;
+  // what one more month of preparing adds: the first time all of it, then one at a time up to the most there can be
+  const readies = (s, a, k) => { const had = s.crises[k] && s.crises[k].prep || 0; return Math.max(0, Math.min(had ? 1 : prepares(a), tune.prepare_max - had)); };
   const strength = (s, k, f) => tune['str_' + f] + (s.crises[k].prep || 0) + s.troops + (set(s, 'unef') ? tune.ag_ready : 0) + (s.oath === 'peace' ? tune.oath_strength : 0) - (s.rel[CRISES[k].target] <= -2 ? 1 : 0);
   // chances of a mission, from the 36 ways two dice fall
   const calmsAt = o => tune.mission_calms + (o === 'push' ? -tune.push_calms : o === 'protect' ? tune.protect_calms : 0), slipsAt = o => tune.mission_slips + (o === 'push' ? tune.push_slips : 0);
@@ -355,7 +358,7 @@ const Sim = (() => {
     if (j.grade !== 'crit') return; const T9 = { mediate: 'level', stop: 'step', truce: 'step', court: 'rel', negotiate: 'vote', promise: 'vote', press: 'vote', funds: 'money', money: 'money', address: 'legit', verify: 'justice', relief: 'rights', corridor: 'rights', troops: 'troops', prepare: 'troops' }; let x = T9[j.task] || '';
     const k = j.task === 'stop' ? j.crisis : j.to, w = s.crises[k];
     if (x === 'level') { if (w.level > 1) w.level--; else x = ''; } else if (x === 'step') { if (atWar(s, k) && w.war > 1) w.war--; else x = ''; } else if (x === 'rel') { if (isP5(m)) rel(s, m, 1); else remember(s, m, 'courted', 1, 1); }
-    else if (x === 'money') s.budget += tune.crit_money; else if (x === 'legit') legit(s, 1, 'address'); else if (x === 'justice' || x === 'rights') gain(s, { [x]: 1 }, { verify: 'report', relief: 'relief', corridor: 'corridor' }[j.task], k); else if (x === 'favour') owe(s, blocAt(j.to)); else if (x === 'troops') { if (j.task === 'troops') s.troops = Math.min(3, s.troops + 1); else c.prep = (c.prep || 0) + 1; }
+    else if (x === 'money') s.budget += tune.crit_money; else if (x === 'legit') legit(s, 1, 'address'); else if (x === 'justice' || x === 'rights') gain(s, { [x]: 1 }, { verify: 'report', relief: 'relief', corridor: 'corridor' }[j.task], k); else if (x === 'favour') owe(s, blocAt(j.to)); else if (x === 'troops') { if (j.task === 'troops') s.troops = Math.min(tune.troops_max, s.troops + 1); /* preparing adds its own when it is carried out */ }
     j.extra = x; if (!x) j.grade = '';
   }
   // somebody leaves for good, and three people wait for a call
@@ -429,12 +432,12 @@ const Sim = (() => {
       if (j.task === 'promise') { const kind = pledge(m, j.crisis); s.promises.push({ to: m, kind, due: s.turn + tune.promise_turns, born: s.turn }); add('promised_' + kind, { place: j.to, m, a }); }
     } else if (j.task === 'answer') { const k = needAt(s, j.to); if (k && s.budget >= j.price) { s.budget -= j.price; s.needs[k].state = 'done'; apply(s, gives(s, a, k), 'need', k); { const b = payer(s, k); if (b) owe(s, b); } for (const x of NEEDS[k].thanks) { past(s, x, 'thanks'); remember(s, x, 'thanks', tune.thanks, 2); rel(s, x, 1); } add('answered', { a, need: k, place: j.to, good: 1 }); }
     } else if (j.task === 'votes') { g.job = j; const v = votes(s, s.drafts[j.crisis]); g.job = null; for (const k in v) if ((v[k].won || []).includes(a)) (s.lobby[k] = s.lobby[k] || []).push(['votes', 1, a, j.crisis]); add('votes_ok', { a, place: j.to, topic: j.crisis }); }
-    else if (j.task === 'funds' || j.task === 'money') { s.budget += j.brings; add('raised', { a, n: j.brings, place: j.to, good: 1 }); }
+    else if (j.task === 'funds' || j.task === 'money') { s.budget += j.brings; add('raised', { a, n: j.brings + (j.grade === 'crit' ? tune.crit_money : 0), place: j.to, good: 1 }); }
     else if (j.task === 'address') { s.addressed = true; legit(s, has(a, 'voice') ? 2 : 1, 'address'); gain(s, { common: 1 }, 'address'); add('address', { a, place: j.to, good: 1 }); }
     else if (j.task === 'office') { if (canOpen(s, a, j.to) && s.budget >= j.price) { s.budget -= j.price; s.offices[region(j.to)] = j.to; s.reps[region(j.to)] = a; gain(s, { common: 1 }, 'office'); add('opened', { a, place: j.to, good: 1 }); } }
     else if (j.task === 'guard') { const A = s.accords[j.to]; if (A) { A.solid = Math.min(tune.solid_max, A.solid + 1 + (j.grade === 'crit' ? 1 : 0)); A.kept = s.turn; note(s, j.to, { key: 'guarded' }); } add('guarded', { a, place: j.to, crisis: undefined, topic: j.to, solid: A ? A.solid : 0, good: 1 }); }
     else if (j.task === 'calm') { s.eased = { ...s.eased, [j.to]: 1 }; add('calmed', { a, place: j.to, good: 1 }); }
-    else if (j.task === 'troops') { s.troops = Math.min(3, s.troops + 1); add('troops', { a, place: j.to, good: 1 }); }
+    else if (j.task === 'troops') { s.troops = Math.min(tune.troops_max, s.troops + 1); add('troops', { a, place: j.to, good: 1 }); }
     else if (j.task === 'support') { owe(s, blocAt(j.to)); add('support', { a, place: j.to, good: 1 }); }
     else if (atWar(s, j.to)) {
       held[j.to] = true;
@@ -446,10 +449,11 @@ const Sim = (() => {
       held[j.to] = true; c.sure = true;
       if (j.task === 'mediate') { c.level = Math.max(0, c.level - 1); c.wait = 0; add('mediate_ok', { a, crisis: j.to, level: c.level, good: 1 }); }
       if (j.task === 'verify') { const just = reports(s, a, j.to); if (just) gain(s, { justice: just }, 'report', j.to); c.evidence = 1; if (has(a, 'scout')) c.prep = Math.max(c.prep, tune.prepare); if (s.oath === 'law') gain(s, { justice: tune.oath_justice }, 'oath'); add('verified', { a, crisis: j.to, level: c.level, good: 1 }); }
-      if (j.task === 'prepare') { c.prep = prepares(a) + (j.grade === 'crit' ? 1 : 0); add('prepared', { a, crisis: j.to }); }
-      if (j.task === 'patrol') { if (c.mission) { c.mission.str = Math.min(tune.mission_max, c.mission.str + 1); power[j.to] = (power[j.to] || 0) + tune.patrol_power + (j.grade === 'crit' ? 2 : 0); } add('patrolled', { a, crisis: j.to, good: 1 }); }
+      if (j.task === 'prepare') { c.prep = Math.min(tune.prepare_max, c.prep + readies(s, a, j.to) + (j.grade === 'crit' ? 1 : 0)); add('prepared', { a, crisis: j.to }); }
+      if (j.task === 'patrol') { if (c.mission) { c.mission.str = Math.max(c.mission.str, Math.min(tune.mission_max, c.mission.str + 1)); power[j.to] = (power[j.to] || 0) + tune.patrol_power + (j.grade === 'crit' ? 2 : 0); } add('patrolled', { a, crisis: j.to, good: 1 }); }
       if (j.task === 'relief') { s.budget -= j.price; gain(s, { rights: tune.relief_rights + (has(a, 'nurse') ? 1 : 0) }, 'relief', j.to); add('relief', { a, crisis: j.to, good: 1 }); }
     }
+    else if (c && j.task === 'relief') { s.budget -= j.price; gain(s, { rights: tune.relief_rights + (has(a, 'nurse') ? 1 : 0) }, 'relief', j.to); add('relief', { a, crisis: j.to, good: 1 }); }
   }
   function endTurn(s) {
     const N = month9(s), meets = session(s); for (const a of Object.keys(s.agents)) carry(s, a); // whoever still had an order to carry out
@@ -637,7 +641,8 @@ const Sim = (() => {
   }
   const BACK9 = (k, side) => TABLES[k].backs[side][0];
   // the agreement a power goes for this month: the frailest one, by whoever backs the side that got least
-  function breakable(s) { const l = Object.keys(s.accords).filter(k => s.turn >= s.accords[k].turn + tune.break_after); if (!l.length) return null; l.sort((x, y) => s.accords[x].solid - s.accords[y].solid || s.accords[x].turn - s.accords[y].turn); const k = l[Math.floor(roll(s) * Math.min(2, l.length))]; return [k, BACK9(k, s.accords[k].worst)]; }
+  const quiet = s => !Object.values(s.crises).some(c => c.state === 'open' || c.war > 0); // nothing on fire anywhere
+  function breakable(s) { const after = quiet(s) ? tune.quiet_after : tune.break_after, l = Object.keys(s.accords).filter(k => s.turn >= s.accords[k].turn + after); if (!l.length) return null; l.sort((x, y) => s.accords[x].solid - s.accords[y].solid || s.accords[x].turn - s.accords[y].turn); const k = l[Math.floor(roll(s) * Math.min(2, l.length))]; return [k, BACK9(k, s.accords[k].worst)]; }
   const canGuard = (s, k) => !!s.accords[k] && s.accords[k].solid < tune.solid_max && !Object.values(s.agents).some(g => g.job && g.job.ok !== false && g.job.task === 'guard' && g.job.to === k);
 
   // ---- an envoy who stays in a region runs it alone
@@ -776,7 +781,7 @@ const Sim = (() => {
     if (d.fight === 'cease') gain(s, { peace: 1 }, 'passed', d.crisis); if (d.fight === 'condemn') gain(s, { justice: 1, rights: 1 }, 'passed', d.crisis); if (d.troops === 'now') gain(s, { justice: 2 }, 'passed', d.crisis); if (d.troops === 'phased') gain(s, { justice: 1 }, 'passed', d.crisis); if (d.extra !== 'none') gain(s, C.gain[d.extra], 'passed', d.crisis);
     if (d.fight === 'condemn') { past(s, C.target, 'grudge'); rel(s, C.target, -1); remember(s, C.target, 'grudge', -1, 3); if (C.target === 'UK' && d.crisis === 'suez') rel(s, 'FR', -1); }
     if (c.state !== 'open') { out.push(['late']); return; }
-    if (n) { n = Math.min(n, Math.max(0, c.level - tune.text_floor)); c.level = Math.max(0, c.level - n); out.push(['falls', n]); } else out.push(['words']);
+    if (n) { n = Math.min(n, Math.max(0, c.level - tune.text_floor)); c.level = Math.max(0, c.level - n); out.push(n ? ['falls', n] : ['least9']); } else out.push(['words']);
     c.fresh = tune.truce; c.broke = 0; c.wait = 0;
     if (d.force !== 'none' && c.level > 0) { const f = share < 1 && d.force === 'takeover' ? 'keepers' : d.force, p = cost(f); if (s.budget >= p) { s.budget -= p; c.mission = { kind: f, str: strength(s, d.crisis, f), turns: 0 }; c.prep = 0; s.troops = 0; if (f === 'takeover') gain(s, { justice: -1 }, 'passed', d.crisis); out.push(['mission', f, p]); } else out.push(['nomoney', f, p]); }
     if (c.level === 0) { c.state = 'solved'; c.mission = null; gain(s, { peace: 3 }, 'solved', d.crisis); legit(s, 1, 'solved', d.crisis); tense(s, -1, 'solved', d.crisis); over9(s, d.crisis); note(s, d.crisis, { key: 'solved', crisis: d.crisis, level: 0, good: 1 }); out.push(['solved', d.force !== 'none']); }
@@ -1017,6 +1022,6 @@ const Sim = (() => {
   };
   function goals(s) { if (s.over) return []; const v = verdict(s); return GOALS.filter(k => REACHED[k](s, v)); }
   const lossOf = (s, q, i) => s.table.court === i ? -9 : -s.tables[s.table.k].w[q][i] * cell(s, q, i, s.table.text[i]);
-  return { act, fought, lastPage, lastWorth, unwritten, writeLast, pactFull, pactOpen, pactAsk, pactSigned, pactConds, pactWorth, pactPick, recent: raw9, closedLine, lossOf, missing, barred, crosses, signers, even, mind, tableAt, tableFor, sitDown, rounds, asks9, demand, worth9, scoreOf, patient, scores, move9, offerOf, deal9, talk9, foresee, weightKnown, allKnown, agreed, gift, lean, court9, pause, sign, giveUp, unrep, repHolds, repGuards, canGuard, cheque, chequeCost, canBlue, sendBlue, canAir, onAir, takes, solidNow, verbLeft, needs9, twin, rival, payer, payable, canStay, stayCost, pledge, blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, offers, motion, amended, amend, brings, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, force9, morePrice, canMore, next, choose, verdict, burning, tooLate, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
+  return { act, repIn, readies, fought, lastPage, lastWorth, unwritten, writeLast, pactFull, pactOpen, pactAsk, pactSigned, pactConds, pactWorth, pactPick, recent: raw9, closedLine, lossOf, missing, barred, crosses, signers, even, mind, tableAt, tableFor, sitDown, rounds, asks9, demand, worth9, scoreOf, patient, scores, move9, offerOf, deal9, talk9, foresee, weightKnown, allKnown, agreed, gift, lean, court9, pause, sign, giveUp, unrep, repHolds, repGuards, canGuard, cheque, chequeCost, canBlue, sendBlue, canAir, onAir, takes, solidNow, verbLeft, needs9, twin, rival, payer, payable, canStay, stayCost, pledge, blocAt, blocOf, hire, mortal, urgentOdds, canCall, callUrgent, signs, begins, eased, presses, warCost, brink, atWar, wars, goals, reports, set, stepAt, agNeeds, agLow, agState, agOpen, agCost, agMonths, fund, cap, hotAt, talked, turning, offer, bound, whose, create, votes, count, compare, tasks, far, km, assign, recall, setClause, newDraft, odds, strength, cost, falls, endTurn, payPromise, favour, offers, motion, amended, amend, brings, openVote, nextItem, standing, backing, table, assembly, floor, officeAt, region, asmRest, hall, worth, talksFor, canTalk, guess, nations, swear, vow, against, plotEffect, order, reinforce, withdraw, helper, might, force9, morePrice, canMore, next, choose, verdict, burning, tooLate, open, sgHome, isP5, DILEMMAS, lose, session, nextVote, danger, covered, waits, stakes, keepUp, left, due, warmer, mood, chance, learn, nextLevel, resting, prepares, raises, has, knows, whips, relink, preview, wish, about, told, feel, needs, needAt, gives, boosted, price, committed, ledger, swayed, armsAt, armsHeld };
 })();
 if (typeof module !== 'undefined') module.exports = Sim;

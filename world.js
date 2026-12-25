@@ -242,7 +242,8 @@ const World = (() => {
   let relief = null; const planes = [], arcs = [];
 
   async function init(c, isCheap, only) {
-    canvas = c; cheap = isCheap; re = new THREE.WebGLRenderer({ canvas, antialias: !cheap, powerPreference: 'high-performance' });
+    canvas = c; cheap = isCheap; c.addEventListener('webglcontextlost', () => c.style.visibility = 'hidden'); c.addEventListener('webglcontextrestored', () => c.style.visibility = ''); // the graphics card may fail for a moment: dark, not white
+    re = new THREE.WebGLRenderer({ canvas, antialias: !cheap, powerPreference: 'high-performance' });
     re.toneMapping = THREE.ACESFilmicToneMapping; re.toneMappingExposure = 1.15; re.setPixelRatio(cheap ? 0.5 : Math.min(devicePixelRatio || 1, 1.5));
     sc = new THREE.Scene(); sc.background = new THREE.Color('#010204'); cam = new THREE.PerspectiveCamera(30, 1, 1, 900);
     light = new THREE.DirectionalLight('#cfe0ff', 4.4); light.position.set(-7, 6, -2); const warm = new THREE.DirectionalLight('#ffc98a', 0.9); warm.position.set(6, 5, 8); const sky = new THREE.HemisphereLight('#9fb6d8', '#2b2118', 1.9); sc.add(light, warm, sky);
@@ -291,7 +292,7 @@ const World = (() => {
   function landAt(x, y) { const g = ready && ground0(x, y); if (!g) return null; const lo = g.x > 180 ? g.x - 360 : g.x, la = Math.atan(Math.sinh(-g.z / D / 1.245)) * D; return landOf(lo, la); }
   function size() { if (!re) return; const w = innerWidth, h = innerHeight; re.setSize(w, h, false); if (ec) { ec.setPixelRatio(re.getPixelRatio()); ec.setSize(w, h); } cam.aspect = figCam.aspect = w / h; figCam.updateProjectionMatrix(); place(); }
   const DIR = [-1 / 80.7, 55 / 80.7, 59 / 80.7];
-  function place() { cam.position.set(view.x + DIR[0] * view.d, DIR[1] * view.d, view.z + DIR[2] * view.d); cam.lookAt(view.x, 0, view.z); cam.setViewOffset(innerWidth, innerHeight, innerWidth * shift, -innerHeight * 0.012, innerWidth, innerHeight); cam.updateMatrixWorld(); view.ver++; }
+  function place() { const far = view.d * Math.max(1, 1.55 * innerHeight / innerWidth); /* on a squarer window, from further away: the same countries fit in it */ cam.position.set(view.x + DIR[0] * far, DIR[1] * far, view.z + DIR[2] * far); cam.lookAt(view.x, 0, view.z); cam.setViewOffset(innerWidth, innerHeight, innerWidth * shift, -innerHeight * 0.012, innerWidth, innerHeight); cam.updateMatrixWorld(); view.ver++; }
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
   function clampView() { view.td = lim(view.td, 34, 235); view.tx = lim(view.tx, -135, 165); view.tz = lim(view.tz, -105, 60); }
   function fly(lo, la, d) { const p = P(lo, la); view.tx = p.x; view.tz = p.z; if (d) view.td = d; clampView(); }

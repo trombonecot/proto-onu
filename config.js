@@ -89,6 +89,8 @@ window.CONFIG = {
   sold_rights: { value: 2, min: 0, max: 5, step: 1 },             // human rights lost when those who are not at the table are sold
   break_after: { value: 5, min: 2, max: 12, step: 1 },            // months that an agreement is left alone after it is signed
   break_chance: { value: 0.2, min: 0, max: 1, step: 0.05 },       // after that, the chance each month that a power goes for one of them
+  quiet_break: { value: 0.6, min: 0, max: 1, step: 0.05 },        // the same chance in a month with no crisis open: a quiet world is when somebody tries
+  quiet_after: { value: 2, min: 1, max: 12, step: 1 },            // and the months an agreement is left alone, when the world is quiet
   broken_level: { value: 2, min: 1, max: 4, step: 1 },            // the level at which a broken agreement brings the crisis back
   reps: { value: 2, min: 0, max: 5, step: 1 },                    // envoys that may stay as your representatives
   rep_half: { value: 0.5, min: 0, max: 1, step: 0.1 },             // a representative answers the requests of the region at this part of the price
@@ -170,6 +172,8 @@ window.CONFIG = {
   str_keepers: { value: 3, min: 1, max: 6, step: 1 },
   str_takeover: { value: 4, min: 1, max: 8, step: 1 },
   prepare: { value: 2, min: 0, max: 4, step: 1 },
+  prepare_max: { value: 5, min: 2, max: 9, step: 1 },          // what a mission can have ready before it leaves; a second month of preparing adds 1
+  troops_max: { value: 3, min: 1, max: 6, step: 1 },           // battalions promised for the next mission, at most
   prepare_soldier: { value: 3, min: 0, max: 5, step: 1 },     // the same by somebody who has been a soldier
   mission_calms: { value: 10, min: 6, max: 12, step: 1 },      // this or more: the level falls by 1
   mission_slips: { value: 3, min: 1, max: 7, step: 1 },       // this or less: the level rises by 1

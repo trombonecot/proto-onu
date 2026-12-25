@@ -435,6 +435,11 @@ CATALA.AGAIN = (({ el, El, de, a, vb, g }) => {
   news: {
     votes_ok: [x => `${x.A} parla amb onze delegacions. El text sobre ${T(x.topic)} té nous partidaris.`, x => `Dues delegacions diuen a ${x.A} que han canviat d’opinió sobre ${T(x.topic)}.`],
     fail_votes: [x => `${x.A} parla amb sis delegacions, i cap no es vol comprometre.`, x => `Aquest mes les delegacions eviten ${x.A}.`],
+    raised_ny: [x => `${x.A} visita les delegacions amb la llista de quotes pendents. Tres es posen al dia: ${x.n} M$.`, x => `Les fundacions de Manhattan escolten ${x.A} i donen ${x.n} M$.`, x => `La Cinquena Comissió, la que porta els comptes, escolta ${x.A} i aprova ${x.n} M$ més.`, x => `Un concert al Carnegie Hall recapta ${x.n} M$ per a les Nacions Unides. L’ha organitzat ${x.A}.`],
+    fail_funds_ny: [x => `${x.A} visita les delegacions amb la llista de quotes pendents. Totes diuen que ho miraran.`, x => `La Cinquena Comissió, la que porta els comptes, ajorna la petició ${de(x.A)} fins a la pròxima sessió.`, x => `Les fundacions de Manhattan escolten ${x.A}. Els diners d’aquest any ja els tenen compromesos.`],
+    raised_col: [x => `${x.A} reuneix els cònsols que hi ha ${a(x.P)}, i els seus governs donen ${x.n} M$.`, x => `Una crida per ràdio ${de(x.A)}, des ${de(x.P)}, recapta ${x.n} M$.`, x => `${x.A} escriu a vint governs des ${de(x.P)}. En contesten quatre, amb ${x.n} M$.`],
+    fail_funds_col: [x => `Els cònsols que hi ha ${a(x.P)} escolten ${x.A}. Cap no té permís per prometre diners.`, x => `La crida per ràdio ${de(x.A)} des ${de(x.P)} se sent malament, i no arriben diners.`],
+    raised_red: [x => `El govern ${de(x.P)} dona ${x.n} M$ després d’una visita ${de(x.A)}.`, x => `${x.A} passa tres nits ${a(x.P)} discutint una sola xifra, i se’n va amb ${x.n} M$.`, x => `El ministeri paga ${x.n} M$ ${a(x.P)}, i fa signar ${x.A} quatre vegades.`],
     raised: [x => `El govern ${de(x.P)} dona ${x.n} M$ després d’una visita ${de(x.A)}.`, x => `${x.A} torna ${de(x.P)} amb ${x.n} M$ per a les Nacions Unides.`, x => `Una crida per ràdio ${de(x.A)} recapta ${x.n} M$ ${a(x.P)}.`, x => `${x.A} es reuneix amb els banquers ${de(x.P)}, i donen ${x.n} M$.`, x => `Un sopar ${a(x.P)} recapta ${x.n} M$ per a les Nacions Unides. L’ha organitzat ${x.A}.`],
     fail_funds: [x => `${El(x.P)} diu a ${x.A} que aquest any no hi ha diners.`, x => `${x.A} demana fons ${a(x.P)} i torna sense res.`],
     troops: [x => `${El(x.P)} promet a ${x.A} un batalló per a la pròxima missió.`, x => `L’exèrcit ${de(x.P)} comença a entrenar soldats per a les Nacions Unides.`],
@@ -483,7 +488,7 @@ CATALA.AGAIN.news.fail_patrol = [x => `${GRAM.a(x.C).replace(/^./, z => z.toUppe
 { const N = CATALA.AGAIN.news, { a, de, el, cap } = GRAM, more = (k, ...l) => { N[k] = (N[k] || []).concat(l); };
   more('learned', x => `Els ministres ja pregunten per ${x.A}. Hi ha alguna cosa nova per aprendre.`, x => `${x.A} ha omplert una segona llibreta, i pot aprendre alguna cosa nova.`, x => `${x.A} ja no necessita intèrpret als passadissos, i pot aprendre alguna cosa nova.`);
   more('fail_funds', x => `${cap(a(x.P))} ensenyen a ${x.A} el pressupost, línia per línia. No n’hi ha cap per a nosaltres.`, x => `El ministeri d’Hisenda, ${a(x.P)}, regala a ${x.A} un calendari per a l’any que ve. De diners, res.`);
-  more('courted', x => `${x.A} escolta una òpera sencera ${a(x.P)}, al costat del ministre. Millora la relació amb ${el(x.M)}.`, x => `${x.A} perd tres partides d’escacs ${a(x.P)}, l’última expressament. Millora la relació amb ${el(x.M)}.`);
+  more('courted', x => `${x.A} escolta un concert sencer ${a(x.P)}, al costat del ministre. Millora la relació amb ${el(x.M)}.`, x => `${x.A} perd tres partides d’escacs ${a(x.P)}, l’última expressament. Millora la relació amb ${el(x.M)}.`);
   more('prepared', x => `${x.A} mesura a peu una pista d’aterratge ${a(x.C)}. Servirà per a una missió.`);
   more('votes_ok', x => `${x.A} canvia un adjectiu amb dues delegacions. El text sobre ${TEXT.topic[x.topic]} hi surt guanyant.`);
   more('fail_votes', x => `${x.A} s’espera dues hores davant d’un despatx on no hi ha ningú.`);
